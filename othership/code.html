@@ -2453,7 +2453,7 @@ COMP.TxOTP2={w:500,h:600,CODE:'482913',
    const B=s.B.map(b=>({x:b.x+(st===1&&e<.35?Math.sin(e*50)*3:0),y,r:Math.max(.1,b.r)}));if(nr>0)B.push({x:nx+(last?nr*.5:0),y,r:nr,ghost:1});
    const P=cells(B,2);B.forEach((b,i)=>{g+=`<path d="${P[i]}" fill="${b.ghost?'#2a201a':st===1?'#4a2c1f':i===n-1&&s.t-s.B[i].born<.4?'#4a3e35':'#3a2f28'}"/>`;if(!b.ghost)g+=T(b.x,y+7,s.B[i].d,19,{w:300,op:clamp((s.t-s.B[i].born)/.2,0,1)})});
    if(!n&&!st)g+=T(250,y+52,'tap the bubble or type',11.5,{c:C.faint});
-   const left=Math.max(0,24-Math.floor(s.t-s.sent));g+=T(250,348,st===1||s.miss&&s.t-s.miss<1.8?'That wasn’t it — try again':left?`Resend in 0:${String(left).padStart(2,'0')}`:'Resend code',12,{c:st===1||s.miss&&s.t-s.miss<1.8?HOT:C.faint})}
+   const left=Math.max(0,24-Math.floor(s.t-s.sent));g+=T(250,374,st===1||s.miss&&s.t-s.miss<1.8?'That wasn’t it — try again':left?`Resend in 0:${String(left).padStart(2,'0')}`:'Resend code',12,{c:st===1||s.miss&&s.t-s.miss<1.8?HOT:C.faint})}
   if(!st)g+=`<path d="${rr(150,388,200,38,19)}" fill="${mix('#241a14','#33291f',hovS(s,'sms').h)}"/>`+T(250,412,'From Messages · 482 913',12,{c:C.dim});
   // a quiet keypad, our own
   [...'123456789 0<'].forEach((d,i)=>{if(d===' ')return;const x=150+(i%6)*40,y_=470+Math.floor(i/6)*44,H=hovS(s,'k'+i).h,P=s.down&&s.pid==='k'+i;g+=dot(x,y_,(17+H)*(P?.9:1),mix('#1f1712','#2a201a',H+.3))+(d==='<'?I('arrow',x,y_,C.dim,.5).replace('scale(0.5)','rotate(180) scale(0.5)'):T(x,y_+5,d,14,{w:300,c:C.dim}))});
