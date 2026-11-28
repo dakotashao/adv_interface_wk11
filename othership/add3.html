@@ -3387,6 +3387,9 @@ const FoamAdd={NOPLUS:1,
   const c=this.chip(s);if(c&&inR(s,c.x,c.y,c.w,c.h))return 'ad:unlink';return ''},
  addAct(s,a){const S=this.S(),sp_=this.spots(s);const from=id=>{const p=sp_.find(q=>q.id===id);return p?{x:p.x,y:p.y}:{x:250,y:s.cy+s.R}};
   if(a==='plus'){s.addOpen=!s.addOpen;S.key();return}
+  // something already in? the same bubble takes it back out
+  if(a==='img'&&s.photo>=0){s.photo=-1;s._lp=-1;tick(2600,.05);return}
+  if(a==='lnk'&&s.link){s.link=0;s.links=[];tick(2600,.05);return}
   if(a==='img'){s.mfrom=from('img');s.pick=1;s.addOpen=0;S.key();return}
   if(a==='lnk'){s.mfrom=from('lnk');s.lnkAsk=s.t;s.addOpen=0;s.lkN=((s.lkN==null?-1:s.lkN)+1)%LINKS.length;S.key();return}
   if(a==='paste'){s.link=1;s.lnkAsk=0;s.lkT=s.t+.4;s.lkI=s.lkN||0;if(this.LS==='bub'||this.LS==='bubs'){s.links=this.LS==='bub'?[]:(s.links||[]);if(s.links.length<4)s.links.push({i:s.lkN||0,t:s.t+.4})}s.mrg={t:s.t,...(s.mfrom||{x:250,y:s.cy+s.R}),i:6};bowl(392,.15);return}
@@ -3404,7 +3407,12 @@ const FoamAdd={NOPLUS:1,
   // outside cells share a flat wall with the big bubble and with each other
   const out=P.filter(p=>!p.inside),C=cells([{x:250,y:cy,r:R},...out.map(p=>({x:p.x,y:p.y,r:p.r}))],2.6,64);
   out.forEach((p,i)=>{const d=C[i+1];if(!d)return;const al=p.a!=null?p.a:1,on=p.id==='plus'&&s.addOpen;const pts=d.slice(1,-1).split('L').map(q=>q.split(',').map(Number)),gx=pts.reduce((a,q)=>a+q[0],0)/pts.length,gy=pts.reduce((a,q)=>a+q[1],0)/pts.length;
-   o+=`<g opacity="${al.toFixed(2)}"><path d="${d}" fill="${on?INK:CELL}" stroke="${BG}" stroke-width="2.6" paint-order="stroke"/>${ic(p.id==='plus'?(on?'xs':'plus'):p.ic,gx,gy,on?BG:INK,p.r/17*.72)}</g>`});
+   const has=(p.id==='img'&&s.photo>=0)||(p.id==='lnk'&&s.link),cid=s.pre+'ac'+i;let inner=ic(p.id==='plus'?(on?'xs':'plus'):p.ic,gx,gy,on?BG:INK,p.r/17*.72);
+   // what's in it shows in its own bubble, with a small × to take it back out
+   if(has&&p.id==='img')inner=`<clipPath id="${cid}"><path d="${d}"/></clipPath><g clip-path="url(#${cid})" filter="url(#fx-apk)">${thumbAny(s.photo,p.x-p.r,p.y-p.r,2*p.r,2*p.r)}</g>`;
+   if(has&&p.id==='lnk'){const Lk=LINKS[s.lkI||0];inner=Lk.ic?ic(Lk.ic,gx,gy,INK,p.r/17*.6):T(gx,gy+6,'“',16*p.r/17,{c:INK,w:300})}
+   const bx=p.x+p.r*.62,by=p.y-p.r*.62,badge=has&&al>.6?`<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="7" fill="${INK}"/>`+ic('xs',bx,by,BG,.42):'';
+   o+=`<g opacity="${al.toFixed(2)}"><path d="${d}" fill="${on?INK:CELL}" stroke="${BG}" stroke-width="2.6" paint-order="stroke"/>${inner}${badge}</g>`});
   P.filter(p=>p.inside).forEach(p=>{const al=p.a!=null?p.a:1,on=p.id==='plus'&&s.addOpen;
    o+=`<g opacity="${al.toFixed(2)}"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${p.r.toFixed(1)}" fill="${on?INK:'#2e241e'}" stroke="${BG}" stroke-width="2.4"/>${ic(p.id==='plus'?(on?'xs':'plus'):p.ic,p.x,p.y,on?BG:INK,p.r/17*.72)}</g>`});
   // the link's tag, inside at the bottom
