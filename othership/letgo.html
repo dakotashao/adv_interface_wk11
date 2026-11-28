@@ -3373,7 +3373,7 @@ const FoamAdd={NOPLUS:1,
   if(F==='chain'){const A=2.62,d=R+6;L.push({id:'plus',...at(A,d),r:17});if(o>.02){L.push({id:'img',...at(A,d+30*o),r:15*o+1,a:o,ic:'photo'},{id:'lnk',...at(A,d+58*o),r:14*o+1,a:o,ic:'link'})}}
   if(F==='inside'){const A=2.36,d=R-20;L.push({id:'plus',...at(A,d),r:14,inside:1});if(o>.02){L.push({id:'img',...at(A+.62*o,d),r:13*o+1,a:o,ic:'photo',inside:1},{id:'lnk',...at(A-.62*o,d),r:13*o+1,a:o,ic:'link',inside:1})}}
   return L},
- chip(s){if(!s.link)return null;const t='x.com · Per my last email…',w=tw(t,11)+28,y=s.cy+s.R*.62;return{x:250-w/2,y:y-11,w,h:22,t}},
+ chip(s){if(!s.link)return null;const t='x.com · Per my last…',w=tw(t,11)+28,y=s.cy-s.R*.6;return{x:250-w/2,y:y-11,w,h:22,t}},
  addHit(s){if(s.pk>.5||s.stage!=='rest')return '';
   if(s.lnkAsk&&s.t-s.lnkAsk<8){const y=this.KT(s)-24;if(inR(s,154,y-17,192,34))return 'ad:paste'}
   for(const p of this.spots(s))if(Math.hypot(s.px-p.x,s.py-p.y)<p.r+3)return 'ad:'+p.id;
