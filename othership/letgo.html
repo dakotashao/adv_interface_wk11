@@ -73,7 +73,7 @@ footer{max-width:1400px;margin:60px auto 0;padding:32px max(4vw,18px) 52px;color
 <div><h3><b>5</b>Pop · bursts into bubbles that burst too</h3><div class="tile" data-c="TxFire3_cascade"></div></div>
 </div>
 </div>
-<script>{
+<script>window.NOMODE=1;{
 const TAU=Math.PI*2,NS='http://www.w3.org/2000/svg';
 const C={ink:'#ece4d8',dim:'rgba(236,228,216,.52)',faint:'rgba(236,228,216,.32)',cell:'#3a2f28',cell2:'#4a3e35',hero:'#372c25',hov:'#857c72',lime:'#dce48c',limeInk:'#1d1912',bag:'#241b15'};
 const sp=(o,k,t,K=.06,D=.58)=>{const v='_v'+k;if(o[k]==null)o[k]=t;o[v]=((o[v]||0)+(t-o[k])*K)*D;o[k]+=o[v];return o[k]};
@@ -2644,7 +2644,7 @@ COMP.TxLetGo={w:500,h:600,
   if(s.sty===1){if(hot){if(!r.pop)g+=dot(250,r.y,r.r,col)+words(1,0,r.r/r.R)}else if(!r.b2||e<2)g+=dot(250,r.y,r.r,col)+(e<.7?words(1-e/.7,0,r.r/r.R):'')}
   if(s.sty===2){if(r.r>.5)g+=hot||e<1.8?dot(250,cy,r.r,mix('#3a2f28',col,.5)):`<path d="${wcap(250-r.r,cy-r.r,r.r*2,r.r*2,.8,4)}" fill="${mix('#3a2f28',col,.5)}"/>`;r.ch.forEach(c=>{if(c.a<=0)return;const on=s.t-r.t0>=c.t;g+=on?dot(c.x,c.y,hot?3:2.6,col).replace('/>',` opacity="${c.a.toFixed(2)}"/>`):T(c.x,c.y,c.c,r.fs,{c:FT.ink})})}
   return g},
- hit(s){if(s.gone>0)return '';if(Math.hypot(s.px-334,s.py-98)<15)return 'm0';if(Math.hypot(s.px-362,s.py-98)<15)return 'm1';for(const p of this.kpos(s))if(Math.hypot(s.px-p.x,s.py-p.y)<p.r)return 'k'+p.c;
+ hit(s){if(s.gone>0)return '';if(!window.NOMODE){if(Math.hypot(s.px-334,s.py-98)<15)return 'm0';if(Math.hypot(s.px-362,s.py-98)<15)return 'm1';}for(const p of this.kpos(s))if(Math.hypot(s.px-p.x,s.py-p.y)<p.r)return 'k'+p.c;
   if(Math.hypot(s.px-150,s.py-498)<16)return 'del';if(inR(s,176,483,146,30))return 'space';if(Math.hypot(s.px-352,s.py-498)<21)return 'go';if(Math.hypot(s.px-250,s.py-this.CY)<s.R)return 'bub';return ''},
  down(s){s.pid=this.hit(s);s.user=1;const h=s.pid;if(h[0]==='k')this.type(s,h[1]);if(h==='space')this.type(s,' ');if(h==='del')this.back(s);if(h==='go'&&s.r.trim())s.holding=1;if(!h||h==='bub')focus2(s,'r')},
  up(s){s.holding=0;const h=s.pid;if(h&&h===this.hit(s)){if(h==='m0'||h==='m1'){s.mode=+h[1];bowl(s.mode?440:196,.15)}if(h==='bub')focus2(s,'r')}s.pid=''},
@@ -2664,7 +2664,7 @@ COMP.TxLetGo={w:500,h:600,
  draw(s){const cy=this.CY,R=s.R,mode=s.mode,hold=ease(s.hold),col=this.col(s),pr=clamp(s.r.length/80,0,1),k=breath(s.t,6);
   let g=H1(140,104,'Let it go',28)+T(140,128,mode?'Into the ice · 3°':'Into the sauna · 85°',12.5,{a:'start',c:C.dim});
   // burn / freeze: two small bubbles sharing a wall, top right
-  const P2=cells([{x:334,y:98,r:15},{x:362,y:98,r:15}],2);[['flame',HOT],['flake',ICE]].forEach(([ic,c],j)=>{const on=j===mode,H=hovS(s,'m'+j).h;g+=`<path d="${P2[j]}" fill="${on?c:mix('#2a201a','#3a2f28',H)}"/>`+I(ic,334+j*28,98,on?'#1a120d':C.dim,.6)});
+  if(!window.NOMODE){const P2=cells([{x:334,y:98,r:15},{x:362,y:98,r:15}],2);[['flame',HOT],['flake',ICE]].forEach(([ic,c],j)=>{const on=j===mode,H=hovS(s,'m'+j).h;g+=`<path d="${P2[j]}" fill="${on?c:mix('#2a201a','#3a2f28',H)}"/>`+I(ic,334+j*28,98,on?'#1a120d':C.dim,.6)})}
   // the big bubble: the field. it trembles as you hold
   const amp=(pr*1.2+hold*3.5)*(s.gone>0?0:1),jx=Math.sin(s.t*31)*amp,jy=Math.cos(s.t*27)*amp*.7;
   if(s.rel)g+=this.relDraw(s);
@@ -2697,7 +2697,7 @@ COMP.TxVent=Object.assign({},COMP.TxLetGo,{
  words(s){let w=s.r.trim().split(/\s+/).filter(Boolean);while(w.length>7){const i=w.reduce((b,x,j)=>j<w.length-1&&x.length+w[j+1].length<w[b].length+w[b+1].length?j:b,0);w.splice(i,2,w[i]+' '+w[i+1])}return w},
  // big reaction: every key on the keyboard pops in a wave, left to right, and the room count goes up
  finish(s){s.wave={t:s.t};s.room++;s.gone=3.2;s.stage='gone';s.r='';s.T.r.value='';s.prev='';s.B=[];s.press=0;setTimeout(()=>bowl(s.mode?523:262,.25),650)},
- hit(s){if(s.stage==='gone')return '';if(Math.hypot(s.px-334,s.py-98)<15)return 'm0';if(Math.hypot(s.px-362,s.py-98)<15)return 'm1';for(const p of this.kpos(s))if(Math.hypot(s.px-p.x,s.py-p.y)<p.r)return 'k'+p.c;
+ hit(s){if(s.stage==='gone')return '';if(!window.NOMODE){if(Math.hypot(s.px-334,s.py-98)<15)return 'm0';if(Math.hypot(s.px-362,s.py-98)<15)return 'm1';}for(const p of this.kpos(s))if(Math.hypot(s.px-p.x,s.py-p.y)<p.r)return 'k'+p.c;
   if(Math.hypot(s.px-150,s.py-498)<16)return 'del';if(inR(s,176,483,196,30))return 'space';
   if(s.stage==='split'){for(let i=s.B.length-1;i>=0;i--){const b=s.B[i];if(Math.hypot(s.px-b.x,s.py-b.y)<b.r+4)return 'n'+i}return ''}
   if(Math.hypot(s.px-250,s.py-this.CY)<s.R+6)return 'bub';return ''},
@@ -2727,7 +2727,7 @@ COMP.TxVent=Object.assign({},COMP.TxLetGo,{
   popStep(s,dt);hovStep(s,['m0','m1','del','space','bub'],this.hit(s))},
  draw(s){const cy=this.CY,mode=s.mode,col=this.col(s),pr=clamp(s.r.length/80,0,1),k=breath(s.t,6),p=s.press;
   let g=H1(140,104,'Let it go',28)+T(140,128,mode?'Into the ice · 3°':'Into the sauna · 85°',12.5,{a:'start',c:C.dim});
-  const P2=cells([{x:334,y:98,r:15},{x:362,y:98,r:15}],2);[['flame',HOT],['flake',ICE]].forEach(([ic,c],j)=>{const on=j===mode,H=hovS(s,'m'+j).h;g+=`<path d="${P2[j]}" fill="${on?c:mix('#2a201a','#3a2f28',H)}"/>`+I(ic,334+j*28,98,on?'#1a120d':C.dim,.6)});
+  if(!window.NOMODE){const P2=cells([{x:334,y:98,r:15},{x:362,y:98,r:15}],2);[['flame',HOT],['flake',ICE]].forEach(([ic,c],j)=>{const on=j===mode,H=hovS(s,'m'+j).h;g+=`<path d="${P2[j]}" fill="${on?c:mix('#2a201a','#3a2f28',H)}"/>`+I(ic,334+j*28,98,on?'#1a120d':C.dim,.6)})}
   if(s.stage==='type'&&s.R>2){const sh=s.nudge&&s.t-s.nudge<.4?Math.sin((s.t-s.nudge)*40)*4:0,amp=p*4.5,jx=Math.sin(s.t*37)*amp+sh,jy=Math.cos(s.t*29)*amp*.7,R=s.R;
    // a tap dents it where you hit
    const tp=s.taps.filter(t=>s.t-t.t<.18).pop();let sx=1,sy=1;if(tp){const q=1-(s.t-tp.t)/.18;sx=1+.06*q;sy=1-.08*q}
@@ -2756,7 +2756,7 @@ COMP.TxVentFoam=Object.assign({},COMP.TxVent,{
  splitB(s,b){const n=b.r>34?3:2,r=b.r/Math.sqrt(n)*1.04,i=s.B.indexOf(b);s.B.splice(i,1);for(let k=0;k<n;k++){const a=k/n*TAU+Math.random();s.B.push({x:b.x+Math.cos(a)*r*.5,y:b.y+Math.sin(a)*r*.5,r:r*.7,R:r,vx:Math.cos(a)*90,vy:Math.sin(a)*90,born:s.t,ph:Math.random()*6})}
   s.last={x:b.x,y:b.y};s.lastTap=s.t;tick(700+s.B.length*55+Math.random()*120,.045);if(s.B.length>=this.CRIT)this.chain(s)},
  chain(s){const o=s.last;s.chainQ=[...s.B].sort((a,b)=>Math.hypot(a.x-o.x,a.y-o.y)-Math.hypot(b.x-o.x,b.y-o.y)).map((b,i)=>({b,t:s.t+.05+i*.028}));s.stage='chain'},
- hit(s){if(s.stage==='gone'||s.stage==='chain')return '';if(s.stage==='foam'){if(Math.hypot(s.px-334,s.py-98)<15)return 'm0';if(Math.hypot(s.px-362,s.py-98)<15)return 'm1';let best=-1,bd=1e9;s.B.forEach((b,i)=>{const d=Math.hypot(s.px-b.x,s.py-b.y)-b.r;if(d<bd){bd=d;best=i}});if(bd<26)return 'n'+best;for(const p of this.kpos(s))if(Math.hypot(s.px-p.x,s.py-p.y)<p.r)return 'k'+p.c;return ''}
+ hit(s){if(s.stage==='gone'||s.stage==='chain')return '';if(s.stage==='foam'){if(!window.NOMODE){if(Math.hypot(s.px-334,s.py-98)<15)return 'm0';if(Math.hypot(s.px-362,s.py-98)<15)return 'm1';}let best=-1,bd=1e9;s.B.forEach((b,i)=>{const d=Math.hypot(s.px-b.x,s.py-b.y)-b.r;if(d<bd){bd=d;best=i}});if(bd<26)return 'n'+best;for(const p of this.kpos(s))if(Math.hypot(s.px-p.x,s.py-p.y)<p.r)return 'k'+p.c;return ''}
   return COMP.TxVent.hit.call(this,s)},
  down(s){s.pid=this.hit(s);const h=s.pid;
   if(s.stage==='type'){if(h[0]==='k')this.type(s,h[1]);if(h==='space')this.type(s,' ');if(h==='del')this.back(s);
@@ -2797,7 +2797,7 @@ COMP.TxFire={w:500,h:600,POP:'burst',
   const y3=y0+2*42,y4=y0+3*42;out.push({k:'shift',x:132,y:y3,r:15,wide:1},{k:'del',x:368,y:y3,r:15,wide:1},{k:'123',x:138,y:y4,w:44,cap:1},{k:'space',x:250,y:y4,w:150,cap:1},{k:'done',x:356,y:y4,w:58,cap:1});return out},
  hit(s){if(s.stage==='gone')return '';
   if(s.kbo>.5){for(const k of this.keys(s)){if(k.cap?inR(s,k.x-k.w/2,k.y-17,k.w,34):Math.hypot(s.px-k.x,s.py-k.y)<k.r+1)return 'k:'+k.k}if(s.py>this.KT(s))return 'kbpad';return 'away'}
-  if(Math.hypot(s.px-334,s.py-98)<15)return 'm0';if(Math.hypot(s.px-362,s.py-98)<15)return 'm1';
+  if(!window.NOMODE){if(Math.hypot(s.px-334,s.py-98)<15)return 'm0';if(Math.hypot(s.px-362,s.py-98)<15)return 'm1';}
   const R=s.R,px=250-R*.78,py=s.cy+R*.78;if(Math.hypot(s.px-px,s.py-py)<16)return 'plus';if(s.pl>.6){if(Math.hypot(s.px-(px-40),s.py-py)<15)return 'img';if(Math.hypot(s.px-px,s.py-(py+40))<15)return 'lnk'}
   if(Math.hypot(s.px-352,s.py-506)<32)return 'fire';if(Math.hypot(s.px-250,s.py-s.cy)<R)return 'bub';return ''},
  type(s,k){if(k==='del'){if(s.r){s.r=s.r.slice(0,-1);tick(420,.04)}}else if(k==='space'){s.r+=' ';tick(500,.04)}else if(k==='shift'){s.shift=!s.shift;tick(560,.035)}else if(k==='done'){this.close(s);return}else if(k==='123'){s.nudge123=s.t;tick(300,.02);return}
@@ -2834,7 +2834,7 @@ COMP.TxFire={w:500,h:600,POP:'burst',
  draw(s){const col=this.col(s),R=s.R,cy=s.cy,p=s.press,k=breath(s.t,6),f=s.fx,mode=s.mode;
   const sh=f.shake&&s.t-f.t<.6?(1-(s.t-f.t)/.6):0,ox=Math.sin(s.t*70)*9*sh,oy=Math.cos(s.t*63)*7*sh;let g='';
   g+=H1(140,104,'Let it go',28)+T(140,128,mode?'Into the ice · 3°':'Into the sauna · 85°',12.5,{a:'start',c:C.dim});
-  const P2=cells([{x:334,y:98,r:15},{x:362,y:98,r:15}],2);[['flame',HOT],['flake',ICE]].forEach(([ic,c],j)=>{const on=j===mode,H=hovS(s,'m'+j).h;g+=`<path d="${P2[j]}" fill="${on?c:mix('#2a201a','#3a2f28',H)}"/>`+I(ic,334+j*28,98,on?'#1a120d':C.dim,.6)});
+  if(!window.NOMODE){const P2=cells([{x:334,y:98,r:15},{x:362,y:98,r:15}],2);[['flame',HOT],['flake',ICE]].forEach(([ic,c],j)=>{const on=j===mode,H=hovS(s,'m'+j).h;g+=`<path d="${P2[j]}" fill="${on?c:mix('#2a201a','#3a2f28',H)}"/>`+I(ic,334+j*28,98,on?'#1a120d':C.dim,.6)})}
   // the bubble (and what's attached to its rim)
   if(s.stage==='rest'&&R>2){const amp=p*4.5,jx=Math.sin(s.t*37)*amp,jy=Math.cos(s.t*29)*amp*.7,pk=s.fk;
    const A=s.att.map((a,j)=>{const ang=-Math.PI/4+j*.55;return{x:250+jx+Math.cos(ang)*(R+12),y:cy+jy+Math.sin(ang)*(R+12),r:17}}),B=[{x:250+jx,y:cy+jy,r:R+k*1.2+pk*3},...A],P=cells(B,2.5);
@@ -2935,7 +2935,7 @@ COMP.TxFire2=Object.assign({},COMP.TxFire,{SET:'glass',
  hit(s){if(s.stage==='gone')return '';
   if(s.pk>.5){for(let i=0;i<6;i++){const x=128+(i%3)*84,y=378+Math.floor(i/3)*84;if(inR(s,x,y,76,76))return 'ph'+i}return s.py<350?'pkclose':''}
   if(s.kbo>.5){for(const k of this.keys(s))if(inR(s,k.x-k.w/2-1.7,k.y-k.h/2-3,k.w+3.4,k.h+6))return 'k:'+k.k;if(s.py>this.KT(s))return 'kbpad';if(Math.hypot(s.px-250,s.py-s.cy)<s.R)return s.rec?'stoprec':'bubk';return 'away'}
-  if(Math.hypot(s.px-334,s.py-98)<15)return 'm0';if(Math.hypot(s.px-362,s.py-98)<15)return 'm1';
+  if(!window.NOMODE){if(Math.hypot(s.px-334,s.py-98)<15)return 'm0';if(Math.hypot(s.px-362,s.py-98)<15)return 'm1';}
   const R=s.R,px=250-R*.74,py=s.cy+R*.74,mx=250+R*.74;if(Math.hypot(s.px-px,s.py-py)<17)return 'plus';if(Math.hypot(s.px-mx,s.py-py)<17)return 'mic';
   if(s.pl>.6){if(inR(s,px-96,py-56,80,34))return 'img';if(inR(s,px-96,py-18,80,34))return 'lnk'}
   if(Math.hypot(s.px-352,s.py-506)<32)return 'fire';if(Math.hypot(s.px-250,s.py-s.cy)<R)return s.rec?'stoprec':'bub';return ''},
@@ -2971,7 +2971,7 @@ COMP.TxFire2=Object.assign({},COMP.TxFire,{SET:'glass',
  draw(s){const col=this.col(s),R=s.R,cy=s.cy,p=s.press,k=breath(s.t,6),f=s.fx,mode=s.mode;
   const sh=f.shake&&s.t-f.t<.6?(1-(s.t-f.t)/.6):0,ox=Math.sin(s.t*70)*9*sh,oy=Math.cos(s.t*63)*7*sh;let g='';
   g+=H1(140,104,'Let it go',28)+T(140,128,s.rec?'Listening…':mode?'Into the ice · 3°':'Into the sauna · 85°',12.5,{a:'start',c:s.rec?col:C.dim});
-  const P2=cells([{x:334,y:98,r:15},{x:362,y:98,r:15}],2);[['flame',HOT],['flake',ICE]].forEach(([ic,c],j)=>{const on=j===mode,H=hovS(s,'m'+j).h;g+=`<path d="${P2[j]}" fill="${on?c:mix('#2a201a','#3a2f28',H)}"/>`+I(ic,334+j*28,98,on?'#1a120d':C.dim,.6)});
+  if(!window.NOMODE){const P2=cells([{x:334,y:98,r:15},{x:362,y:98,r:15}],2);[['flame',HOT],['flake',ICE]].forEach(([ic,c],j)=>{const on=j===mode,H=hovS(s,'m'+j).h;g+=`<path d="${P2[j]}" fill="${on?c:mix('#2a201a','#3a2f28',H)}"/>`+I(ic,334+j*28,98,on?'#1a120d':C.dim,.6)})}
   if(s.stage==='rest'&&R>2){const amp=p*4.5,jx=Math.sin(s.t*37)*amp,jy=Math.cos(s.t*29)*amp*.7,rr_=R+k*1.2+s.fk*3;
    const fill=mix(mix('#3a2f28','#4a3e35',clamp(s.r.length/80,0,1)),col,Math.max(p*.85,s.amp*.25));
    const sk=this.skin(s,250+jx,cy+jy,rr_);g+=this.body?this.body(s,sk,fill,250+jx,cy+jy,rr_):`<path d="${sk}" fill="${fill}"/>`;
@@ -3016,7 +3016,7 @@ COMP.TxFire3=Object.assign({},COMP.TxFire2,{KEEPKB:1,
  has(s){return !!(s.r.trim()||s.photo>=0||s.link)},
  hit(s){if(s.stage==='gone')return '';if(s.pk>.5)return COMP.TxFire2.hit.call(this,s);
   for(const k of this.keys(s))if(inR(s,k.x-k.w/2-1.7,k.y-k.h/2-3,k.w+3.4,k.h+6))return 'k:'+k.k;if(s.py>this.KT(s))return 'kbpad';
-  if(Math.hypot(s.px-334,s.py-98)<15)return 'm0';if(Math.hypot(s.px-362,s.py-98)<15)return 'm1';
+  if(!window.NOMODE){if(Math.hypot(s.px-334,s.py-98)<15)return 'm0';if(Math.hypot(s.px-362,s.py-98)<15)return 'm1';}
   const R=s.R,px=250-R*.74,py=s.cy+R*.74,mx=250+R*.74;if(Math.hypot(s.px-px,s.py-py)<17)return 'plus';if(Math.hypot(s.px-mx,s.py-py)<17)return 'mic';
   if(s.pl>.6){if(inR(s,px-96,py-56,80,34))return 'img';if(inR(s,px-96,py-18,80,34))return 'lnk'}
   if(Math.hypot(s.px-250,s.py-s.cy)<R)return s.rec?'stoprec':'bub';return ''},
