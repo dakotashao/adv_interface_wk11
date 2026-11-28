@@ -20,11 +20,11 @@ function parse(q){q=q.toLowerCase().trim();if(!q)return null;let rm=false;q=q.re
  const g=ING.find(g=>g.n.toLowerCase().startsWith(name))||ING.find(g=>g.n.toLowerCase().split(' ').some(p=>p.startsWith(name)));
  if(!g)return name.length>2?{miss:name}:null;return{g,num,rm}}
 
-COMP.FM={w:FW,h:680,init(s){s.v=s.el.dataset.v||'ring';s.P={Soapwort:30,'Sea kelp':25,Kaolin:20,Rose:15,Calendula:10};
+COMP.FM={w:FW,h:680,init(s){s.v=s.el.dataset.v||'ring';s.m=s.el.dataset.m||'';s.kick=-9;s.P={Soapwort:30,'Sea kelp':25,Kaolin:20,Rose:15,Calendula:10};
   s.B=ING.map((g,i)=>({x:CX+Math.cos(i*2.4)*80,y:CY+Math.sin(i*2.4)*70,r:0,g,i,op:1}));s.cur='';s.focus=0;s.drag=-1;s.hi=-1;s.sel=null;s.flash={};
   const inp=s.el.parentElement.querySelector('input');s.inp=inp;
   inp.addEventListener('focus',()=>{s.focus=1});inp.addEventListener('blur',()=>{s.focus=0});
-  inp.addEventListener('input',()=>{s.cur=inp.value;SND.tick()});
+  inp.addEventListener('input',()=>{s.cur=inp.value;s.kick=s.t;SND.tick()});
   inp.addEventListener('keydown',e=>{const R=parse(s.cur);
    if(e.key==='Enter'){COMP.FM.apply(s,R);e.preventDefault()}
    if((e.key==='ArrowUp'||e.key==='ArrowDown')){const n=R&&R.g?R.g.n:s.sel;if(n&&s.P[n]!=null){COMP.FM.set(s,n,s.P[n]+(e.key==='ArrowUp'?5:-5));e.preventDefault()}}
@@ -56,17 +56,40 @@ COMP.FM={w:FW,h:680,init(s){s.v=s.el.dataset.v||'ring';s.P={Soapwort:30,'Sea kel
     else if(s.v==='ring'){const a=j/Math.max(1,N)*Math.PI*2-Math.PI/2+.2;ax=CX+Math.cos(a)*262;ay=CY+Math.sin(a)*236;tr=b.i===s.hi?24:19}
     else{ax=CX+(j-(N-1)/2)*48;ay=646;tr=b.i===s.hi?23:19}op=hl===n?1:.6}
    if(hl&&hl!==n)op*=.45;
-   b.ax=ax;b.ay=ay;b.r=s.drag===b.i&&s.moved?rOf(s.P[n]):calm(b,'r',tr,.065,.6);b.op=go(b,'op',op,.12)});
-  const inn=s.B.filter(b=>s.P[b.g.n]!=null||(hl===b.g.n)),out=s.B.filter(b=>!inn.includes(b));
-  for(let k=0;k<3;k++){relax(inn,{grav:.04,cx:CX,cy:CY,ov:.93});relax(out,{grav:.05,ov:.9})}
-  clampRect(inn,40,560,FY+FH+70,s.v==='ring'?640:610);clampRect(out,8,592,FY+FH+50,672)},
+   b.ax=ax;b.ay=ay;b.tr=tr;b.op=go(b,'op',op,.12)});
+  let inn=s.B.filter(b=>s.P[b.g.n]!=null||(hl===b.g.n)),out=s.B.filter(b=>!inn.includes(b)),up=[];
+  /* search motion */
+  const q=s.cur.toLowerCase().replace(/^(no|remove|without|-)\s*/,'').replace(/\s*\d+\s*%?$/,'').trim();
+  const M=q?ING.filter(g=>g.n.toLowerCase().startsWith(q)||g.n.toLowerCase().split(' ').some(p=>p.startsWith(q))).map(g=>g.n):[];
+  if(hl&&!M.includes(hl))M.unshift(hl);
+  const kick=cl(1-(s.t-s.kick)/.5,0,1);
+  if(s.m&&q&&M.length){const n=M.length,num=R&&R.num!=null?cl(R.num,MIN,MAX):null;
+   if(s.m==='gather'){let ni=0;const rest=s.B.filter(b=>!M.includes(b.g.n)),NR=rest.length;
+    s.B.forEach(b=>{const k=M.indexOf(b.g.n);let tr;
+     if(k>=0){tr=n===1?(num!=null?Math.max(60,rOf(num)):80):n<=3?60:n<=5?50:42;if(b.i===s.hi)tr+=4;b.ax=CX+(k-(n-1)/2)*Math.min(tr*2.08,520/Math.max(1,n-1)||0);b.ay=CY-30;b.op=go(b,'op',1,.12)}
+     else{const a=ni/Math.max(1,NR)*Math.PI*2-Math.PI/2+.25;b.ax=CX+Math.cos(a)*262;b.ay=CY+Math.sin(a)*236;tr=b.i===s.hi?22:16;b.op=go(b,'op',.38,.12);ni++}
+     b.tr=tr});up=s.B.filter(b=>M.includes(b.g.n));inn=[];out=s.B.filter(b=>!M.includes(b.g.n))}
+   else if(s.m==='lift'){s.B.forEach(b=>{const k=M.indexOf(b.g.n);if(k<0)return;const tr=n===1?(num!=null?Math.min(56,Math.max(46,rOf(num))):56):n<=3?44:36;
+     b.ax=CX+(k-(n-1)/2)*Math.min(tr*2.1,520/Math.max(1,n-1)||0);b.ay=FY+FH+104;b.tr=tr+(b.i===s.hi?4:0);b.op=go(b,'op',1,.12)});
+    up=s.B.filter(b=>M.includes(b.g.n));inn=inn.filter(b=>!up.includes(b));out=out.filter(b=>!up.includes(b));
+    inn.forEach(b=>{b.op=go(b,'op',.55,.12)})}
+   else if(s.m==='narrow'){s.B.forEach(b=>{const on=M.includes(b.g.n),inB=s.P[b.g.n]!=null;
+     if(inB){const base=rOf(hl===b.g.n&&num!=null?num:s.P[b.g.n]);b.tr=on?base*1.14+Math.sin(s.t*14+b.i)*3*kick:base*.86;b.op=go(b,'op',on?1:.42,.12)}
+     else if(on){b.ax=CX+(M.indexOf(b.g.n)-(n-1)/2)*70;b.ay=FY+FH+120;b.tr=30+Math.sin(s.t*14+b.i)*3*kick;b.op=go(b,'op',1,.12)}});
+    up=out.filter(b=>M.includes(b.g.n));out=out.filter(b=>!up.includes(b));inn=inn.filter(b=>!up.includes(b))}}
+  if(s.m&&kick>.6&&s.kicked!==s.kick){s.kicked=s.kick;s.B.forEach(b=>{if(b.vx!=null){b.vx+=(Math.random()-.5)*2.4;b.vy+=(Math.random()-.5)*2.4}})}
+  s.B.forEach(b=>{b.r=s.drag===b.i&&s.moved?rOf(s.P[b.g.n]):calm(b,'r',b.tr,.065,.6)});
+  s.G1=inn;s.G2=out;s.G3=up;
+  for(let k=0;k<3;k++){relax(inn,{grav:.04,cx:CX,cy:CY+(s.m==='lift'&&up.length?78:0),ov:.93});relax(out,{grav:.05,ov:.9});if(up.length)relax(up,{grav:.05,ov:.92})}
+  clampRect(inn,40,560,FY+FH+70,s.v==='ring'?640:610);clampRect(out,8,592,FY+FH+50,672);clampRect(up,10,590,FY+FH+50,640)},
  draw(s){const R=s.R,hl=R&&R.g?R.g.n:null;let o='';
-  const inn=s.B.filter(b=>(s.P[b.g.n]!=null||hl===b.g.n)&&b.r>.5),out=s.B.filter(b=>!inn.includes(b)&&b.r>.5);
+  const inn=(s.G1||[]).filter(b=>b.r>.5),out=(s.G2||[]).filter(b=>b.r>.5),up=(s.G3||[]).filter(b=>b.r>.5);
   out.forEach(b=>{o+=foam([{...b,img:imgOf(b.g.l,b.i),veil:b.i===s.hi?.25:.5,veilC:'#000'}],0);if(b.i===s.hi)o+=tx(b.x,b.y-b.r-9,b.g.n,12,{c:'#fff',op:.85})});
   o+=foam(inn.map(b=>({...b,img:imgOf(b.g.l,b.i),veil:b.i===s.hi||s.sel===b.g.n?.2:.36,veilC:'#000'})),3);
-  inn.forEach(b=>{const n=b.g.n,pc=hl===n&&R.num!=null?cl(R.num,MIN,MAX):s.P[n];const f=s.flash[n]!=null?cl(1-(s.t-s.flash[n])/.6,0,1):0;
+  if(up.length)o+=foam(up.map(b=>({...b,img:imgOf(b.g.l,b.i),veil:b.i===s.hi?.16:.3,veilC:'#000'})),3);
+  [...inn,...up].forEach(b=>{const n=b.g.n,pc=hl===n&&R.num!=null?cl(R.num,MIN,MAX):s.P[n];const f=s.flash[n]!=null?cl(1-(s.t-s.flash[n])/.6,0,1):0;
    if(s.sel===n||s.drag===b.i)o+=`<circle cx="${b.x}" cy="${b.y}" r="${b.r-2}" fill="none" stroke="${W(.8)}" stroke-width="1.6"/>`;
-   if(hl===n&&s.P[n]==null)o+=`<circle cx="${b.x}" cy="${b.y}" r="${b.r-2}" fill="none" stroke="${W(.7)}" stroke-width="1.4" stroke-dasharray="4 5"/>`;
+   if(s.P[n]==null&&(hl===n||up.includes(b)))o+=`<circle cx="${b.x}" cy="${b.y}" r="${b.r-2}" fill="none" stroke="${W(.7)}" stroke-width="1.4" stroke-dasharray="4 5"/>`;
    if(b.r>22){const big=s.drag===b.i&&s.moved;o+=tx(b.x,b.y+(b.r>34?-2:4),n,Math.max(11,Math.min(16,b.r*.22)),{c:'#fff',op:.95*b.op});
     if(b.r>34&&pc!=null)o+=tx(b.x,b.y+(big?26:17),Math.round(pc)+'%',big?22:12+4*f,{c:'#fff',op:(big?.95:.72)*b.op})}});
   /* field */
