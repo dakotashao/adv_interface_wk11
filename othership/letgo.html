@@ -3438,8 +3438,8 @@ const FoamAdd={NOPLUS:1,
    if(LS==='quote')L=T(250,ly,'“Per my last email…”',12,{c:INK,op:.9})+T(250,ly+15,'x.com',10,{c:C.dim});
    if(LS==='cell'){const Lk=LINKS[s.lkI||0],w=Math.min(R*1.62,170),tx=250-w/2+30,ML=wrapT(Lk.main,w-42,11.5).slice(0,2);if(wrapT(Lk.main,w-42,11.5).length>2)ML[1]=fit(ML[1]+' …',w-42,11.5);const h=24+ML.length*13,x=250-w/2,y=ly-h/2+2;
     L=`<path d="${rr(x,y,w,h,Math.min(19,h/2))}" fill="${BG}" opacity=".6"/>`+(Lk.ic?ic(Lk.ic,x+17,y+h/2,INK,.62):T(x+17,y+h/2+8,'“',22,{c:INK,w:300}))+ML.map((l,j)=>T(tx,y+16+j*13,l,11.5,{a:'start',c:INK})).join('')+T(tx,y+16+ML.length*13,Lk.meta,9.5,{a:'start',c:C.dim})}
-   if(LS==='cap'){const Lk=LINKS[s.lkI||0],r=R*.46,y=cy+R*.84,C2=cells([{x:250,y:cy,r:R},{x:250,y,r:r*(.4+.6*e)}],0,64),id=s.pre+'lcap';
-    L=`<clipPath id="${id}"><circle cx="250" cy="${cy}" r="${(R*.99).toFixed(1)}"/></clipPath><g clip-path="url(#${id})"><path d="${C2[1]}" fill="#51443b" stroke="#1a120d" stroke-width="3" stroke-linejoin="round"/></g>`+(e>.6?(Lk.ic?ic(Lk.ic,250,cy+R*.72,INK,.55):T(250,cy+R*.72+7,'“',18,{c:INK,w:300})):'')}
+   if(LS==='cap'){const Lk=LINKS[s.lkI||0],r=R*.86,y=cy+R,C2=cells([{x:250,y:cy,r:R},{x:250,y:y+(1-e)*R*.4,r}],0,72),id=s.pre+'lcap';
+    L=`<clipPath id="${id}"><circle cx="250" cy="${cy}" r="${(R*.99).toFixed(1)}"/></clipPath><g clip-path="url(#${id})"><path d="${C2[1]}" fill="#51443b" stroke="#1a120d" stroke-width="3" stroke-linejoin="round"/></g>`+(e>.6?(Lk.ic?ic(Lk.ic,250,cy+R*.8,INK,.6):T(250,cy+R*.8+7,'“',20,{c:INK,w:300})):'')}
    if(LS==='bub'||LS==='bubs'){const B=this.lbubs(s),P=cells(B.map(b=>({x:b.x,y:b.y,r:b.r})),2.2,48);
     L=B.map((b,i)=>{const Lk=LINKS[b.i],k=b.r/16;return `<path d="${P[i]}" fill="#4b3f37"/>`+(Lk.ic?ic(Lk.ic,b.x,b.y,INK,.56*k):T(b.x,b.y+7*k,'“',17*k,{c:INK,w:300}))}).join('')}
    if(LS==='pair'){const q=this.pair(s),Lk=LINKS[s.lkI||0],C2=cells([{x:250,y:cy,r:R},{x:q.x,y:q.y,r:q.r*e+.01}],2.6,72),yc=q.midY-2;
