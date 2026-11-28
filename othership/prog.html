@@ -3462,10 +3462,10 @@ Object.assign(SMASH,{"h1": "<rect x=\"2\" y=\"5.5\" width=\"14\" height=\"5\" rx
  const L=[['h1'],['h2'],['h3'],['h4'],['h5'],['h6'],['fist'],['hammer'],['impact'],['shattered'],['crack'],['breaktwo']];
  T.innerHTML=L.map(([k])=>`<button data-v="${k}" title="${k}" style="padding:0 10px"><svg viewBox="0 0 24 24" width="20" height="20" style="vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round">${SMASH[k]}</svg></button>`).join('');
  document.body.appendChild(T);const set=v=>{window.LGICON=v;T.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v))};T.querySelectorAll('button').forEach(b=>b.onclick=()=>set(b.dataset.v));set('h3')})();
-COMP.PgNone=withFoamAdd(Object.assign({},COMP.TxFire3_shock,{LS:'bub',col(){return FT.acc},PAL:{lg:FT.acc,mode:'solid',press:FT.ink,hov:FT.acc,hovK:.16}},{NOBAR:1}),'dock');
-COMP.PgDots=withFoamAdd(Object.assign({},COMP.TxFire3_shock,{LS:'bub',col(){return FT.acc},PAL:{lg:FT.acc,mode:'solid',press:FT.ink,hov:FT.acc,hovK:.16}},{NOBAR:1,PROG:'dots'}),'dock');
-COMP.PgChain=withFoamAdd(Object.assign({},COMP.TxFire3_shock,{LS:'bub',col(){return FT.acc},PAL:{lg:FT.acc,mode:'solid',press:FT.ink,hov:FT.acc,hovK:.16}},{NOBAR:1,PROG:'chain'}),'dock');
-COMP.PgShadow=withFoamAdd(Object.assign({},COMP.TxFire3_shock,{LS:'bub',col(){return FT.acc},PAL:{lg:FT.acc,mode:'solid',press:FT.ink,hov:FT.acc,hovK:.16}},{NOBAR:1,PROG:'shadow'}),'dock');
-COMP.PgBar=withFoamAdd(Object.assign({},COMP.TxFire3_shock,{LS:'bub',col(){return FT.acc},PAL:{lg:FT.acc,mode:'solid',press:FT.ink,hov:FT.acc,hovK:.16}},{}),'dock');
+COMP.PgNone=withFoamAdd(Object.assign({},COMP.TxFire3_shock,{LS:'bub',SWELL:'key',col(){return FT.acc},PAL:{lg:FT.acc,mode:'solid',press:FT.ink,hov:FT.acc,hovK:.16}},{NOBAR:1}),'dock');
+COMP.PgDots=withFoamAdd(Object.assign({},COMP.TxFire3_shock,{LS:'bub',SWELL:'key',col(){return FT.acc},PAL:{lg:FT.acc,mode:'solid',press:FT.ink,hov:FT.acc,hovK:.16}},{NOBAR:1,PROG:'dots'}),'dock');
+COMP.PgChain=withFoamAdd(Object.assign({},COMP.TxFire3_shock,{LS:'bub',SWELL:'key',col(){return FT.acc},PAL:{lg:FT.acc,mode:'solid',press:FT.ink,hov:FT.acc,hovK:.16}},{NOBAR:1,PROG:'chain'}),'dock');
+COMP.PgShadow=withFoamAdd(Object.assign({},COMP.TxFire3_shock,{LS:'bub',SWELL:'key',col(){return FT.acc},PAL:{lg:FT.acc,mode:'solid',press:FT.ink,hov:FT.acc,hovK:.16}},{NOBAR:1,PROG:'shadow'}),'dock');
+COMP.PgBar=withFoamAdd(Object.assign({},COMP.TxFire3_shock,{LS:'bub',SWELL:'key',col(){return FT.acc},PAL:{lg:FT.acc,mode:'solid',press:FT.ink,hov:FT.acc,hovK:.16}},{}),'dock');
 document.querySelectorAll('[data-c]').forEach(el=>{const M=COMP[el.dataset.c];if(M)mount(el,M)});requestAnimationFrame(loop);
 }</script></body></html>
