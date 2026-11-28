@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Let go · hammers</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:radial-gradient(120% 70% at 30% 0%,#3a2b22 0%,#22180f 40%,#140d09 100%) fixed;color:#ece4d8;font:400 15px "Inter Tight",sans-serif;-webkit-font-smoothing:antialiased;padding:56px max(4vw,18px)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:1100px;margin:0 auto}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.c{border-radius:28px;background:rgba(255,240,225,.035);padding:28px 20px 18px;display:flex;flex-direction:column;align-items:center;gap:22px}
+.big{width:92px;height:92px}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.key{all:unset;cursor:pointer;width:58px;height:42px;border-radius:9px;display:grid;place-items:center}
+.key svg{width:24px;height:24px;transform-origin:70% 75%}
+.k1{background:#3a2f28;color:#e39257}.k2{background:#9a6a49;color:#1d1912}.k3{background:#ece4d8;color:#1d1912}
+.n{font-size:13px;color:rgba(236,228,216,.5)}
+svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+/* tap: the hammer lifts, comes down hard, settles */
+.key.hit svg{animation:swing .34s cubic-bezier(.3,0,.2,1)}
+@keyframes swing{0%{transform:rotate(0)}30%{transform:rotate(-28deg)}55%{transform:rotate(10deg) scale(.92)}75%{transform:rotate(-3deg)}100%{transform:rotate(0)}}
+</style></head><body>
+<div class="grid" id="g"></div>
+<script>
+// same grid, stroke and round ends as the keyboard icons; heads borrow the system's shapes (pill, bubble, foam pair)
+const H=[
+ ['Pill head','<rect x="5" y="4.5" width="12" height="6" rx="3" transform="rotate(-45 11 7.5)"/><path d="M12.6 9.1L19.5 16"/>'],
+ ['Pill head · hit','<rect x="5" y="4.5" width="12" height="6" rx="3" transform="rotate(-45 11 7.5)"/><path d="M12.6 9.1L19 15.5"/><path d="M4 16.5l-1.8 1M6.5 19.5l-1 1.8M3.5 20.5h0"/>'],
+ ['Bubble head','<circle cx="9" cy="7" r="4"/><path d="M12 10l7.5 7.5"/>'],
+ ['Foam head','<path d="M6.2 3.4A3.6 3.6 0 0 0 4.4 10l3.2-3.2z"/><path d="M11.6 8.8A3.6 3.6 0 0 1 5 7.4"/><path d="M7.9 6.1L10.6 3.4A3.6 3.6 0 0 1 11.6 8.8"/><path d="M11 9.5l8.5 8.5"/>'],
+ ['Mallet','<rect x="3.5" y="5" width="11" height="7.5" rx="2.5" transform="rotate(-40 9 8.75)"/><path d="M11.6 11.2L19 18.6"/>'],
+ ['Soft mallet','<path d="M4.3 9.6c-1.4-1.4-1.1-4 .7-5.8s4.4-2.1 5.8-.7l2.8 2.8c1.4 1.4 1.1 4-.7 5.8s-4.4 2.1-5.8.7z"/><path d="M11.8 11.7L19.5 19.4"/>'],
+];
+const g=document.getElementById('g');
+H.forEach(([n,p],i)=>{const svg=`<svg viewBox="0 0 24 24">${p}</svg>`,d=document.createElement('div');d.className='c';
+ d.innerHTML=`<div class="big">${svg.replace('<svg','<svg style="width:100%;height:100%;stroke-width:1.1"')}</div><div class="row"><button class="key k1">${svg}</button><button class="key k2">${svg}</button><button class="key k3">${svg}</button></div><div class="n">${i+1} · ${n}</div>`;g.appendChild(d)});
+document.querySelectorAll('.key').forEach(b=>b.addEventListener('pointerdown',()=>{b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit')}));
+</script>
+</body></html>
