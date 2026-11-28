@@ -2954,7 +2954,7 @@ COMP.TxFire2=Object.assign({},COMP.TxFire,{SET:'glass',
   if(s.pk>.5){for(let i=0;i<6;i++){const x=128+(i%3)*84,y=378+Math.floor(i/3)*84;if(inR(s,x,y,76,76))return 'ph'+i}return s.py<350?'pkclose':''}
   if(s.kbo>.5){for(const k of this.keys(s))if(inR(s,k.x-k.w/2-1.7,k.y-k.h/2-3,k.w+3.4,k.h+6))return 'k:'+k.k;if(s.py>this.KT(s))return 'kbpad';if(Math.hypot(s.px-250,s.py-s.cy)<s.R)return s.rec?'stoprec':'bubk';return 'away'}
   if(!window.NOMODE){if(Math.hypot(s.px-334,s.py-98)<15)return 'm0';if(Math.hypot(s.px-362,s.py-98)<15)return 'm1';}
-  const R=s.R,px=250-R*.74,py=s.cy+R*.74,mx=250+R*.74;if(Math.hypot(s.px-px,s.py-py)<17)return 'plus';if(Math.hypot(s.px-mx,s.py-py)<17)return 'mic';
+  const R=s.R,px=250-R*.74,py=s.cy+R*.74,mx=250+R*.74;if(!this.NOPLUS&&Math.hypot(s.px-px,s.py-py)<17)return 'plus';if(Math.hypot(s.px-mx,s.py-py)<17)return 'mic';
   if(s.pl>.6){if(inR(s,px-96,py-56,80,34))return 'img';if(inR(s,px-96,py-18,80,34))return 'lnk'}
   if(Math.hypot(s.px-352,s.py-506)<32)return 'fire';if(Math.hypot(s.px-250,s.py-s.cy)<R)return s.rec?'stoprec':'bub';return ''},
  type(s,k){const S=this.S();if(k==='mic'){this.toggleRec(s);return}if(k==='done'){this.close(s);return}
@@ -2995,12 +2995,12 @@ COMP.TxFire2=Object.assign({},COMP.TxFire,{SET:'glass',
    const sk=this.skin(s,250+jx,cy+jy,rr_);g+=this.body?this.body(s,sk,fill,250+jx,cy+jy,rr_):`<path d="${sk}" fill="${fill}"/>`;
    if(s.photo>=0){const e=ease(clamp((s.t-s.phT)/.5,0,1)),id=s.pre+'phb',bl=(p*9).toFixed(1),sz=rr_*2*lerp(.4,1,e);g+=`<filter id="${id}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${bl}"/></filter>`+clipP(s,sk,`<g filter="url(#${id})" opacity="${(e*(1-p*.75)).toFixed(2)}">${fxThumb(this,s.photo,250+jx-sz/2,cy+jy-sz/2,sz,sz)}</g><path d="${sk}" fill="${this.FX==='ap'?'url(#'+id+'v)':'#1a120d'}" opacity="${(this.FX==='ap'?e:.42*e).toFixed(2)}"/>`)+(this.FX==='ap'?`<radialGradient id="${id}v" cx=".5" cy=".5" r=".5"><stop offset=".22" stop-color="${mix(fill,'#0d0907',.6)}" stop-opacity="0"/><stop offset=".55" stop-color="${mix(fill,'#0d0907',.6)}" stop-opacity=".55"/><stop offset=".82" stop-color="${mix(fill,'#0d0907',.6)}" stop-opacity=".95"/><stop offset="1" stop-color="${mix(fill,'#0d0907',.6)}"/></radialGradient>`:'')}
    const fs=s.r.length>90?11:s.r.length>60?12:s.r.length>30?13.5:15,L=s.r?wrapCh(s.r,R*1.35/(1+.35*p),fs).slice(-Math.max(2,Math.floor(R*1.5/(fs*1.25)))):[],y0=cy+jy-(L.length-1)*fs*.62;
-   if(s.link){const ly=cy+jy+(s.r?Math.min(rr_*.55,40):0),w=130;g+=`<path d="${rr(250+jx-w/2,ly-13,w,26,13)}" fill="#1a120d" opacity=".55"/>`+I('link',250+jx-w/2+16,ly,FT.ink,.5)+T(250+jx-w/2+28,ly+4,'instagram.com/p/C…',11,{a:'start',c:FT.ink})}
+   if(s.link&&!this.NOPLUS){const ly=cy+jy+(s.r?Math.min(rr_*.55,40):0),w=130;g+=`<path d="${rr(250+jx-w/2,ly-13,w,26,13)}" fill="#1a120d" opacity=".55"/>`+I('link',250+jx-w/2+16,ly,FT.ink,.5)+T(250+jx-w/2+28,ly+4,'instagram.com/p/C…',11,{a:'start',c:FT.ink})}
    if(!s.r&&!s.link&&this.HOLDTALK&&!s.rec&&s.photo<0)g+=T(250,cy+26,'hold to talk',10.5,{c:C.faint});if(!s.r&&!s.link)g+=T(250,cy+5,s.rec?'Go ahead…':s.photo>=0?'Say something about it':'What’s on you?',13.5,{c:s.photo>=0?FT.ink:C.faint});L.forEach((l,j)=>g+=T(250+jx,y0+j*fs*1.25+5,l,fs,{c:p>.5?'#1a120d':FT.ink}));
    if(s.kb&&s.foc==='r'&&!s.rec)g+=caret(s,250+jx+(s.r?tw(L[L.length-1],fs)/2+2:tw('What’s on you?',13.5)/2+4),s.r?y0+(L.length-1)*fs*1.25+5:cy+5,fs);
    // + on the left shoulder, mic on the right
    if(!s.kb||this.KEEPKB){const pl=ease(s.pl),px=250-R*.74,py=cy+R*.74,mx=250+R*.74,Hp=hovS(s,'plus').h,Hm=hovS(s,'mic').h;
-    g+=dot(px,py,15+Hp*1.5,s.plus?FT.ink:'#3a2f28')+(pl>.5?I('xs',px,py,'#1a120d',.62):I('plus',px,py,FT.ink,.6));
+    if(!this.NOPLUS)g+=dot(px,py,15+Hp*1.5,s.plus?FT.ink:'#3a2f28')+(pl>.5?I('xs',px,py,'#1a120d',.62):I('plus',px,py,FT.ink,.6));
     // the menu opens as a small normal list beside it, with words
     if(pl>.02){[['img','photo',s.photo>=0?'Change':'Photo'],['lnk','link','Link']].forEach(([id,ic,l],j)=>{const H=hovS(s,id).h,yy=py-56+j*38,a=ease(clamp(pl*1.4-j*.15,0,1));g+=`<g opacity="${a.toFixed(2)}" transform="translate(${((1-a)*14).toFixed(1)} 0)"><path d="${rr(px-96,yy,80,34,17)}" fill="${mix('#2a201a','#3a2f28',.6+H*.4)}"/>${I(ic,px-78,yy+17,FT.ink,.55)}${T(px-64,yy+21.5,l,12.5,{a:'start'})}</g>`})}
     if(!this.HOLDTALK)g+=dot(mx,py,15+Hm*1.5+(s.rec?2+s.amp*3:0),s.rec?col:'#3a2f28')+I('mic',mx,py,s.rec?'#1a120d':FT.ink,.6)}}
@@ -3035,7 +3035,7 @@ COMP.TxFire3=Object.assign({},COMP.TxFire2,{KEEPKB:1,
  hit(s){if(s.stage==='gone')return '';if(s.pk>.5)return COMP.TxFire2.hit.call(this,s);
   for(const k of this.keys(s))if(inR(s,k.x-k.w/2-1.7,k.y-k.h/2-3,k.w+3.4,k.h+6))return 'k:'+k.k;if(s.py>this.KT(s))return 'kbpad';
   if(!window.NOMODE){if(Math.hypot(s.px-334,s.py-98)<15)return 'm0';if(Math.hypot(s.px-362,s.py-98)<15)return 'm1';}
-  const R=s.R,px=250-R*.74,py=s.cy+R*.74,mx=250+R*.74;if(Math.hypot(s.px-px,s.py-py)<17)return 'plus';if(Math.hypot(s.px-mx,s.py-py)<17)return 'mic';
+  const R=s.R,px=250-R*.74,py=s.cy+R*.74,mx=250+R*.74;if(!this.NOPLUS&&Math.hypot(s.px-px,s.py-py)<17)return 'plus';if(Math.hypot(s.px-mx,s.py-py)<17)return 'mic';
   if(s.pl>.6){if(inR(s,px-96,py-56,80,34))return 'img';if(inR(s,px-96,py-18,80,34))return 'lnk'}
   if(Math.hypot(s.px-250,s.py-s.cy)<R)return s.rec?'stoprec':'bub';return ''},
  type(s,k){if(k==='fire'){if(s.stage==='rest')this.tapFire(s);s.K.fire.inf=0;return}COMP.TxFire2.type.call(this,s,k)},
@@ -3185,7 +3185,7 @@ window.withKbPress=(M,V,PG,CR)=>{const o=Object.assign({},M,KbPress,{PV:V,PG,CRI
 // the keyboard you picked (Bud): taller keys, a real phone layout, the flame where Done was
 function budKeys(s){const y0=this.KT(s)+48,kw=23.6,gap=3.4,h=38,P=44,out=[];this.ROWS.forEach((row,ri)=>{if(ri===2)return;const n=row.length,W=n*kw+(n-1)*gap,x0=250-W/2+kw/2;[...row].forEach((c,j)=>out.push({k:c,x:x0+j*(kw+gap),y:y0+ri*P,w:kw,h}))});
  const y3=y0+2*P,W3=7*kw+6*gap,x3=250-W3/2+kw/2;[...'zxcvbnm'].forEach((c,j)=>out.push({k:c,x:x3+j*(kw+gap),y:y3,w:kw,h}));
- out.push({k:'shift',x:133,y:y3,w:34,h,sp:1},{k:'del',x:367,y:y3,w:34,h,sp:1});const y4=y0+3*P;out.push({k:'mic',x:137,y:y4,w:42,h,sp:1},{k:'space',x:246,y:y4,w:158,h},{k:'fire',x:357,y:y4,w:46,h,sp:3});return out}
+ out.push({k:'shift',x:133,y:y3,w:34,h,sp:1},{k:'del',x:367,y:y3,w:34,h,sp:1});const y4=y0+3*P;if(this.FIRE&&this.FIRE!=='icon')out.push({k:'mic',x:137,y:y4,w:42,h,sp:1},{k:'space',x:234,y:y4,w:134,h},{k:'fire',x:345,y:y4,w:70,h,sp:3});else out.push({k:'mic',x:137,y:y4,w:42,h,sp:1},{k:'space',x:246,y:y4,w:158,h},{k:'fire',x:357,y:y4,w:46,h,sp:3});return out}
 ['TxShatter','TxFire3_burst','TxFire3_words','TxFire3_shock','TxFire3_cascade'].forEach(n=>{if(COMP[n])COMP[n]=withKbPress(Object.assign({},COMP[n],{FX:'ap',keys:budKeys,BUD:1}),'crumple',.12,1)});
 /* ---------- Foam shatter: every tap of the flame splits the bubble into real foam — the design system's own cells
    (round where they're free, flat where they press on each other). Leave it and the small ones shrink away into their neighbours,
@@ -3243,8 +3243,11 @@ const KbStyle={EDGE:'spike',
   const base=q=>q.k==='fire'?(can?mix('#3a2f28',col,.45+p*.55):'#2a201a'):(q.k==='shift'&&s.shift)?FT.ink:(q.k==='mic'&&s.rec)?col:q.sp?'#2a201a':'#3a2f28';
   const fillOf=(q,a)=>q.k==='fire'?base(q):mix(base(q),FT.ink,a);
   const label=(q,x,y,a,fs)=>{const dark=a>.5||(q.k==='shift'&&s.shift)||(q.k==='fire'&&p>.3),tc=dark?'#1a120d':FT.ink;
-   if(q.k==='fire')return I('flame',x,y,can?(p>.3?'#1a120d':col):C.faint,.82+a*.25);
-   if(q.k==='shift')return I('shift',x,y,tc,.62);if(q.k==='del')return I('bksp',x,y,tc,.62);if(q.k==='mic')return I('mic',x,y,tc,.62);
+   if(q.k==='fire'){const fc=can?(p>.3?'#1a120d':col):C.faint,F=this.FIRE||'icon';
+    if(F==='word')return T(x,y+4.5,'Let go',13.5,{c:fc,w:500});
+    if(F==='both')return I('flame',x-17,y,fc,.78,1.3)+T(x+7,y+4.5,'Let go',12.5,{c:fc,w:500});
+    return I('flame',x,y,fc,.9+a*.15,1.3)}
+   if(q.k==='shift')return I('shift',x,y,tc,.78,1.25);if(q.k==='del')return I('bksp',x,y,tc,.78,1.25);if(q.k==='mic')return I('mic',x,y,tc,.8,1.25);
    return T(x,y+5.5,q.k==='space'?'space':s.shift?q.k.toUpperCase():q.k,q.k==='space'?12:fs,{c:q.k==='space'?(a>.5?'#1a120d':C.dim):tc})};
   rowsOf(this.keys(s)).forEach((row,ri)=>{
    if(st==='foam'){const isLast=row.some(q=>q.k==='space');
@@ -3309,5 +3312,46 @@ window.withSlam=M=>{const o=Object.assign({},M,Slam);o.__slamBase=M.draw;return 
 })();
 
 COMP.TxSlam=withSlam(Object.assign({},COMP.TxFire3_shock,{POP:'slam'}));
+/* ---------- Adding things to the bubble: four forms, each with Photo and Link, and what you added stays visible on the bubble.
+   Link: like iOS, it offers what's on your clipboard; tap to drop it in. It docks on the bubble as a small bubble of its own. ---------- */
+(function(){
+const BG='#1a120d',CELL='#3a2f28',INK=FT.ink;
+const ic=(n,x,y,c,s=.8)=>I(n,x,y,c,s,1.25);
+const AddForms={NOPLUS:1,
+ // positions of the add controls for this form
+ addSpots(s){const R=s.R,cx=250,cy=s.cy,F=this.ADD,o=ease(clamp(s.ao||0,0,1)),L=[];const rim=(a,r,d=0)=>({x:cx+Math.cos(a)*(R+r*.55+d),y:cy+Math.sin(a)*(R+r*.55+d)});
+  if(F==='buds'){const p=rim(2.36,15);L.push({id:'plus',...p,r:15,ic:'plus'});if(o>.02){[['img','photo',2.95],['lnk','link',3.5]].forEach(([id,n,a],j)=>{const q=rim(lerp(2.36,a,o),15*o);L.push({id,...q,r:15*o,ic:n,a:o})})}}
+  if(F==='sat'){L.push({id:'img',...rim(2.3,17),r:17,ic:'photo'},{id:'lnk',...rim(.84,17),r:17,ic:'link'})}
+  if(F==='tray'){const y=this.KT(s)+20;L.push({id:'img',x:150,y,w:66,h:28,ic:'photo',lab:'Photo'},{id:'lnk',x:222,y,w:58,h:28,ic:'link',lab:'Link'})}
+  if(F==='split'){const y=cy+R+30,sp=lerp(0,26,o);L.push({id:'plus',x:250,y,r:15,ic:'plus',hide:o>.5});if(o>.02){L.push({id:'img',x:250-sp,y,r:15*o+2,ic:'photo',a:o},{id:'lnk',x:250+sp,y,r:15*o+2,ic:'link',a:o})}}
+  return L},
+ addHit(s){if(s.pk>.5||s.stage!=='rest')return '';
+  if(s.lnkAsk&&s.t-s.lnkAsk<8){const y=this.KT(s)-24;if(inR(s,250-96,y-17,192,34))return 'ad:paste'}
+  for(const p of this.addSpots(s)){if(p.hide)continue;if(p.w?inR(s,p.x-p.w/2,p.y-p.h/2,p.w,p.h):Math.hypot(s.px-p.x,s.py-p.y)<(p.r||14)+3)return 'ad:'+p.id}
+  if(s.link&&this.linkDock(s)&&Math.hypot(s.px-this.linkDock(s).x,s.py-this.linkDock(s).y)<18)return 'ad:unlink';return ''},
+ addAct(s,a){const S=this.S();if(a==='plus'){s.addOpen=!s.addOpen;S.key();return}
+  if(a==='img'){s.pick=1;s.addOpen=0;S.key();return}if(a==='lnk'){s.lnkAsk=s.t;s.addOpen=0;S.key();return}
+  if(a==='paste'){s.link=1;s.lnkAsk=0;s.lnkT=s.t;bowl(392,.15);return}if(a==='unlink'){s.link=0;S.key()}},
+ linkDock(s){if(!s.link)return null;const a=this.ADD==='sat'?.3:-.7,R=s.R;return{x:250+Math.cos(a)*(R+9),y:s.cy+Math.sin(a)*(R+9)}},
+ hit(s){const h=this.addHit(s);return h||this.__afBase.hit.call(this,s)},
+ down(s){const h=this.addHit(s);if(h){s.pid=h;return}this.__afBase.down.call(this,s)},
+ up(s){const h=s.pid;if(h&&h.startsWith('ad:')){if(h===this.addHit(s))this.addAct(s,h.slice(3));s.pid='';return}this.__afBase.up.call(this,s)},
+ step(s,dt){this.__afBase.step.call(this,s,dt);sp(s,'ao',s.addOpen?1:0,.12,.6);if(s.stage==='gone'){s.addOpen=0;s.lnkAsk=0}},
+ draw(s){let g=this.__afBase.draw.call(this,s);if(s.stage!=='rest')return g;let o='';const hv=id=>s.hv===id;
+  this.addSpots(s).forEach(p=>{if(p.hide&&!p.a)return;const al=p.a!=null?p.a:1,on=(p.id==='img'&&s.photo>=0)||(p.id==='lnk'&&s.link)||(p.id==='plus'&&s.addOpen);
+   if(p.w){o+=`<g opacity="${al}"><path d="${rr(p.x-p.w/2,p.y-p.h/2,p.w,p.h,p.h/2)}" fill="${on?INK:'#2a201a'}"/>${ic(p.ic,p.x-p.w/2+15,p.y,on?BG:INK,.62)}${T(p.x-p.w/2+27,p.y+4.5,p.lab,12.5,{a:'start',c:on?BG:INK})}</g>`;return}
+   // little bubbles sit on the big one's rim with a hairline of background between them, so they read as foam that shares a wall
+   o+=`<g opacity="${al.toFixed(2)}"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${(p.r+2).toFixed(1)}" fill="${BG}"/><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${p.r.toFixed(1)}" fill="${on?INK:CELL}"/>${ic(p.id==='plus'&&s.addOpen?'xs':p.ic,p.x,p.y,on?BG:INK,p.r/18*.72)}</g>`});
+  // the link you added: a bubble docked on the rim, with where it's from beside it
+  const d=this.linkDock(s);if(d){const e=ease(clamp((s.t-(s.lnkT||0))/.35,0,1)),r=15*e;o+=`<circle cx="${d.x.toFixed(1)}" cy="${d.y.toFixed(1)}" r="${(r+2).toFixed(1)}" fill="${BG}"/><circle cx="${d.x.toFixed(1)}" cy="${d.y.toFixed(1)}" r="${r.toFixed(1)}" fill="${INK}"/>`+(e>.6?ic('link',d.x,d.y,BG,.6):'')+T(d.x+(this.ADD==='sat'?-20:20),d.y+4,'x.com',11.5,{a:this.ADD==='sat'?'end':'start',c:C.dim,op:e})}
+  // clipboard offer, iOS style
+  if(s.lnkAsk&&s.t-s.lnkAsk<8){const y=this.KT(s)-24,e=ease(clamp((s.t-s.lnkAsk)/.25,0,1));o+=`<g opacity="${e.toFixed(2)}"><path d="${rr(154,y-17,192,34,17)}" fill="#2a201a"/>${ic('link',172,y,INK,.6)}${T(184,y+4.5,'Paste',12.5,{a:'start',c:INK,w:500})}${T(222,y+4.5,'x.com/…/status/18…',11.5,{a:'start',c:C.dim})}</g>`}
+  return g+o}};
+window.withAddForm=(M,F)=>{const o=Object.assign({},M,AddForms,{ADD:F});o.__afBase=M;return o};
+
+// fire key: what it says
+window.FIREL={icon:'icon',both:'both',word:'word'};
+})();
+
 document.querySelectorAll('[data-c]').forEach(el=>{const M=COMP[el.dataset.c];if(M)mount(el,M)});requestAnimationFrame(loop);
 }</script></body></html>
