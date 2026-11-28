@@ -2993,7 +2993,7 @@ COMP.TxFire2=Object.assign({},COMP.TxFire,{SET:'glass',
   if(s.stage==='rest'&&R>2){const amp=p*4.5,jx=Math.sin(s.t*37)*amp,jy=Math.cos(s.t*29)*amp*.7,rr_=R+k*1.2+s.fk*3;
    const fill=mix(mix('#3a2f28','#4a3e35',clamp(s.r.length/80,0,1)),col,Math.max(p*.85,s.amp*.25));
    const sk=this.skin(s,250+jx,cy+jy,rr_);g+=this.body?this.body(s,sk,fill,250+jx,cy+jy,rr_):`<path d="${sk}" fill="${fill}"/>`;
-   if(s.photo>=0){const e=ease(clamp((s.t-s.phT)/.5,0,1)),id=s.pre+'phb',bl=(p*9).toFixed(1),sz=rr_*2*lerp(.4,1,e);g+=`<filter id="${id}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${bl}"/></filter>`+clipP(s,sk,`<g filter="url(#${id})" opacity="${(e*(1-p*.75)).toFixed(2)}">${fxThumb(this,s.photo,250+jx-sz/2,cy+jy-sz/2,sz,sz)}</g><path d="${sk}" fill="${this.FX==='ap'?'url(#'+id+'v)':'#1a120d'}" opacity="${(this.FX==='ap'?e:.42*e).toFixed(2)}"/>`)+(this.FX==='ap'?`<radialGradient id="${id}v" cx=".5" cy=".5" r=".5"><stop offset=".22" stop-color="${mix(fill,'#0d0907',.6)}" stop-opacity="0"/><stop offset=".55" stop-color="${mix(fill,'#0d0907',.6)}" stop-opacity=".55"/><stop offset=".82" stop-color="${mix(fill,'#0d0907',.6)}" stop-opacity=".95"/><stop offset="1" stop-color="${mix(fill,'#0d0907',.6)}"/></radialGradient>`:'')}
+   if(s.photo>=0){const e=ease(clamp((s.t-s.phT)/.5,0,1)),id=s.pre+'phb',bl=(p*9).toFixed(1),sz=rr_*2*lerp(.4,1,e);g+=`<filter id="${id}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${bl}"/></filter>`+clipP(s,sk,`<g filter="url(#${id})" opacity="${(e*(1-p*.75)).toFixed(2)}">${fxThumb(this,s.photo,250+jx-sz/2,cy+jy-sz/2,sz,sz)}</g><path d="${sk}" fill="${this.FX==='ap'?'url(#'+id+'v)':'#1a120d'}" opacity="${(this.FX==='ap'?e:.42*e).toFixed(2)}"/>`)+(this.FX==='ap'?`<radialGradient id="${id}v" cx=".5" cy=".5" r=".5"><stop offset=".22" stop-color="${mix(fill,'#0d0907',.6)}" stop-opacity="0"/><stop offset=".55" stop-color="${mix(fill,'#0d0907',.6)}" stop-opacity=".55"/><stop offset=".82" stop-color="${mix(fill,'#0d0907',.6)}" stop-opacity=".95"/><stop offset=".93" stop-color="${mix(fill,'#0d0907',.6)}"/><stop offset=".985" stop-color="${fill}"/></radialGradient>`:'')}
    const fs=s.r.length>90?11:s.r.length>60?12:s.r.length>30?13.5:15,L=s.r?wrapCh(s.r,R*1.35/(1+.35*p),fs).slice(-Math.max(2,Math.floor(R*1.5/(fs*1.25)))):[],y0=cy+jy-(L.length-1)*fs*.62;
    if(s.link&&!this.NOPLUS){const ly=cy+jy+(s.r?Math.min(rr_*.55,40):0),w=130;g+=`<path d="${rr(250+jx-w/2,ly-13,w,26,13)}" fill="#1a120d" opacity=".55"/>`+I('link',250+jx-w/2+16,ly,FT.ink,.5)+T(250+jx-w/2+28,ly+4,'instagram.com/p/C…',11,{a:'start',c:FT.ink})}
    if(!s.r&&!s.link&&this.HOLDTALK&&!s.rec&&s.photo<0)g+=T(250,cy+26,'hold to talk',10.5,{c:C.faint});if(!s.r&&!s.link)g+=T(250,cy+5,s.rec?'Go ahead…':s.photo>=0?'Say something about it':'What’s on you?',13.5,{c:s.photo>=0?FT.ink:C.faint});L.forEach((l,j)=>g+=T(250+jx,y0+j*fs*1.25+5,l,fs,{c:p>.5?'#1a120d':FT.ink}));
@@ -3373,7 +3373,7 @@ const FoamAdd={NOPLUS:1,
   if(F==='chain'){const A=2.62,d=R+6;L.push({id:'plus',...at(A,d),r:17});if(o>.02){L.push({id:'img',...at(A,d+30*o),r:15*o+1,a:o,ic:'photo'},{id:'lnk',...at(A,d+58*o),r:14*o+1,a:o,ic:'link'})}}
   if(F==='inside'){const A=2.36,d=R-20;L.push({id:'plus',...at(A,d),r:14,inside:1});if(o>.02){L.push({id:'img',...at(A+.62*o,d),r:13*o+1,a:o,ic:'photo',inside:1},{id:'lnk',...at(A-.62*o,d),r:13*o+1,a:o,ic:'link',inside:1})}}
   return L},
- chip(s){if(!s.link)return null;const t='x.com · Per my last…',w=tw(t,11)+28,y=s.cy-s.R*.6;return{x:250-w/2,y:y-11,w,h:22,t}},
+ chip(s){if(!s.link)return null;const w=Math.min(s.R*1.5,150),y=s.cy+s.R*.36;return{x:250-w/2,y:y-15,w,h:30}},
  addHit(s){if(s.pk>.5||s.stage!=='rest')return '';
   if(s.lnkAsk&&s.t-s.lnkAsk<8){const y=this.KT(s)-24;if(inR(s,154,y-17,192,34))return 'ad:paste'}
   for(const p of this.spots(s))if(Math.hypot(s.px-p.x,s.py-p.y)<p.r+3)return 'ad:'+p.id;
@@ -3382,8 +3382,8 @@ const FoamAdd={NOPLUS:1,
   if(a==='plus'){s.addOpen=!s.addOpen;S.key();return}
   if(a==='img'){s.mfrom=from('img');s.pick=1;s.addOpen=0;S.key();return}
   if(a==='lnk'){s.mfrom=from('lnk');s.lnkAsk=s.t;s.addOpen=0;S.key();return}
-  if(a==='paste'){s.link=1;s.lnkAsk=0;if(s.photo<0){s.photo=6;s._lp=6}s.phT=s.t+.4;s.mrg={t:s.t,...(s.mfrom||{x:250,y:s.cy+s.R}),i:6};bowl(392,.15);return}
-  if(a==='unlink'){s.link=0;if(s.photo===6){s.photo=-1;s._lp=-1}S.key()}},
+  if(a==='paste'){s.link=1;s.lnkAsk=0;s.lkT=s.t+.4;s.mrg={t:s.t,...(s.mfrom||{x:250,y:s.cy+s.R}),i:6};bowl(392,.15);return}
+  if(a==='unlink'){s.link=0;S.key()}},
  hit(s){const h=this.addHit(s);return h||this.__faBase.hit.call(this,s)},
  down(s){const h=this.addHit(s);if(h){s.pid=h;return}this.__faBase.down.call(this,s)},
  up(s){const h=s.pid;if(h&&h.startsWith('ad:')){if(h===this.addHit(s))this.addAct(s,h.slice(3));s.pid='';return}this.__faBase.up.call(this,s)},
@@ -3399,10 +3399,10 @@ const FoamAdd={NOPLUS:1,
   P.filter(p=>p.inside).forEach(p=>{const al=p.a!=null?p.a:1,on=p.id==='plus'&&s.addOpen;
    o+=`<g opacity="${al.toFixed(2)}"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${p.r.toFixed(1)}" fill="${on?INK:'#2e241e'}" stroke="${BG}" stroke-width="2.4"/>${ic(p.id==='plus'?(on?'xs':'plus'):p.ic,p.x,p.y,on?BG:INK,p.r/17*.72)}</g>`});
   // the link's tag, inside at the bottom
-  const c=this.chip(s);if(c){const e=ease(clamp((s.t-(s.phT||0))/.3,0,1));o+=`<g opacity="${e.toFixed(2)}"><path d="${rr(c.x,c.y,c.w,c.h,11)}" fill="${BG}" opacity=".72"/>${ic('link',c.x+12,c.y+11,INK,.5)}${T(c.x+21,c.y+15,c.t,11,{a:'start',c:INK})}</g>`}
+  const c=this.chip(s);if(c){const e=ease(clamp((s.t-(s.lkT||0))/.3,0,1));o+=`<g opacity="${e.toFixed(2)}"><path d="${rr(c.x,c.y,c.w,c.h,10)}" fill="${BG}" opacity=".5"/><circle cx="${c.x+15}" cy="${c.y+15}" r="8" fill="#2a201a"/>${T(c.x+15,c.y+18.5,'𝕏',9,{c:INK})}${T(c.x+29,c.y+12,'x.com',9.5,{a:'start',c:C.dim})}${T(c.x+29,c.y+24,'Per my last email…',11,{a:'start',c:INK})}</g>`}
   // merging in
   if(s.mrg&&s.t-s.mrg.t<.45){const m=s.mrg,k=ease((s.t-m.t)/.45),x=lerp(m.x,250,k),y=lerp(m.y,cy,k),r=lerp(17,R*.5,k),id=s.pre+'mg';
-   o+=`<clipPath id="${id}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}"/></clipPath><g clip-path="url(#${id})" opacity="${(1-k*k).toFixed(2)}">${thumbAny(m.i,x-r,y-r,2*r,2*r)}</g><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="none" stroke="${BG}" stroke-width="${(2.6*(1-k)).toFixed(2)}"/>`}
+   o+=`<clipPath id="${id}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}"/></clipPath><g clip-path="url(#${id})" opacity="${(1-k*k).toFixed(2)}">${m.i===6?`<circle cx="${x}" cy="${y}" r="${r}" fill="${CELL}"/>`+ic('link',x,y,INK,.7):thumbAny(m.i,x-r,y-r,2*r,2*r)}</g><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="none" stroke="${BG}" stroke-width="${(2.6*(1-k)).toFixed(2)}"/>`}
   // clipboard offer, iOS style
   if(s.lnkAsk&&s.t-s.lnkAsk<8){const y=this.KT(s)-24,e=ease(clamp((s.t-s.lnkAsk)/.25,0,1));o+=`<g opacity="${e.toFixed(2)}"><path d="${rr(154,y-17,192,34,17)}" fill="#2a201a"/>${ic('link',172,y,INK,.6)}${T(184,y+4.5,'Paste',12.5,{a:'start',c:INK,w:500})}${T(222,y+4.5,'x.com/…/status/18…',11.5,{a:'start',c:C.dim})}</g>`}
   return g+o}};
