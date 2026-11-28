@@ -3391,6 +3391,8 @@ const FoamAdd={NOPLUS:1,
   if(a==='paste'){s.link=1;s.lnkAsk=0;s.lkT=s.t+.4;s.lkI=s.lkN||0;s.mrg={t:s.t,...(s.mfrom||{x:250,y:s.cy+s.R}),i:6};bowl(392,.15);return}
   if(a==='unlink'){s.link=0;S.key()}},
  hit(s){const h=this.addHit(s);return h||this.__faBase.hit.call(this,s)},
+ // a link needs room: the bubble grows a little for it
+ tR(s){return this.__faBase.tR.call(this,s)+(s.link&&this.LS==='cell'?30:0)},
  down(s){const h=this.addHit(s);if(h){s.pid=h;return}this.__faBase.down.call(this,s)},
  up(s){const h=s.pid;if(h&&h.startsWith('ad:')){if(h===this.addHit(s))this.addAct(s,h.slice(3));s.pid='';return}this.__faBase.up.call(this,s)},
  step(s,dt){this.__faBase.step.call(this,s,dt);sp(s,'ao',s.addOpen?1:0,.12,.6);if(s.stage==='gone'){s.addOpen=0;s.lnkAsk=0;s.link=0}
@@ -3408,8 +3410,8 @@ const FoamAdd={NOPLUS:1,
   if(s.link){const e=ease(clamp((s.t-(s.lkT||0))/.3,0,1)),LS=this.LS||'quote',ly=cy+R*.4;let L='';
    if(LS==='inline')L=`<text x="250" y="${ly+4}" font-size="11.5" text-anchor="middle" fill="${INK}" opacity=".75" text-decoration="underline">x.com/…/status/18…</text>`;
    if(LS==='quote')L=T(250,ly,'“Per my last email…”',12,{c:INK,op:.9})+T(250,ly+15,'x.com',10,{c:C.dim});
-   if(LS==='cell'){const Lk=LINKS[s.lkI||0],w=Math.min(R*1.62,168),h=38,x=250-w/2,y=ly-h/2+4,tx=x+30;
-    L=`<path d="${rr(x,y,w,h,19)}" fill="${BG}" opacity=".6"/>`+(Lk.ic?ic(Lk.ic,x+17,y+19,INK,.62):T(x+17,y+27,'“',22,{c:INK,w:300}))+T(tx,y+16,fit(Lk.main,w-42,11.5),11.5,{a:'start',c:INK})+T(tx,y+29,Lk.meta,9.5,{a:'start',c:C.dim})}
+   if(LS==='cell'){const Lk=LINKS[s.lkI||0],w=Math.min(R*1.62,170),tx=250-w/2+30,ML=wrapT(Lk.main,w-42,11.5).slice(0,2);if(wrapT(Lk.main,w-42,11.5).length>2)ML[1]=fit(ML[1]+' …',w-42,11.5);const h=24+ML.length*13,x=250-w/2,y=ly-h/2+2;
+    L=`<path d="${rr(x,y,w,h,Math.min(19,h/2))}" fill="${BG}" opacity=".6"/>`+(Lk.ic?ic(Lk.ic,x+17,y+h/2,INK,.62):T(x+17,y+h/2+8,'“',22,{c:INK,w:300}))+ML.map((l,j)=>T(tx,y+16+j*13,l,11.5,{a:'start',c:INK})).join('')+T(tx,y+16+ML.length*13,Lk.meta,9.5,{a:'start',c:C.dim})}
    if(LS==='rim'){const r=R-10,a0=Math.PI*.83,a1=Math.PI*.17,id=s.pre+'lrim',x0=250+Math.cos(a0)*r,y0=cy+Math.sin(a0)*r,x1=250+Math.cos(a1)*r,y1=cy+Math.sin(a1)*r;
     L=`<path id="${id}" d="M${x0.toFixed(1)},${y0.toFixed(1)}A${r.toFixed(1)},${r.toFixed(1)} 0 0 0 ${x1.toFixed(1)},${y1.toFixed(1)}" fill="none"/><text font-size="10.5" fill="${INK}" opacity=".8" letter-spacing=".6"><textPath href="#${id}" startOffset="50%" text-anchor="middle">x.com · per my last email…</textPath></text>`}
    o+=`<g opacity="${e.toFixed(2)}">${L}</g>`}
