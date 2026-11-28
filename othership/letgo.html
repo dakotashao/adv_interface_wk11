@@ -3408,7 +3408,7 @@ const FoamAdd={NOPLUS:1,
   if(a==='img'&&s.photo>=0){s.photo=-1;s._lp=-1;tick(2600,.05);return}
   if(a==='lnk'&&s.link){s.link=0;s.links=[];tick(2600,.05);return}
   if(a==='img'){s.mfrom=from('img');s.pick=1;s.addOpen=0;S.key();return}
-  if(a==='lnk'){s.mfrom=from('lnk');s.lnkAsk=s.t;s.addOpen=0;s.lkN=((s.lkN==null?-1:s.lkN)+1)%LINKS.length;S.key();return}
+  if(a==='lnk'){s.mfrom=from('lnk');s.addOpen=0;s.lkN=((s.lkN==null?-1:s.lkN)+1)%LINKS.length;this.addAct(s,'paste');return}
   if(a==='paste'){s.link=1;s.lnkAsk=0;s.lkT=s.t+.4;s.lkI=s.lkN||0;if(this.LS==='bub'||this.LS==='bubs'){s.links=this.LS==='bub'?[]:(s.links||[]);if(s.links.length<4)s.links.push({i:s.lkN||0,t:s.t+.4})}s.mrg={t:s.t,...(s.mfrom||{x:250,y:s.cy+s.R}),i:6};bowl(392,.15);return}
   if(a==='unlink'){s.link=0;s.links=[];S.key()}if(a.startsWith('unl:')){const k=+a.slice(4);(s.links||[]).splice(k,1);if(!(s.links||[]).length)s.link=0;tick(2600,.05)}},
  hit(s){const h=this.addHit(s);return h||this.__faBase.hit.call(this,s)},
@@ -3429,7 +3429,7 @@ const FoamAdd={NOPLUS:1,
    if(has&&p.id==='img')inner=`<clipPath id="${cid}"><path d="${d}"/></clipPath><g clip-path="url(#${cid})" filter="url(#fx-apk)">${thumbAny(s.photo,p.x-p.r,p.y-p.r,2*p.r,2*p.r)}</g>`;
    if(has&&p.id==='lnk'){const Lk=LINKS[s.lkI||0];inner=Lk.ic?ic(Lk.ic,gx,gy,INK,p.r/17*.6):T(gx,gy+6,'“',16*p.r/17,{c:INK,w:300})}
    const bx=p.x+p.r*.62,by=p.y-p.r*.62,badge=has&&al>.6?`<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="7" fill="${INK}"/>`+ic('xs',bx,by,BG,.42):'';
-   o+=`<g opacity="${al.toFixed(2)}"><path d="${d}" fill="${on?INK:CELL}" stroke="${BG}" stroke-width="2.6" paint-order="stroke"/>${inner}${badge}</g>`});
+   o+=`<g opacity="${al.toFixed(2)}"><path d="${d}" fill="${on?INK:CELL}"/>${inner}${badge}</g>`});
   P.filter(p=>p.inside).forEach(p=>{const al=p.a!=null?p.a:1,on=p.id==='plus'&&s.addOpen;
    o+=`<g opacity="${al.toFixed(2)}"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${p.r.toFixed(1)}" fill="${on?INK:'#2e241e'}" stroke="${BG}" stroke-width="2.4"/>${ic(p.id==='plus'?(on?'xs':'plus'):p.ic,p.x,p.y,on?BG:INK,p.r/17*.72)}</g>`});
   // the link's tag, inside at the bottom
