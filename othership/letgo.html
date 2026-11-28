@@ -3468,12 +3468,12 @@ window.SMASH={"hammer": "<path d=\"M5 9.5L10.5 4l3 3L8 12.5z\"/><path d=\"M9 11l
 COMP.TxNow=withFoamAdd(Object.assign({},COMP.TxFire3_shock,{LS:'bub',NOBAR:1,SWELL:'key',col(){return FT.acc},PAL:{lg:FT.acc,mode:'solid',press:FT.acc,hov:FT.acc,hovK:.16}}),'dock');
 // the last few hits: from the inside, the bubble starts to split into foam — two cells, then three, then four.
 // The walls live in the bubble's own body, so they sit under your words and stay inside its skin.
-(function(){const B=COMP.TxNow;COMP.TxNow=Object.assign({},B,{LS:'cap',
+(function(){const B=COMP.TxNow;COMP.TxNow=Object.assign({},B,{LS:'inb',CRK:'off',
  tapFire(s){const was=s.stage;B.tapFire.call(this,s);if(was!=='rest'||s.stage!=='rest')return;s.cseeds=s.cseeds||[];
   if(s.press>.62&&s.cseeds.length<4){if(!s.cseeds.length){const a=Math.random()*TAU;s.cseeds.push({x:Math.cos(a)*.3,y:Math.sin(a)*.3,t:s.t})}
    let best=null;for(let k=0;k<20;k++){const a=Math.random()*TAU,d=.2+Math.random()*.45,c={x:Math.cos(a)*d,y:Math.sin(a)*d};const m=Math.min(...s.cseeds.map(q=>Math.hypot(q.x-c.x,q.y-c.y)));if(!best||m>best.m)best={...c,m}}s.cseeds.push({x:best.x,y:best.y,t:s.t})}},
  step(s,dt){B.step.call(this,s,dt);if(s.stage!=='rest'||s.press<.35)s.cseeds=[]},
- body(s,sk,fill,x,y,R){let g=`<path d="${sk}" fill="${fill}"/>`;const S=s.cseeds;const K=this.CRK;
+ body(s,sk,fill,x,y,R){let g=`<path d="${sk}" fill="${fill}"/>`;const S=s.cseeds;const K=this.CRK;if(K==='off')return g;
   if(K==='inner'){if(!S||!S.length)return g;const al=clamp((s.press-.4)/.2,0,1);return g+S.map((q,i)=>{const e=clamp((s.t-q.t)/.12,0,1),r=R*(.13+.05*((i*7)%3))*(.3+.7*ease(e));return `<circle cx="${(x+q.x*R*.9).toFixed(1)}" cy="${(y+q.y*R*.9).toFixed(1)}" r="${r.toFixed(1)}" fill="${mix(fill,'#ece4d8',.1)}" opacity="${al.toFixed(2)}"/>`}).join('')}
   if((K==='round'||K==='puff')&&S&&S.length>=2){const al=clamp((s.press-.4)/.2,0,1),id=s.pre+'fr',C=S.map(q=>({x:x+q.x*R,y:y+q.y*R,r:R*2.2*(.55+.45*clamp((s.t-q.t)/.12,0,1))})),P=cells(C,K==='puff'?4.5*al:3*al,48);
    const cellsD=P.map(d=>{if(!d)return '';let pts=d.slice(1,-1).split('L').map(v=>v.split(',').map(Number));if(K==='puff'){const gx=pts.reduce((a,v)=>a+v[0],0)/pts.length,gy=pts.reduce((a,v)=>a+v[1],0)/pts.length;pts=pts.map(([px,py])=>[gx+(px-gx)*(1-.03*al),gy+(py-gy)*(1-.03*al)])}return `<path d="${roundC(pts,6)}" fill="${fill}"/>`}).join('');
