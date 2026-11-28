@@ -3238,7 +3238,7 @@ window.KBSTYLE=window.KBSTYLE||'walls';
 const KbStyle={EDGE:'spike',
  kbDraw(s,col){const top=this.KT(s),p=s.press,can=this.has(s),st=window.KBSTYLE;let kb=`<rect x="112" y="${top}" width="276" height="${573-top+4}" fill="#17100b"/>`;
   // one word, centred in the gap above the keys; nothing at all until there's something to let go
-  s.hint=s.stage==='gone'||!can?'':p<.04?'Hit the flame':p<.3?'Again':p<.55?'Harder':p<.8?'Don’t stop':'Almost';
+  s.hint=s.stage==='gone'||!can?'':p<.04?(this.LGSVG||this.LG?'Hit it':'Hit the flame'):p<.3?'Again':p<.55?'Harder':p<.8?'Don’t stop':'Almost';
   if(p>0)kb+=`<rect x="112" y="${top}" width="${(276*p).toFixed(1)}" height="2" fill="${col}"/>`;
   const pr=q=>{const K=s.K[q.k]||{},held=s.down&&s.pid==='k:'+q.k?1:0,tap=s.kp&&s.kp[q.k]!=null?envC(s.t-s.kp[q.k]):0;return Math.max(held,tap)};
   const LC=this.LGC||col;const base=q=>q.k==='fire'?(can?mix('#3a2f28',LC,.45+p*.55):'#2a201a'):(q.k==='shift'&&s.shift)?FT.ink:(q.k==='mic'&&s.rec)?col:q.sp?'#2a201a':'#3a2f28';
