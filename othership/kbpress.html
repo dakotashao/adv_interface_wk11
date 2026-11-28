@@ -3130,6 +3130,7 @@ const env=dt=>dt<0?0:dt<.05?dt/.05:Math.exp(-(dt-.05)*11)*Math.cos((dt-.05)*24);
 // a key whose left/right/top/bottom sides can bow out (+) or in (-)
 function bowKey(x,y,w,h,r,bl,br,bt,bb){r=Math.min(r,w/2,h/2);const X2=x+w,Y2=y+h,my=y+h/2,mx=x+w/2;
  return `M${x+r},${y}Q${mx},${y-bt*2} ${X2-r},${y}Q${X2},${y} ${X2},${y+r}Q${X2+br*2},${my} ${X2},${Y2-r}Q${X2},${Y2} ${X2-r},${Y2}Q${mx},${Y2+bb*2} ${x+r},${Y2}Q${x},${Y2} ${x},${Y2-r}Q${x-bl*2},${my} ${x},${y+r}Q${x},${y} ${x+r},${y}Z`}
+function rr4(x,y,w,h,a,b,c,d){return `M${x+a},${y}H${x+w-b}Q${x+w},${y} ${x+w},${y+b}V${y+h-c}Q${x+w},${y+h} ${x+w-c},${y+h}H${x+d}Q${x},${y+h} ${x},${y+h-d}V${y+a}Q${x},${y} ${x+a},${y}Z`}
 function facet(x,y,w,h,c){c=Math.min(c,w/2,h/2);return `M${x+c},${y}H${x+w-c}L${x+w},${y+c}V${y+h-c}L${x+w-c},${y+h}H${x+c}L${x},${y+h-c}V${y+c}Z`}
 const KbPress={
  type(s,k){const q=this.keys(s).find(o=>o.k===k);(s.kp||(s.kp={}))[k]=s.t;
@@ -3159,7 +3160,7 @@ const KbPress={
    else if(V==='squash'){h=q.h*(1-.16*a);w=w*(1+.04*a);d=rr(cx-w/2,cy-h/2,w,h,8+ap*5)}
    else if(V==='walls'){const R=rows[q.y],j=R.indexOf(q),L=R[j-1],Rt=R[j+1];h=q.h*(1+.12*a);
     const bl=(a-(L?L.a:0))*2.2,br=(a-(Rt?Rt.a:0))*2.2;d=bowKey(cx-w/2,cy-h/2,w,h,8,bl,br,a*2,a*2)}
-   else if(V==='crumple'){d=ap>.03?wcap(cx-w/2+ap*1.5,cy-h/2+ap*2,w-ap*3,h-ap*4,ap*1.8,i*3.7):rr(cx-w/2,cy-h/2,w,h,8)}
+   else if(V==='crumple'){d=ap>.03?wcap(cx-w/2+ap*1.5,cy-h/2+ap*2,w-ap*3,h-ap*4,ap*1.8,i*3.7):fire&&this.BUD?rr4(cx-w/2,cy-h/2,w,h,7,7,15,7):rr(cx-w/2,cy-h/2,w,h,this.BUD?7:8)}
    else if(V==='pinch'){d=bowKey(cx-w/2,cy-h/2,w,h,8,-ap*3.2,-ap*3.2,ap*.6,ap*.6)}
    else if(V==='taut'){w*=1-ap*.04;h*=1-ap*.05;d=bowKey(cx-w/2,cy-h/2,w,h,8-ap*5,-ap*2.2,-ap*2.2,-ap*2.6,-ap*2.6)}
    else if(V==='snap'){w*=1-ap*.08;h*=1-ap*.1;d=rr(cx-w/2,cy-h/2,w,h,8-ap*6.5)}
@@ -3171,7 +3172,7 @@ const KbPress={
    const tc=on||rec||ap>.5||(fire&&p>.3)?'#1a120d':FT.ink,ts=1+ap*.18;let lab='';
    if(fire)lab=I('flame',cx,cy,can?(p>.3?'#1a120d':col):C.faint,.82+ap*.25);
    else if(q.k==='shift')lab=I('shift',cx,cy,tc,.62);else if(q.k==='del')lab=I('bksp',cx,cy,tc,.62);else if(q.k==='mic')lab=I('mic',cx,cy,tc,.62);
-   else lab=T(cx,cy+5.5*ts,q.k==='space'?'space':s.shift?q.k.toUpperCase():q.k,(q.k.length>1?12:16)*ts,{c:q.k==='space'?(ap>.5?'#1a120d':C.dim):tc});
+   else lab=T(cx,cy+(this.BUD&&q.k.length===1?6:5.5)*ts,q.k==='space'?'space':s.shift?q.k.toUpperCase():q.k,(q.k.length>1?(this.BUD?13:12):(this.BUD?17:16))*ts,{c:q.k==='space'?(ap>.5?'#1a120d':C.dim):tc});
    if(ap>.02)over+=s1+lab;else kb+=s1+lab});
   kb+=over;
   // buds: the letter leaves the key as a small bubble and floats up into yours

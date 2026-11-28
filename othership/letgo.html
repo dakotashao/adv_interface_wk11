@@ -3116,5 +3116,74 @@ phin.onchange=()=>{const f=phin.files[0];if(!f)return;const r=new FileReader();r
 function askPhoto(s){phS=s;phin.click();return true}
 ['TxShatter','TxFire3_burst','TxFire3_words','TxFire3_shock','TxFire3_cascade'].forEach(n=>{if(COMP[n])COMP[n]=Object.assign({},COMP[n],{FX:'ap'})});
 [['PhAp','ap'],['PhDuo','duo'],['PhGrad','grad'],['PhFrost','frost'],['PhDots','dots'],['PhMono','mono']].forEach(([n,f])=>COMP[n]=Object.assign({},COMP.TxShatter,{FX:f}));
+/* ---------- Let it go keyboard: a pressed key swells and squeezes its neighbours (they give way, the row keeps its width),
+   the letter buds off and floats up into your bubble. Four shapes for the press. ---------- */
+(function(){
+const envC=dt=>dt<0?0:dt<.025?dt/.025:dt<.09?1:Math.max(0,1-(dt-.09)/.11);
+const env=dt=>dt<0?0:dt<.05?dt/.05:Math.exp(-(dt-.05)*11)*Math.cos((dt-.05)*24);
+// a key whose left/right/top/bottom sides can bow out (+) or in (-)
+function bowKey(x,y,w,h,r,bl,br,bt,bb){r=Math.min(r,w/2,h/2);const X2=x+w,Y2=y+h,my=y+h/2,mx=x+w/2;
+ return `M${x+r},${y}Q${mx},${y-bt*2} ${X2-r},${y}Q${X2},${y} ${X2},${y+r}Q${X2+br*2},${my} ${X2},${Y2-r}Q${X2},${Y2} ${X2-r},${Y2}Q${mx},${Y2+bb*2} ${x+r},${Y2}Q${x},${Y2} ${x},${Y2-r}Q${x-bl*2},${my} ${x},${y+r}Q${x},${y} ${x+r},${y}Z`}
+function rr4(x,y,w,h,a,b,c,d){return `M${x+a},${y}H${x+w-b}Q${x+w},${y} ${x+w},${y+b}V${y+h-c}Q${x+w},${y+h} ${x+w-c},${y+h}H${x+d}Q${x},${y+h} ${x},${y+h-d}V${y+a}Q${x},${y} ${x+a},${y}Z`}
+function facet(x,y,w,h,c){c=Math.min(c,w/2,h/2);return `M${x+c},${y}H${x+w-c}L${x+w},${y+c}V${y+h-c}L${x+w-c},${y+h}H${x+c}L${x},${y+h-c}V${y+c}Z`}
+const KbPress={
+ type(s,k){const q=this.keys(s).find(o=>o.k===k);(s.kp||(s.kp={}))[k]=s.t;
+  if(q&&k.length===1&&!s.rec){(s.buds||(s.buds=[])).push({ch:s.shift?k.toUpperCase():k,x:q.x,y:q.y,t:s.t,dx:(Math.random()-.5)*40})}
+  COMP.TxFire3.type.call(this,s,k)},
+ step(s,dt){COMP.TxFire3.step.call(this,s,dt);
+  // the wave after the pop: every key swells in turn
+  if(s.wave){this.keys(s).forEach(q=>{const K=s.K[q.k];if(K&&K.w&&!K._w){K._w=1;(s.kp||(s.kp={}))[q.k]=s.t}})}else Object.values(s.K).forEach(K=>K._w=0);
+  if(s.buds)s.buds=s.buds.filter(b=>s.t-b.t<.62)},
+ // row layout with squeeze: the pressed key grows, its neighbours give up the room
+ lay(s){const ks=this.keys(s),G=this.PG||.32,rows={};ks.forEach(q=>{const dt=s.kp&&s.kp[q.k]!=null?s.t-s.kp[q.k]:9;q.a=(this.CRISP?envC:env)(dt);(rows[q.y]||(rows[q.y]=[])).push(q)});
+  Object.values(rows).forEach(R=>{R.sort((a,b)=>a.x-b.x);const W=R.map(q=>q.w);
+   R.forEach((q,i)=>{if(Math.abs(q.a)<.002)return;const ex=q.w*G*q.a;W[i]+=ex;const L=R[i-1],Rt=R[i+1],nL=L?1:0,nR=Rt?1:0,n=nL+nR;if(!n)return;if(L)W[i-1]-=ex*nL/n;if(Rt)W[i+1]-=ex*nR/n});
+   const gaps=R.slice(1).map((q,i)=>(q.x-q.w/2)-(R[i].x+R[i].w/2));let x=R[0].x-R[0].w/2;
+   R.forEach((q,i)=>{q.w2=Math.max(6,W[i]);q.x2=x+q.w2/2;x+=q.w2+(gaps[i]||0)})});
+  return ks},
+ kbDraw(s,col){const top=this.KT(s),p=s.press,can=this.has(s),V=this.PV;let kb=`<rect x="112" y="${top}" width="276" height="${573-top+4}" fill="#17100b"/>`;
+  const hint=s.stage==='gone'?'We don’t keep any of it':!can?`${s.room} people let something go tonight`:p<.04?'Tap the flame. Again. And again.':p<.3?'Again':p<.55?'Harder':p<.8?'Don’t stop':'Almost';
+  kb+=T(128,top+25,hint,p>.3?14:12.5,{a:'start',c:p>.04?col:can?FT.ink:C.faint,w:p>.3?500:400});
+  kb+=`<rect x="128" y="${top+35}" width="244" height="3" rx="1.5" fill="#2a201a"/>`+(p>0?`<rect x="128" y="${top+35}" width="${(244*p).toFixed(1)}" height="3" rx="1.5" fill="${col}"/>`:'');
+  const ks=this.lay(s),rows={};ks.forEach(q=>(rows[q.y]||(rows[q.y]=[])).push(q));Object.values(rows).forEach(R=>R.sort((a,b)=>a.x-b.x));
+  let over='';
+  ks.forEach((q,i)=>{const a=q.a,ap=Math.max(0,a),on=q.k==='shift'&&s.shift,rec=q.k==='mic'&&s.rec,fire=q.k==='fire';
+   const base=fire?(can?mix('#3a2f28',col,.45+p*.55):'#2a201a'):on?FT.ink:rec?col:q.sp?'#2a201a':'#3a2f28';
+   const wig=fire&&can&&p<.04?Math.sin(s.t*6)*1.2:0,cx=q.x2+wig,cy=q.y;let w=q.w2,h=q.h,d,fill=mix(base,this.CRISP?FT.ink:col,fire?0:(this.CRISP?ap:ap*.85)),g='';
+   if(V==='round'){h=q.h*(1+.2*a);d=rr(cx-w/2,cy-h/2,w,h,8+ap*(Math.min(w,h)/2-8))}
+   else if(V==='squash'){h=q.h*(1-.16*a);w=w*(1+.04*a);d=rr(cx-w/2,cy-h/2,w,h,8+ap*5)}
+   else if(V==='walls'){const R=rows[q.y],j=R.indexOf(q),L=R[j-1],Rt=R[j+1];h=q.h*(1+.12*a);
+    const bl=(a-(L?L.a:0))*2.2,br=(a-(Rt?Rt.a:0))*2.2;d=bowKey(cx-w/2,cy-h/2,w,h,8,bl,br,a*2,a*2)}
+   else if(V==='crumple'){d=ap>.03?wcap(cx-w/2+ap*1.5,cy-h/2+ap*2,w-ap*3,h-ap*4,ap*1.8,i*3.7):fire&&this.BUD?rr4(cx-w/2,cy-h/2,w,h,7,7,15,7):rr(cx-w/2,cy-h/2,w,h,this.BUD?7:8)}
+   else if(V==='pinch'){d=bowKey(cx-w/2,cy-h/2,w,h,8,-ap*3.2,-ap*3.2,ap*.6,ap*.6)}
+   else if(V==='taut'){w*=1-ap*.04;h*=1-ap*.05;d=bowKey(cx-w/2,cy-h/2,w,h,8-ap*5,-ap*2.2,-ap*2.2,-ap*2.6,-ap*2.6)}
+   else if(V==='snap'){w*=1-ap*.08;h*=1-ap*.1;d=rr(cx-w/2,cy-h/2,w,h,8-ap*6.5)}
+   else if(V==='facet'){w*=1-ap*.05;h*=1-ap*.06;d=ap>.03?facet(cx-w/2,cy-h/2,w,h,3+ap*7):rr(cx-w/2,cy-h/2,w,h,8)}
+   else {h=q.h*(1+.1*a);d=rr(cx-w/2,cy-h/2,w,h,8+ap*4);
+    if(ap>.02){const dt=s.t-(s.kp[q.k]||0),e=Math.min(1,dt/.28),rr2=6+e*Math.max(w,h)*.75,id=s.pre+'kr'+i;
+     g=`<clipPath id="${id}"><path d="${d}"/></clipPath><circle cx="${cx}" cy="${cy}" r="${rr2.toFixed(1)}" fill="none" stroke="#fff4e6" stroke-width="${(3*(1-e)).toFixed(2)}" opacity="${(1-e).toFixed(2)}" clip-path="url(#${id})"/>`}}
+   const s1=`<path d="${d}" fill="${fill}"/>`+g;
+   const tc=on||rec||ap>.5||(fire&&p>.3)?'#1a120d':FT.ink,ts=1+ap*.18;let lab='';
+   if(fire)lab=I('flame',cx,cy,can?(p>.3?'#1a120d':col):C.faint,.82+ap*.25);
+   else if(q.k==='shift')lab=I('shift',cx,cy,tc,.62);else if(q.k==='del')lab=I('bksp',cx,cy,tc,.62);else if(q.k==='mic')lab=I('mic',cx,cy,tc,.62);
+   else lab=T(cx,cy+(this.BUD&&q.k.length===1?6:5.5)*ts,q.k==='space'?'space':s.shift?q.k.toUpperCase():q.k,(q.k.length>1?(this.BUD?13:12):(this.BUD?17:16))*ts,{c:q.k==='space'?(ap>.5?'#1a120d':C.dim):tc});
+   if(ap>.02)over+=s1+lab;else kb+=s1+lab});
+  kb+=over;
+  // buds: the letter leaves the key as a small bubble and floats up into yours
+  (s.buds||[]).forEach(b=>{const k=(s.t-b.t)/.55,e=ease(Math.min(1,k)),tx=250,ty=s.cy+s.R*.35,x=lerp(b.x,tx,e)+Math.sin(e*Math.PI)*b.dx,y=lerp(b.y-14,ty,e)-Math.sin(e*Math.PI)*30,r=lerp(12,4,e),o=k<.85?1:Math.max(0,(1-k)/.15);
+   kb+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${mix('#4a3e35',col,.55)}" opacity="${o.toFixed(2)}"/><circle cx="${(x-r*.35).toFixed(1)}" cy="${(y-r*.4).toFixed(1)}" r="${(r*.18).toFixed(1)}" fill="#fff4e6" opacity="${(o*.6).toFixed(2)}"/>`+(e<.6?T(x,y+4*(r/12),b.ch,13*(r/12),{c:'#1a120d',op:o}):'')});
+  return kb}};
+window.withKbPress=(M,V,PG,CR)=>{const o=Object.assign({},M,KbPress,{PV:V,PG,CRISP:CR});
+ // keep the hold-to-talk wrapper's own step/type behaviour underneath
+ const st=M.step,ty=M.type;o.step=function(s,dt){st.call(this,s,dt);if(s.wave){this.keys(s).forEach(q=>{const K=s.K[q.k];if(K&&K.w&&!K._w){K._w=1;(s.kp||(s.kp={}))[q.k]=s.t}})}else Object.values(s.K).forEach(K=>K._w=0);if(s.buds)s.buds=s.buds.filter(b=>s.t-b.t<.62)};
+ o.type=function(s,k){const q=this.keys(s).find(z=>z.k===k);(s.kp||(s.kp={}))[k]=s.t;if(q&&k.length===1&&!s.rec&&!this.CRISP)(s.buds||(s.buds=[])).push({ch:s.shift?k.toUpperCase():k,x:q.x,y:q.y,t:s.t,dx:(Math.random()-.5)*40});ty.call(this,s,k)};
+ return o};
+})();
+
+// the keyboard you picked (Bud): taller keys, a real phone layout, the flame where Done was
+function budKeys(s){const y0=this.KT(s)+48,kw=23.6,gap=3.4,h=38,P=44,out=[];this.ROWS.forEach((row,ri)=>{if(ri===2)return;const n=row.length,W=n*kw+(n-1)*gap,x0=250-W/2+kw/2;[...row].forEach((c,j)=>out.push({k:c,x:x0+j*(kw+gap),y:y0+ri*P,w:kw,h}))});
+ const y3=y0+2*P,W3=7*kw+6*gap,x3=250-W3/2+kw/2;[...'zxcvbnm'].forEach((c,j)=>out.push({k:c,x:x3+j*(kw+gap),y:y3,w:kw,h}));
+ out.push({k:'shift',x:133,y:y3,w:34,h,sp:1},{k:'del',x:367,y:y3,w:34,h,sp:1});const y4=y0+3*P;out.push({k:'mic',x:137,y:y4,w:42,h,sp:1},{k:'space',x:246,y:y4,w:158,h},{k:'fire',x:357,y:y4,w:46,h,sp:3});return out}
+['TxShatter','TxFire3_burst','TxFire3_words','TxFire3_shock','TxFire3_cascade'].forEach(n=>{if(COMP[n])COMP[n]=withKbPress(Object.assign({},COMP[n],{FX:'ap',keys:budKeys,BUD:1}),'crumple',.12,1)});
 document.querySelectorAll('[data-c]').forEach(el=>{const M=COMP[el.dataset.c];if(M)mount(el,M)});requestAnimationFrame(loop);
 }</script></body></html>
