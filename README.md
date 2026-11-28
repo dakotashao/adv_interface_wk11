@@ -2,6 +2,8 @@
 
 Advanced Interface, week 11: Text input.
 
+**Start here — Codes (Othership):** signing in with a texted code, end to end. Type your number on foam keys, tap the send bubble and it lifts, splits in two, again, again, and six drops fall into the empty code cells. The code arrives as a banner and From Messages fills it; the right code melts the cells into one bubble, a wrong one pops them back. Singing-bowl sounds. Tabs switch the code field, the number row and the keyboard. [Open](https://dakotashao.github.io/adv_interface_wk11/othership/code.html) · earlier sets: [code-sets](https://dakotashao.github.io/adv_interface_wk11/othership/code-sets.html)
+
 | Set | Tone | Concept | Prototype |
 |---|---|---|---|
 | 1 | Calm | **Steady** (Parkinson's): a text field that a shaking hand can still use. Standard vs Foam side by side, with a tremor you can turn up: foam keys swell under the steadied finger and only commit after a short hold, so a shake slides off instead of typing. Dial a number, reply to a message (pick a ready phrase, the keyboard waves in row by row, unsure words light up in amber with fixes budding off the field), hold the mic and words float down from a listening bubble. Plus every state of the field in both looks | [Open](https://dakotashao.github.io/adv_interface_wk11/steady/) |
