@@ -2855,7 +2855,7 @@ COMP.TxFire={w:500,h:600,POP:'burst',
   g+=H1(140,104,'Let it go',28)+T(140,128,mode?'Into the ice · 3°':'Into the sauna · 85°',12.5,{a:'start',c:C.dim});
   if(!window.NOMODE){const P2=cells([{x:334,y:98,r:15},{x:362,y:98,r:15}],2);[['flame',HOT],['flake',ICE]].forEach(([ic,c],j)=>{const on=j===mode,H=hovS(s,'m'+j).h;g+=`<path d="${P2[j]}" fill="${on?c:mix('#2a201a','#3a2f28',H)}"/>`+I(ic,334+j*28,98,on?'#1a120d':C.dim,.6)})}
   // the bubble (and what's attached to its rim)
-  if(s.stage==='rest'&&R>2){const amp=p*4.5,jx=Math.sin(s.t*37)*amp,jy=Math.cos(s.t*29)*amp*.7,pk=s.fk;
+  if(s.stage==='rest'&&R>2){const amp=this.SWELL==='strain'?Math.max(0,p-.55)*14:this.SWELL?p*1.5:p*4.5,jx=Math.sin(s.t*37)*amp,jy=Math.cos(s.t*29)*amp*.7,pk=s.fk;
    const A=s.att.map((a,j)=>{const ang=-Math.PI/4+j*.55;return{x:250+jx+Math.cos(ang)*(R+12),y:cy+jy+Math.sin(ang)*(R+12),r:17}}),B=[{x:250+jx,y:cy+jy,r:R+k*1.2+pk*3},...A],P=cells(B,2.5);
    g+=`<path d="${P[0]}" fill="${mix(mix('#3a2f28','#4a3e35',clamp(s.r.length/80,0,1)),col,p*.85)}"/>`;A.forEach((a,j)=>g+=`<path d="${P[j+1]}" fill="${s.att[j]==='img'?'#c07a45':'#4a3e35'}"/>`+I(s.att[j]==='img'?'image':'share',a.x,a.y,FT.ink,.5));
    // words fill the bubble: few words are big, and they shrink as you keep going
@@ -2988,13 +2988,13 @@ COMP.TxFire2=Object.assign({},COMP.TxFire,{SET:'glass',
   if(s.rec){const e=s.t-s.recT,want=Math.floor(e*13);while(s.said<Math.min(want,s.say.length)){s.r+=s.say[s.said++]}s.T.r.value=s.r;s.prev=s.r;if(s.said>=s.say.length&&e>s.say.length/13+.8)s.rec=0;
    const v=.35+.65*Math.abs(Math.sin(e*5.3)*Math.sin(e*2.1+1)),gap=(e%2.6)>2.2?.1:1;s.amp+=(v*gap-s.amp)*Math.min(1,dt*14)}else s.amp*=Math.pow(.02,dt)},
  // the bubble as a living skin: still when quiet, rippling with the voice
- skin(s,x,y,R){const a=s.amp,n=72,P=[];for(let i=0;i<n;i++){const th=i/n*TAU,w=a*(Math.sin(th*3+s.t*7)*.05+Math.sin(th*5-s.t*11)*.035+Math.sin(th*8+s.t*17)*.02);P.push([x+Math.cos(th)*R*(1+w),y+Math.sin(th)*R*(1+w)])}return smooth(P)},
+ skin(s,x,y,R){const a=s.amp,n=72,P=[],q=this.SWELL==='strain'?s.press:this.SWELL==='thin'?s.press*.4:0;for(let i=0;i<n;i++){const th=i/n*TAU,w=a*(Math.sin(th*3+s.t*7)*.05+Math.sin(th*5-s.t*11)*.035+Math.sin(th*8+s.t*17)*.02)+q*(-.07*Math.cos(2*th)+q*q*.03*Math.sin(th*9+s.t*40));P.push([x+Math.cos(th)*R*(1+w),y+Math.sin(th)*R*(1+w)])}return smooth(P)},
  draw(s){const col=this.col(s),R=s.R,cy=s.cy,p=s.press,k=breath(s.t,6),f=s.fx,mode=s.mode;
   const sh=f.shake&&s.t-f.t<.6?(1-(s.t-f.t)/.6):0,ox=Math.sin(s.t*70)*9*sh,oy=Math.cos(s.t*63)*7*sh;let g='';
   g+=H1(140,104,'Let it go',28)+T(140,128,s.rec?'Listening…':s.hint?s.hint:mode?'Into the ice · 3°':'Into the sauna · 85°',12.5,{a:'start',c:s.rec?col:C.dim});
   if(!window.NOMODE){const P2=cells([{x:334,y:98,r:15},{x:362,y:98,r:15}],2);[['flame',HOT],['flake',ICE]].forEach(([ic,c],j)=>{const on=j===mode,H=hovS(s,'m'+j).h;g+=`<path d="${P2[j]}" fill="${on?c:mix('#2a201a','#3a2f28',H)}"/>`+I(ic,334+j*28,98,on?'#1a120d':C.dim,.6)})}
-  if(s.stage==='rest'&&R>2){const amp=p*4.5,jx=Math.sin(s.t*37)*amp,jy=Math.cos(s.t*29)*amp*.7,rr_=R+k*1.2+s.fk*3;
-   const fill=mix(mix('#3a2f28','#4a3e35',clamp(s.r.length/80,0,1)),col,Math.max(p*.85,s.amp*.25));
+  if(s.stage==='rest'&&R>2){const amp=this.SWELL==='strain'?Math.max(0,p-.55)*14:this.SWELL?p*1.5:p*4.5,jx=Math.sin(s.t*37)*amp,jy=Math.cos(s.t*29)*amp*.7,rr_=R+k*1.2+s.fk*(this.SWELL==='ratchet'?11:3);
+   let fill=mix(mix('#3a2f28','#4a3e35',clamp(s.r.length/80,0,1)),col,Math.max(p*(this.SWELL==='thin'?.25:this.SWELL==='key'?.3:.85),s.amp*.25));if(this.SWELL==='thin')fill=mix(fill,'#ece4d8',p*.38);
    const sk=this.skin(s,250+jx,cy+jy,rr_);g+=this.body?this.body(s,sk,fill,250+jx,cy+jy,rr_):`<path d="${sk}" fill="${fill}"/>`;
    if(s.photo>=0){const e=ease(clamp((s.t-s.phT)/.5,0,1)),id=s.pre+'phb',bl=(p*9).toFixed(1),sz=rr_*2*lerp(.4,1,e);g+=`<filter id="${id}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${bl}"/></filter>`+clipP(s,sk,`<g filter="url(#${id})" opacity="${(e*(1-p*.75)).toFixed(2)}">${fxThumb(this,s.photo,250+jx-sz/2,cy+jy-sz/2,sz,sz)}</g><path d="${sk}" fill="${this.FX==='ap'?'url(#'+id+'v)':'#1a120d'}" opacity="${(this.FX==='ap'?e:.42*e).toFixed(2)}"/>`)+(this.FX==='ap'?`<radialGradient id="${id}v" cx=".5" cy=".5" r=".5"><stop offset=".22" stop-color="${mix(fill,'#0d0907',.45)}" stop-opacity="0"/><stop offset=".55" stop-color="${mix(fill,'#0d0907',.45)}" stop-opacity=".55"/><stop offset=".82" stop-color="${mix(fill,'#0d0907',.45)}" stop-opacity=".95"/><stop offset="1" stop-color="${mix(fill,'#0d0907',.45)}"/></radialGradient>`:'')}
    let fit_=11;if(s.r){const W=R*1.32/(1+.35*p);for(let f=40;f>=11;f-=1){const LL=wrapCh(s.r,W,f);fit_=f;if(LL.length*f*1.24<=R*1.12)break}}s.fsS=s.fsS==null?fit_:s.fsS+(fit_-s.fsS)*.25;const fs=+s.fsS.toFixed(1),L=s.r?wrapCh(s.r,R*1.32/(1+.35*p),fs).slice(-Math.max(2,Math.floor(R*1.5/(fs*1.25)))):[],y0=cy+jy-(L.length-1)*fs*.62;
@@ -3241,7 +3241,7 @@ const KbStyle={EDGE:'fray',
  kbDraw(s,col){const top=this.KT(s),p=s.press,can=this.has(s),st=window.KBSTYLE;let kb=`<rect x="112" y="${top}" width="276" height="${573-top+4}" fill="#17100b"/>`;
   // one word, centred in the gap above the keys; nothing at all until there's something to let go
   s.hint=s.stage==='gone'||!can?'':p<.04?(this.LGSVG||this.LG||window.LGICON?'Hit it':'Hit the flame'):p<.3?'Again':p<.55?'Harder':p<.8?'Don’t stop':'Almost';
-  if(p>0)kb+=`<rect x="112" y="${top}" width="${(276*p).toFixed(1)}" height="2" fill="${col}"/>`;
+  if(p>0&&!this.NOBAR)kb+=`<rect x="112" y="${top}" width="${(276*p).toFixed(1)}" height="2" fill="${col}"/>`;
   const pr=q=>{const K=s.K[q.k]||{},held=s.down&&s.pid==='k:'+q.k?1:0,tap=s.kp&&s.kp[q.k]!=null?envC(s.t-s.kp[q.k]):0;return Math.max(held,tap)};
   const PAL=this.PAL||{},LC=PAL.lg||this.LGC||col,hk=s.px!=null&&!s.down?this.hit(s):'';const base=q=>q.k==='fire'?(can?(PAL.mode==='solid'?LC:PAL.mode==='fill'?mix('#3a2f28',LC,p):mix('#3a2f28',LC,.45+p*.55)):'#2a201a'):(q.k==='shift'&&s.shift)?FT.ink:(q.k==='mic'&&s.rec)?col:q.sp?'#2a201a':'#3a2f28';
   const fillOf=(q,a)=>{const b=hk==='k:'+q.k&&a<.05?mix(base(q),PAL.hov||'#6a5c52',PAL.hovK||.3):base(q);return q.k==='fire'?b:mix(b,PAL.press||FT.ink,a)};
