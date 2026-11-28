@@ -3396,7 +3396,7 @@ const fit=(t,w,fs)=>{if(tw(t,fs)<=w)return t;while(t.length>2&&tw(t+'…',fs)>w)
 const FoamAdd={NOPLUS:1,
  spots(s){const bb=s._bb,R=bb?bb.r:s.R,cx=bb?bb.x:250,cy=bb?bb.y:s.cy,F=this.ADD,o=ease(clamp(s.ao||0,0,1)),L=[];
   const at=(a,d)=>({x:cx+Math.cos(a)*d,y:cy+Math.sin(a)*d});
-  if(F==='dock'){const A=this.LS==='pair'&&s.link?2.8:2.36,d=R+8;L.push({id:'plus',...at(A,d),r:21});if(o>.02){L.push({id:'img',...at(A+.56*o,R+7),r:18*o+1,a:o,ic:'photo'},{id:'lnk',...at(A-.56*o,R+7),r:18*o+1,a:o,ic:'link'})}}
+  if(F==='dock'){const A=this.LS==='pair'&&s.link?2.8:2.36,rp=clamp(R*.32,18,34),d=R+rp*.38;L.push({id:'plus',...at(A,d),r:rp});if(o>.02){const rb=rp*.86,da=.56*Math.min(1.2,21/rp*1.1);L.push({id:'img',...at(A+da*o*(rp/21),R+rb*.35),r:rb*o+1,a:o,ic:'photo'},{id:'lnk',...at(A-da*o*(rp/21),R+rb*.35),r:rb*o+1,a:o,ic:'link'})}}
   if(F==='chain'){const A=2.62,d=R+9.5;L.push({id:'plus',...at(A,d),r:17});if(o>.02){L.push({id:'img',...at(A,d+30*o),r:15*o+1,a:o,ic:'photo'},{id:'lnk',...at(A,d+58*o),r:14*o+1,a:o,ic:'link'})}}
   if(F==='inside'){const A=2.36,d=R-20;L.push({id:'plus',...at(A,d),r:14,inside:1});if(o>.02){L.push({id:'img',...at(A+.62*o,d),r:13*o+1,a:o,ic:'photo',inside:1},{id:'lnk',...at(A-.62*o,d),r:13*o+1,a:o,ic:'link',inside:1})}}
   return L},
