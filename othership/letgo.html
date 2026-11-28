@@ -3240,10 +3240,13 @@ const KbStyle={EDGE:'spike',
   s.hint=s.stage==='gone'||!can?'':p<.04?'Hit the flame':p<.3?'Again':p<.55?'Harder':p<.8?'Don’t stop':'Almost';
   if(p>0)kb+=`<rect x="112" y="${top}" width="${(276*p).toFixed(1)}" height="2" fill="${col}"/>`;
   const pr=q=>{const K=s.K[q.k]||{},held=s.down&&s.pid==='k:'+q.k?1:0,tap=s.kp&&s.kp[q.k]!=null?envC(s.t-s.kp[q.k]):0;return Math.max(held,tap)};
-  const base=q=>q.k==='fire'?(can?mix('#3a2f28',col,.45+p*.55):'#2a201a'):(q.k==='shift'&&s.shift)?FT.ink:(q.k==='mic'&&s.rec)?col:q.sp?'#2a201a':'#3a2f28';
+  const LC=this.LGC||col;const base=q=>q.k==='fire'?(can?mix('#3a2f28',LC,.45+p*.55):'#2a201a'):(q.k==='shift'&&s.shift)?FT.ink:(q.k==='mic'&&s.rec)?col:q.sp?'#2a201a':'#3a2f28';
   const fillOf=(q,a)=>q.k==='fire'?base(q):mix(base(q),FT.ink,a);
   const label=(q,x,y,a,fs)=>{const dark=a>.5||(q.k==='shift'&&s.shift)||(q.k==='fire'&&p>.3),tc=dark?'#1a120d':FT.ink;
-   if(q.k==='fire'){const fc=can?(p>.3?'#1a120d':col):C.faint,F=this.FIRE||'icon';
+   if(q.k==='fire'){const fc=can?(p>.3?'#1a120d':LC):C.faint,F=this.FIRE||'icon';
+    if(this.LG==='burst')return I('burst',x-20,y,fc,.62+p*.12,1.3)+T(x-9,y+4.5,'Let go',12.5,{a:'start',c:fc,w:500});
+    if(this.LG==='breath')return I('breath',x-20,y,fc,.7,1.3)+T(x-9,y+4.5,'Let go',12.5,{a:'start',c:fc,w:500});
+    if(this.LG==='grow'){const r=2.5+p*5,jx=p>.6?Math.sin(s.t*60)*p:0;return `<circle cx="${(x-20+jx).toFixed(1)}" cy="${y}" r="${r.toFixed(1)}" fill="${fc}" fill-opacity="${(.25+p*.6).toFixed(2)}" stroke="${fc}" stroke-width="1.2"/>`+T(x-9,y+4.5,'Let go',12.5,{a:'start',c:fc,w:500})}
     if(F==='word')return T(x,y+4.5,'Let go',13.5,{c:fc,w:500});
     if(F==='both')return I('flame',x-20,y,fc,.72,1.3)+T(x-10,y+4.5,'Let go',12.5,{a:'start',c:fc,w:500});
     return I('flame',x,y,fc,.9+a*.15,1.3)}
@@ -3351,6 +3354,59 @@ window.withAddForm=(M,F)=>{const o=Object.assign({},M,AddForms,{ADD:F});o.__afBa
 
 // fire key: what it says
 window.FIREL={icon:'icon',both:'both',word:'word'};
+})();
+
+/* ---------- Add, in the foam's own language: the + is a small bubble that shares a wall with yours. Open it and it becomes a little
+   cluster (Photo, Link). Whatever you add rides in on a small bubble and merges into yours; a link shows inside, like a photo,
+   with where it's from on a small tag at the bottom. ---------- */
+(function(){
+const BG='#1a120d',CELL='#3a2f28',INK=FT.ink;
+const LINKIMG='https://images.unsplash.com/photo-1517328894681-0f5dfabd463c?w=420&h=420&fit=crop&q=70';
+const _ta=thumbAny;thumbAny=function(i,x,y,w,h){if(i===6)return `<image href="${LINKIMG}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/>`;return _ta(i,x,y,w,h)};
+IC.burst='M3 0A3 3 0 1 1 -3 0A3 3 0 1 1 3 0ZM0-9.5V-6.5M0 6.5V9.5M-9.5 0H-6.5M6.5 0H9.5M-6.7-6.7L-4.6-4.6M4.6 4.6L6.7 6.7M-6.7 6.7L-4.6 4.6M4.6-4.6L6.7-6.7';
+IC.breath='M-8-3H3A3 3 0 1 0 0-6M-8 1H6A3 3 0 1 1 3 4M-8 5H-1';
+const ic=(n,x,y,c,s=.72)=>I(n,x,y,c,s,1.25);
+const FoamAdd={NOPLUS:1,
+ spots(s){const R=s.R,cx=250,cy=s.cy,F=this.ADD,o=ease(clamp(s.ao||0,0,1)),L=[];
+  const at=(a,d)=>({x:cx+Math.cos(a)*d,y:cy+Math.sin(a)*d});
+  if(F==='dock'){const A=2.36,d=R+6;L.push({id:'plus',...at(A,d),r:17});if(o>.02){L.push({id:'img',...at(A+.5*o,d),r:15*o+1,a:o,ic:'photo'},{id:'lnk',...at(A-.5*o,d),r:15*o+1,a:o,ic:'link'})}}
+  if(F==='chain'){const A=2.62,d=R+6;L.push({id:'plus',...at(A,d),r:17});if(o>.02){L.push({id:'img',...at(A,d+30*o),r:15*o+1,a:o,ic:'photo'},{id:'lnk',...at(A,d+58*o),r:14*o+1,a:o,ic:'link'})}}
+  if(F==='inside'){const A=2.36,d=R-20;L.push({id:'plus',...at(A,d),r:14,inside:1});if(o>.02){L.push({id:'img',...at(A+.62*o,d),r:13*o+1,a:o,ic:'photo',inside:1},{id:'lnk',...at(A-.62*o,d),r:13*o+1,a:o,ic:'link',inside:1})}}
+  return L},
+ chip(s){if(!s.link)return null;const t='x.com · Per my last email…',w=tw(t,11)+28,y=s.cy+s.R*.62;return{x:250-w/2,y:y-11,w,h:22,t}},
+ addHit(s){if(s.pk>.5||s.stage!=='rest')return '';
+  if(s.lnkAsk&&s.t-s.lnkAsk<8){const y=this.KT(s)-24;if(inR(s,154,y-17,192,34))return 'ad:paste'}
+  for(const p of this.spots(s))if(Math.hypot(s.px-p.x,s.py-p.y)<p.r+3)return 'ad:'+p.id;
+  const c=this.chip(s);if(c&&inR(s,c.x,c.y,c.w,c.h))return 'ad:unlink';return ''},
+ addAct(s,a){const S=this.S(),sp_=this.spots(s);const from=id=>{const p=sp_.find(q=>q.id===id);return p?{x:p.x,y:p.y}:{x:250,y:s.cy+s.R}};
+  if(a==='plus'){s.addOpen=!s.addOpen;S.key();return}
+  if(a==='img'){s.mfrom=from('img');s.pick=1;s.addOpen=0;S.key();return}
+  if(a==='lnk'){s.mfrom=from('lnk');s.lnkAsk=s.t;s.addOpen=0;S.key();return}
+  if(a==='paste'){s.link=1;s.lnkAsk=0;if(s.photo<0){s.photo=6;s._lp=6}s.phT=s.t+.4;s.mrg={t:s.t,...(s.mfrom||{x:250,y:s.cy+s.R}),i:6};bowl(392,.15);return}
+  if(a==='unlink'){s.link=0;if(s.photo===6){s.photo=-1;s._lp=-1}S.key()}},
+ hit(s){const h=this.addHit(s);return h||this.__faBase.hit.call(this,s)},
+ down(s){const h=this.addHit(s);if(h){s.pid=h;return}this.__faBase.down.call(this,s)},
+ up(s){const h=s.pid;if(h&&h.startsWith('ad:')){if(h===this.addHit(s))this.addAct(s,h.slice(3));s.pid='';return}this.__faBase.up.call(this,s)},
+ step(s,dt){this.__faBase.step.call(this,s,dt);sp(s,'ao',s.addOpen?1:0,.12,.6);if(s.stage==='gone'){s.addOpen=0;s.lnkAsk=0;s.link=0}
+  // a photo was picked: it rides in on a small bubble and merges
+  if(s._lp===undefined)s._lp=s.photo;if(s.photo!==s._lp){if(s.photo>=0&&s.photo!==6){s.mrg={t:s.t,...(s.mfrom||{x:250,y:s.cy+s.R}),i:s.photo};s.phT=s.t+.4}s._lp=s.photo}},
+ draw(s){let g=this.__faBase.draw.call(this,s);if(s.stage!=='rest')return g;let o='';const R=s.R,cy=s.cy;
+  const P=this.spots(s);
+  // outside cells share a flat wall with the big bubble and with each other
+  const out=P.filter(p=>!p.inside),C=cells([{x:250,y:cy,r:R},...out.map(p=>({x:p.x,y:p.y,r:p.r}))],2.6,64);
+  out.forEach((p,i)=>{const d=C[i+1];if(!d)return;const al=p.a!=null?p.a:1,on=p.id==='plus'&&s.addOpen;
+   o+=`<g opacity="${al.toFixed(2)}"><path d="${d}" fill="${on?INK:CELL}" stroke="${BG}" stroke-width="2.6" paint-order="stroke"/>${ic(p.id==='plus'?(on?'xs':'plus'):p.ic,p.x,p.y,on?BG:INK,p.r/17*.72)}</g>`});
+  P.filter(p=>p.inside).forEach(p=>{const al=p.a!=null?p.a:1,on=p.id==='plus'&&s.addOpen;
+   o+=`<g opacity="${al.toFixed(2)}"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${p.r.toFixed(1)}" fill="${on?INK:'#2e241e'}" stroke="${BG}" stroke-width="2.4"/>${ic(p.id==='plus'?(on?'xs':'plus'):p.ic,p.x,p.y,on?BG:INK,p.r/17*.72)}</g>`});
+  // the link's tag, inside at the bottom
+  const c=this.chip(s);if(c){const e=ease(clamp((s.t-(s.phT||0))/.3,0,1));o+=`<g opacity="${e.toFixed(2)}"><path d="${rr(c.x,c.y,c.w,c.h,11)}" fill="${BG}" opacity=".72"/>${ic('link',c.x+12,c.y+11,INK,.5)}${T(c.x+21,c.y+15,c.t,11,{a:'start',c:INK})}</g>`}
+  // merging in
+  if(s.mrg&&s.t-s.mrg.t<.45){const m=s.mrg,k=ease((s.t-m.t)/.45),x=lerp(m.x,250,k),y=lerp(m.y,cy,k),r=lerp(17,R*.5,k),id=s.pre+'mg';
+   o+=`<clipPath id="${id}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}"/></clipPath><g clip-path="url(#${id})" opacity="${(1-k*k).toFixed(2)}">${thumbAny(m.i,x-r,y-r,2*r,2*r)}</g><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="none" stroke="${BG}" stroke-width="${(2.6*(1-k)).toFixed(2)}"/>`}
+  // clipboard offer, iOS style
+  if(s.lnkAsk&&s.t-s.lnkAsk<8){const y=this.KT(s)-24,e=ease(clamp((s.t-s.lnkAsk)/.25,0,1));o+=`<g opacity="${e.toFixed(2)}"><path d="${rr(154,y-17,192,34,17)}" fill="#2a201a"/>${ic('link',172,y,INK,.6)}${T(184,y+4.5,'Paste',12.5,{a:'start',c:INK,w:500})}${T(222,y+4.5,'x.com/…/status/18…',11.5,{a:'start',c:C.dim})}</g>`}
+  return g+o}};
+window.withFoamAdd=(M,F)=>{const o=Object.assign({},M,FoamAdd,{ADD:F});o.__faBase=M;return o};
 })();
 
 document.querySelectorAll('[data-c]').forEach(el=>{const M=COMP[el.dataset.c];if(M)mount(el,M)});requestAnimationFrame(loop);
