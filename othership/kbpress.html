@@ -3154,7 +3154,7 @@ const KbPress={
   let over='';
   ks.forEach((q,i)=>{const a=q.a,ap=Math.max(0,a),on=q.k==='shift'&&s.shift,rec=q.k==='mic'&&s.rec,fire=q.k==='fire';
    const base=fire?(can?mix('#3a2f28',col,.45+p*.55):'#2a201a'):on?FT.ink:rec?col:q.sp?'#2a201a':'#3a2f28';
-   const wig=fire&&can&&p<.04?Math.sin(s.t*6)*1.2:0,cx=q.x2+wig,cy=q.y;let w=q.w2,h=q.h,d,fill=mix(base,col,fire?0:ap*.85),g='';
+   const wig=fire&&can&&p<.04?Math.sin(s.t*6)*1.2:0,cx=q.x2+wig,cy=q.y;let w=q.w2,h=q.h,d,fill=mix(base,this.CRISP?FT.ink:col,fire?0:(this.CRISP?ap:ap*.85)),g='';
    if(V==='round'){h=q.h*(1+.2*a);d=rr(cx-w/2,cy-h/2,w,h,8+ap*(Math.min(w,h)/2-8))}
    else if(V==='squash'){h=q.h*(1-.16*a);w=w*(1+.04*a);d=rr(cx-w/2,cy-h/2,w,h,8+ap*5)}
    else if(V==='walls'){const R=rows[q.y],j=R.indexOf(q),L=R[j-1],Rt=R[j+1];h=q.h*(1+.12*a);
@@ -3181,7 +3181,7 @@ const KbPress={
 window.withKbPress=(M,V,PG,CR)=>{const o=Object.assign({},M,KbPress,{PV:V,PG,CRISP:CR});
  // keep the hold-to-talk wrapper's own step/type behaviour underneath
  const st=M.step,ty=M.type;o.step=function(s,dt){st.call(this,s,dt);if(s.wave){this.keys(s).forEach(q=>{const K=s.K[q.k];if(K&&K.w&&!K._w){K._w=1;(s.kp||(s.kp={}))[q.k]=s.t}})}else Object.values(s.K).forEach(K=>K._w=0);if(s.buds)s.buds=s.buds.filter(b=>s.t-b.t<.62)};
- o.type=function(s,k){const q=this.keys(s).find(z=>z.k===k);(s.kp||(s.kp={}))[k]=s.t;if(q&&k.length===1&&!s.rec)(s.buds||(s.buds=[])).push({ch:s.shift?k.toUpperCase():k,x:q.x,y:q.y,t:s.t,dx:(Math.random()-.5)*40});ty.call(this,s,k)};
+ o.type=function(s,k){const q=this.keys(s).find(z=>z.k===k);(s.kp||(s.kp={}))[k]=s.t;if(q&&k.length===1&&!s.rec&&!this.CRISP)(s.buds||(s.buds=[])).push({ch:s.shift?k.toUpperCase():k,x:q.x,y:q.y,t:s.t,dx:(Math.random()-.5)*40});ty.call(this,s,k)};
  return o};
 })();
 
