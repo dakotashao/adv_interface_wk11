@@ -71,6 +71,19 @@ footer{max-width:1400px;margin:60px auto 0;padding:32px max(4vw,18px) 52px;color
 <div><h3><b>3</b>Pop · your words fly out</h3><div class="tile" data-c="TxFire3_words"></div></div>
 <div><h3><b>4</b>Pop · the whole screen jolts</h3><div class="tile" data-c="TxFire3_shock"></div></div>
 <div><h3><b>5</b>Pop · bursts into bubbles that burst too</h3><div class="tile" data-c="TxFire3_cascade"></div></div>
+<link rel="preload" as="image" href="https://images.unsplash.com/photo-1643287146701-93c795880dda?w=420&h=420&fit=crop&q=70"><link rel="preload" as="image" href="https://images.unsplash.com/photo-1606229365485-93a3b8ee0385?w=420&h=420&fit=crop&q=70"><link rel="preload" as="image" href="https://images.unsplash.com/photo-1453413453658-27fec8f43f29?w=420&h=420&fit=crop&q=70"><link rel="preload" as="image" href="https://images.unsplash.com/photo-1569925089327-9b4f1c9400d8?w=420&h=420&fit=crop&q=70"><link rel="preload" as="image" href="https://images.unsplash.com/photo-1601562219653-0f16522227b3?w=420&h=420&fit=crop&q=70">
+<input type="file" id="phin" accept="image/*" hidden>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="fx-duo" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues=".10 .89 .97"/><feFuncG type="table" tableValues=".07 .57 .9"/><feFuncB type="table" tableValues=".05 .34 .8"/></feComponentTransfer></filter>
+<filter id="fx-grad" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues=".16 .55 .89 .96"/><feFuncG type="table" tableValues=".08 .2 .5 .86"/><feFuncB type="table" tableValues=".24 .36 .3 .7"/></feComponentTransfer></filter>
+<filter id="fx-frost" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="3.4"/><feColorMatrix type="matrix" values=".5 .3 .1 0 .08 .35 .4 .1 0 .06 .25 .3 .2 0 .05 0 0 0 1 0" result="b"/><feTurbulence type="fractalNoise" baseFrequency=".95" numOctaves="2" seed="3"/><feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .9 0 0 0 .22 0" result="n"/><feComposite in="n" in2="b" operator="in" result="n2"/><feMerge><feMergeNode in="b"/><feMergeNode in="n2"/></feMerge></filter>
+<filter id="fx-ap" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values=".6"/><feComponentTransfer><feFuncR type="linear" slope=".92" intercept=".02"/><feFuncG type="linear" slope=".88" intercept=".015"/><feFuncB type="linear" slope=".82" intercept=".01"/></feComponentTransfer></filter>
+<radialGradient id="fx-vig" cx=".5" cy=".5" r=".62"><stop offset=".18" stop-color="#0d0907" stop-opacity="0"/><stop offset=".55" stop-color="#0d0907" stop-opacity=".45"/><stop offset=".82" stop-color="#0d0907" stop-opacity=".92"/><stop offset="1" stop-color="#0d0907"/></radialGradient>
+<filter id="fx-soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="2.2"/></filter>
+<pattern id="fx-dp" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="3.9" fill="#fff"/></pattern>
+<mask id="fx-dots" maskUnits="userSpaceOnUse" x="-3000" y="-3000" width="8000" height="8000"><rect x="-3000" y="-3000" width="8000" height="8000" fill="url(#fx-dp)"/></mask>
+<filter id="fx-mono" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="discrete" tableValues=".1 .4 .93"/><feFuncG type="discrete" tableValues=".07 .3 .89"/><feFuncB type="discrete" tableValues=".05 .24 .85"/></feComponentTransfer></filter>
+</defs></svg>
 </div>
 </div>
 <script>window.NOMODE=1;{
@@ -2958,7 +2971,7 @@ COMP.TxFire2=Object.assign({},COMP.TxFire,{SET:'glass',
  up(s){const h=s.pid;if(h&&h===this.hit(s)){
    if(h==='bub'&&s.stage==='rest')this.open(s);if(h==='away'){this.close(s);s.rec=0}if(h==='stoprec')this.toggleRec(s);
    if(h==='m0'||h==='m1'){s.mode=+h[1];bowl(s.mode?440:196,.15)}if(h==='mic')this.toggleRec(s);
-   if(h==='plus'){s.plus=!s.plus;this.S().key()}if(h==='img'){s.pick=1;s.plus=0;this.S().key()}if(h==='lnk'){s.link=1;s.plus=0;bowl(392,.15)}if(h.startsWith('ph')){s.photo=+h.slice(2);s.phT=s.t;s.pick=0;bowl(392,.15)}if(h==='pkclose')s.pick=0}
+   if(h==='plus'){if(window.PHFX){s.pick=1;s.plus=0}else s.plus=!s.plus;this.S().key()}if(h==='img'){s.pick=1;s.plus=0;this.S().key()}if(h==='lnk'){s.link=1;s.plus=0;bowl(392,.15)}if(h.startsWith('ph')&&!(window.PHFX&&h==='ph5'&&!window.USERIMG&&askPhoto(s))){s.photo=+h.slice(2);s.phT=s.t;s.pick=0;bowl(392,.15)}if(h==='pkclose')s.pick=0}
   s.pid='';if(s.kb&&!s.rec)focus2(s,'r')},
  pop(s){const S=this.S(),t0=tick;tick=()=>{};COMP.TxFire.pop.call(this,s);tick=t0;S.pop()},
  step(s,dt){const cyKeep=s.cy;COMP.TxFire.step.call(this,s,dt);hovStep(s,['mic'],this.hit(s));sp(s,'pk',s.pick?1:0,.09,.62);if(s.stage==='gone'){s.photo=-1;s.link=0}
@@ -2975,7 +2988,7 @@ COMP.TxFire2=Object.assign({},COMP.TxFire,{SET:'glass',
   if(s.stage==='rest'&&R>2){const amp=p*4.5,jx=Math.sin(s.t*37)*amp,jy=Math.cos(s.t*29)*amp*.7,rr_=R+k*1.2+s.fk*3;
    const fill=mix(mix('#3a2f28','#4a3e35',clamp(s.r.length/80,0,1)),col,Math.max(p*.85,s.amp*.25));
    const sk=this.skin(s,250+jx,cy+jy,rr_);g+=this.body?this.body(s,sk,fill,250+jx,cy+jy,rr_):`<path d="${sk}" fill="${fill}"/>`;
-   if(s.photo>=0){const e=ease(clamp((s.t-s.phT)/.5,0,1)),id=s.pre+'phb',bl=(p*9).toFixed(1),sz=rr_*2*lerp(.4,1,e);g+=`<filter id="${id}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${bl}"/></filter>`+clipP(s,sk,`<g filter="url(#${id})" opacity="${(e*(1-p*.75)).toFixed(2)}">${thumb(s.photo,250+jx-sz/2,cy+jy-sz/2,sz,sz)}</g><path d="${sk}" fill="#1a120d" opacity="${(.42*e).toFixed(2)}"/>`)}
+   if(s.photo>=0){const e=ease(clamp((s.t-s.phT)/.5,0,1)),id=s.pre+'phb',bl=(p*9).toFixed(1),sz=rr_*2*lerp(.4,1,e);g+=`<filter id="${id}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${bl}"/></filter>`+clipP(s,sk,`<g filter="url(#${id})" opacity="${(e*(1-p*.75)).toFixed(2)}">${fxThumb(this,s.photo,250+jx-sz/2,cy+jy-sz/2,sz,sz)}</g><path d="${sk}" fill="#1a120d" opacity="${(.42*e).toFixed(2)}"/>`)}
    const fs=s.r.length>90?11:s.r.length>60?12:s.r.length>30?13.5:15,L=s.r?wrapCh(s.r,R*1.35/(1+.35*p),fs).slice(-Math.max(2,Math.floor(R*1.5/(fs*1.25)))):[],y0=cy+jy-(L.length-1)*fs*.62;
    if(s.link){const ly=cy+jy+(s.r?Math.min(rr_*.55,40):0),w=130;g+=`<path d="${rr(250+jx-w/2,ly-13,w,26,13)}" fill="#1a120d" opacity=".55"/>`+I('link',250+jx-w/2+16,ly,FT.ink,.5)+T(250+jx-w/2+28,ly+4,'instagram.com/p/C…',11,{a:'start',c:FT.ink})}
    if(!s.r&&!s.link&&this.HOLDTALK&&!s.rec&&s.photo<0)g+=T(250,cy+26,'hold to talk',10.5,{c:C.faint});if(!s.r&&!s.link)g+=T(250,cy+5,s.rec?'Go ahead…':s.photo>=0?'Say something about it':'What’s on you?',13.5,{c:s.photo>=0?FT.ink:C.faint});L.forEach((l,j)=>g+=T(250+jx,y0+j*fs*1.25+5,l,fs,{c:p>.5?'#1a120d':FT.ink}));
@@ -3001,7 +3014,7 @@ COMP.TxFire2=Object.assign({},COMP.TxFire,{SET:'glass',
   // keyboard: rounded keys at rest; a pressed key crumples (that tension) and springs back
   if(s.kbo>.02)g+=this.kbDraw(s,col);
   if(s.pk>.02){const e=ease(s.pk),top=lerp(580,340,e);g+=`<rect x="112" y="27" width="276" height="546" fill="#0d0907" opacity="${(e*.5).toFixed(2)}"/><path d="${rr(112,top,276,260,22)}" fill="#1b130e"/>`+`<rect x="232" y="${top+8}" width="36" height="4" rx="2" fill="#3a2f28"/>`+T(128,top+30,'Recents',14,{a:'start',w:500});
-   for(let i=0;i<6;i++){const x=128+(i%3)*84,y=top+38+Math.floor(i/3)*84,id=s.pre+'pk'+i;g+=`<clipPath id="${id}"><path d="${rr(x,y,76,76,12)}"/></clipPath><g clip-path="url(#${id})">${thumb(i,x,y,76,76)}</g>`}}
+   for(let i=0;i<6;i++){const x=128+(i%3)*84,y=top+38+Math.floor(i/3)*84,id=s.pre+'pk'+i;g+=`<clipPath id="${id}"><path d="${rr(x,y,76,76,12)}"/></clipPath><g clip-path="url(#${id})">${pickTile(this,i,x,y,76,76)}</g>`}}
   return phone(105,20)+clipP(s,SCR(),`<g transform="translate(${ox.toFixed(1)} ${oy.toFixed(1)})">${g}</g>`)+drawDrops(s)}});
 ['burst','words','shock','cascade'].forEach(p=>COMP['TxFire2_'+p]=Object.assign({},COMP.TxFire2,{POP:p}));
 
@@ -3086,5 +3099,19 @@ function withHoldTalk(M){const o=Object.assign({},M,HoldTalk);o.__proto_hit=M.hi
 ['TxShatter','TxFire3_burst','TxFire3_words','TxFire3_shock','TxFire3_cascade'].forEach(n=>{if(COMP[n])COMP[n]=withHoldTalk(COMP[n])});
 
 ['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{try{ac()}catch(_){}},{capture:true}));
+
+window.PHFX=1;
+const PHOTOS=['https://images.unsplash.com/photo-1643287146701-93c795880dda?w=420&h=420&fit=crop&q=70', 'https://images.unsplash.com/photo-1606229365485-93a3b8ee0385?w=420&h=420&fit=crop&q=70', 'https://images.unsplash.com/photo-1453413453658-27fec8f43f29?w=420&h=420&fit=crop&q=70', 'https://images.unsplash.com/photo-1569925089327-9b4f1c9400d8?w=420&h=420&fit=crop&q=70', 'https://images.unsplash.com/photo-1601562219653-0f16522227b3?w=420&h=420&fit=crop&q=70'];
+function thumbAny(i,x,y,w,h){if(i<5)return `<image href="${PHOTOS[i]}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/>`;if(i===5&&window.USERIMG)return `<image href="${window.USERIMG}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/>`;return thumb(i,x,y,w,h)}
+function fxThumb(M,i,x,y,w,h){const t=thumbAny(i,x,y,w,h),f=M.FX;
+ if(f==='ap')return `<g filter="url(#fx-ap)">${t}</g><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#fx-vig)"/>`;
+ if(f==='dots')return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#1a120d"/><g mask="url(#fx-dots)"><g filter="url(#fx-soft)">${t}</g></g>`;
+ return `<g filter="url(#fx-${f})">${t}</g>`}
+function pickTile(M,i,x,y,w,h){if(i===5&&!window.USERIMG)return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#2a201a"/>`+I('plus',x+w/2,y+h/2-8,FT.ink,.7)+T(x+w/2,y+h/2+20,'Library',11.5,{c:C.dim});return fxThumb(M,i,x,y,w,h)}
+const phin=document.getElementById('phin');let phS=null;
+phin.onchange=()=>{const f=phin.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{window.USERIMG=r.result;if(phS){phS.photo=5;phS.phT=phS.t;phS.pick=0;bowl(392,.15)}};r.readAsDataURL(f);phin.value=''};
+function askPhoto(s){phS=s;phin.click();return true}
+['TxShatter','TxFire3_burst','TxFire3_words','TxFire3_shock','TxFire3_cascade'].forEach(n=>{if(COMP[n])COMP[n]=Object.assign({},COMP[n],{FX:'ap'})});
+[['PhAp','ap'],['PhDuo','duo'],['PhGrad','grad'],['PhFrost','frost'],['PhDots','dots'],['PhMono','mono']].forEach(([n,f])=>COMP[n]=Object.assign({},COMP.TxShatter,{FX:f}));
 document.querySelectorAll('[data-c]').forEach(el=>{const M=COMP[el.dataset.c];if(M)mount(el,M)});requestAnimationFrame(loop);
 }</script></body></html>
