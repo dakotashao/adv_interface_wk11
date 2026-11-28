@@ -3054,7 +3054,11 @@ COMP.TxShatter=Object.assign({},COMP.TxFire3,{POP:'shatter',
   else{s.imp.x+=(Math.random()-.5)*.18;s.imp.y+=(Math.random()-.5)*.18}
   const n=3+Math.floor(s.press*4);for(let k=0;k<n;k++){const a=Math.random()*TAU,d=Math.pow(Math.random(),1.6)*(.25+.6*Math.random());s.sd.push({x:s.imp.x+Math.cos(a)*d,y:s.imp.y+Math.sin(a)*d})}
   s.crack=s.t;tick(3400+Math.random()*900,.05)},
- cellsAt(s,cx,cy,R){return cells(s.sd.map(p=>({x:cx+p.x*R,y:cy+p.y*R,r:R*1.25})),1.2+s.press*2.6)},
+ // foam, not glass: cut the bubble into cells (each seed keeps the part closest to it), leave a gap between them, then round every corner so each piece reads as a bubble
+ cellsAt(s,cx,cy,R){const P=s.sd.map(p=>[cx+p.x*R,cy+p.y*R]),gap=3+s.press*3,C=[];for(let k=0;k<44;k++){const a=k/44*TAU;C.push([cx+Math.cos(a)*R,cy+Math.sin(a)*R])}
+  return P.map((pi,i)=>{let poly=C;P.forEach((pj,j)=>{if(j===i||!poly.length)return;let nx=pj[0]-pi[0],ny=pj[1]-pi[1];const L=Math.hypot(nx,ny)||1;nx/=L;ny/=L;const mx=(pi[0]+pj[0])/2,my=(pi[1]+pj[1])/2;poly=clipHP(poly,nx,ny,nx*mx+ny*my-gap/2)});
+   if(poly.length<3)return '';const sub=[],seg=Math.max(14,R*.4);for(let k=0;k<poly.length;k++){const A=poly[k],B=poly[(k+1)%poly.length],n=Math.max(1,Math.ceil(Math.hypot(B[0]-A[0],B[1]-A[1])/seg));for(let t=0;t<n;t++)sub.push([A[0]+(B[0]-A[0])*t/n,A[1]+(B[1]-A[1])*t/n])}
+   return smooth(sub)})},
  body(s,sk,fill,cx,cy,R){if(!s.sd.length)return `<path d="${sk}" fill="${fill}"/>`;const P=this.cellsAt(s,cx,cy,R),id=s.pre+'shc';
   // each shard leans away from the impact a little more with every tap
   const ix=cx+s.imp.x*R,iy=cy+s.imp.y*R,fl=s.crack&&s.t-s.crack<.12?1:0;
