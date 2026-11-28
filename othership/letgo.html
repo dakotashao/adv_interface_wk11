@@ -3322,7 +3322,7 @@ const AddForms={NOPLUS:1,
  addSpots(s){const R=s.R,cx=250,cy=s.cy,F=this.ADD,o=ease(clamp(s.ao||0,0,1)),L=[];const rim=(a,r,d=0)=>({x:cx+Math.cos(a)*(R+r*.55+d),y:cy+Math.sin(a)*(R+r*.55+d)});
   if(F==='buds'){const p=rim(2.36,15);L.push({id:'plus',...p,r:15,ic:'plus'});if(o>.02){[['img','photo',2.95],['lnk','link',3.5]].forEach(([id,n,a],j)=>{const q=rim(lerp(2.36,a,o),15*o);L.push({id,...q,r:15*o,ic:n,a:o})})}}
   if(F==='sat'){L.push({id:'img',...rim(2.3,17),r:17,ic:'photo'},{id:'lnk',...rim(.84,17),r:17,ic:'link'})}
-  if(F==='tray'){const y=this.KT(s)+20;L.push({id:'img',x:150,y,w:66,h:28,ic:'photo',lab:'Photo'},{id:'lnk',x:222,y,w:58,h:28,ic:'link',lab:'Link'})}
+  if(F==='tray'){if(s.lnkAsk&&s.t-s.lnkAsk<8)return L;const y=this.KT(s)-22;L.push({id:'img',x:150,y,w:66,h:28,ic:'photo',lab:'Photo'},{id:'lnk',x:222,y,w:58,h:28,ic:'link',lab:'Link'})}
   if(F==='split'){const y=cy+R+30,sp=lerp(0,26,o);L.push({id:'plus',x:250,y,r:15,ic:'plus',hide:o>.5});if(o>.02){L.push({id:'img',x:250-sp,y,r:15*o+2,ic:'photo',a:o},{id:'lnk',x:250+sp,y,r:15*o+2,ic:'link',a:o})}}
   return L},
  addHit(s){if(s.pk>.5||s.stage!=='rest')return '';
