@@ -59,6 +59,14 @@ function heard(q){const out=[];const s=q.toLowerCase();const add=(re)=>{let m;co
  Object.values(CONCERN).forEach(add);BANRX.forEach(([n,r])=>add(r));I.forEach(g=>add(new RegExp('\\b'+g.n.toLowerCase())));
  add(/fragrance|scent|perfume|essential oil|\bnuts?\b/);add(/\b(no|without|free of|avoid|allergic)\b/);return out}
 
+/* live: what the letters typed so far point at */
+function live(q){const s=q.toLowerCase();const words=s.split(/[^a-z]+/).filter(Boolean);if(!words.length)return[];const w=words[words.length-1];if(w.length<2&&words.length<2)return[];
+ const hit=new Map();const add=(g,k)=>hit.set(g.n,Math.max(hit.get(g.n)||0,k));
+ I.forEach(g=>{const n=g.n.toLowerCase();if(n.startsWith(s.trim()))add(g,3);else if(w.length>=2&&n.split(' ').some(p=>p.startsWith(w)))add(g,2)});
+ words.forEach(x=>{if(x.length<3)return;Object.keys(CONCERN).forEach(k=>{if(CONCERN[k].test(x)||k.startsWith(x))I.forEach(g=>{if(g.c.includes(k))add(g,g.h?2:1)})});
+  if('fragrance'.startsWith(x)||'scent'.startsWith(x))I.forEach(g=>{if(g.sc)add(g,2)});
+  FAM.forEach(f=>{if(f.n.toLowerCase().split(/[^a-z]+/).some(p=>p.length>2&&p.startsWith(x)))I.forEach(g=>{if(g.f===f.k)add(g,1)})})});
+ return [...hit.entries()]}
 /* ---------- the page ---------- */
 const FY=118,FH=60,FX=170,FW=860;
 COMP.Garden={w:VW,h:VH,init(s){
@@ -70,7 +78,7 @@ COMP.Garden={w:VW,h:VH,init(s){
   s.cur='';s.A=null;s.at=-9;s.focus=0;s.hi=null;s.wk={};
   const inp=s.el.parentElement.querySelector('input');s.inp=inp;
   inp.addEventListener('focus',()=>{s.focus=1});inp.addEventListener('blur',()=>{s.focus=0});
-  inp.addEventListener('input',()=>{s.cur=inp.value;s.demo=null;SND.tick()});
+  inp.addEventListener('input',()=>{s.cur=inp.value;s.demo=null;s.A=null;SND.tick()});
   inp.addEventListener('keydown',e=>{if(e.key==='Enter'){COMP.Garden.ask(s);e.preventDefault()}if(e.key==='Escape'){COMP.Garden.reset(s)}});
   const bt=s.el.parentElement.querySelector('.demo');if(bt)bt.onclick=()=>{s.demo={i:0,t:s.t,ph:'type',c:0};COMP.Garden.reset(s,true)};
  },
@@ -103,6 +111,8 @@ COMP.Garden={w:VW,h:VH,init(s){
   if(A&&A.t==='what')ans=[A.g.n];
   if(A&&A.t==='avoid')out=A.L.map(g=>g.n);
   if(A&&A.t==='product')ans=I.filter(g=>g.p.includes(A.p.k)&&g.f!=='keep').map(g=>g.n);
+  let L=[];if(!A&&s.cur.trim()){L=live(s.cur);L.forEach(([n,k])=>{ans.push(n);ansScore.set(n,k)})}
+  s.live=L.length?L:null;
   s.ans=ans;s.out=out;
   /* products */
   s.PR.forEach(p=>{let lit=0,dim=0,cut=0;
@@ -116,14 +126,15 @@ COMP.Garden={w:VW,h:VH,init(s){
   const nA=ans.length;
   s.B.forEach(b=>{const g=b.g,H=s.home[g.f];let tr=g.f==='keep'?13:g.h?27:19,ax=H.x,ay=H.y,op=1,grp=g.f;
    if(A&&A.t!=='unknown'&&A.t!=='ban'){op=.32;tr*=.82}
+   if(s.live&&!ans.includes(g.n)){const R=s.B.filter(q=>!ans.includes(q.g.n)),j=R.indexOf(b),an=j/R.length*TAU-Math.PI/2;ax=CX+Math.cos(an)*520;ay=CY+Math.sin(an)*235;tr=g.h?12:9;op=.34;grp='drift'}
    if(A&&A.t==='ban'){op=.4}
    if(ans.includes(g.n)){grp='ans';op=1;ax=CX;ay=CY;
-    if(A.t==='what'){tr=92;ax=CX-170}else{const sc=ansScore.get(g.n)||1;tr=A.t==='product'?(g.h?40:28):cl(22+sc*9,26,58);if(nA>12)tr*=.8}}
+    if(A&&A.t==='what'){tr=92;ax=CX-170}else{const sc=ansScore.get(g.n)||1;tr=!A?cl(18+sc*12,28,60)*(nA>10?.78:1):A.t==='product'?(g.h?40:28):cl(22+sc*9,26,58);if(nA>12)tr*=.8}}
    if(out.includes(g.n)){grp='out';op=1;tr=26;ax=CX;ay=CY}
    if(s.hi===b&&!(A&&A.t==='what'))tr+=4;
    b.ax=ax;b.ay=ay;b.grp=grp;b.r=calm(b,'r',tr,.065,.6);b.op=go(b,'op',op,.12)});
   const groups={};s.B.forEach(b=>{(groups[b.grp]=groups[b.grp]||[]).push(b)});
-  Object.entries(groups).forEach(([k,G])=>{const c=k==='ans'||k==='out'?{x:k==='ans'&&A&&A.t==='what'?CX-170:CX,y:CY}:s.home[k];for(let i=0;i<3;i++)relax(G,{grav:.05,cx:c.x,cy:c.y,ov:.92})});
+  Object.entries(groups).forEach(([k,G])=>{if(k==='drift'){for(let i=0;i<2;i++)relax(G,{grav:.06,ov:.9});return}const c=k==='ans'||k==='out'?{x:k==='ans'&&A&&A.t==='what'?CX-170:CX,y:CY}:s.home[k];for(let i=0;i<3;i++)relax(G,{grav:.05,cx:c.x,cy:c.y,ov:.92})});
   clampRect(s.B,20,VW-20,FY+FH+70,VH-110);
   /* ban list */
   const banOn=A&&A.t==='ban';s.Bn.forEach((b,i)=>{const on=banOn&&A.ban.includes(b.n);b.ax=banOn?CX:s.home.ban.x;b.ay=banOn?CY:s.home.ban.y;b.r=calm(b,'r',banOn?(on?62:30):16,.065,.6);b.on=go(b,'on_',on?1:0,.12)});
@@ -138,15 +149,16 @@ COMP.Garden={w:VW,h:VH,init(s){
   const fill=b=>{const f=FAM.find(f=>f.k===b.g.f);return b.grp==='out'?'rgba(255,255,255,0)':f.c};
   const groups={};s.B.forEach(b=>{if(b.r>.5)(groups[b.grp]=groups[b.grp]||[]).push(b)});
   Object.entries(groups).forEach(([k,G])=>{
+   if(k==='drift'){G.forEach(b=>{o+=foam([{...b,fill:FAM.find(f=>f.k===b.g.f).c,op:b.op}],0)});return}
    if(k==='out'){G.forEach(b=>{o+=`<circle cx="${b.x}" cy="${b.y}" r="${b.r}" fill="none" stroke="${W(.7*b.op)}" stroke-width="1.3" stroke-dasharray="4 4"/>`});return}
    o+=foam(G.map(b=>({...b,fill:fill(b),op:b.op*(b.g.h?1:.82)})),2.6)});
   /* family names */
-  FAM.forEach(f=>{const H=s.home[f.k];const G=s.B.filter(b=>b.grp===f.k);if(!G.length)return;const top=Math.min(...G.map(b=>b.y-b.r));
+  FAM.forEach(f=>{const H=s.home[f.k];const G=s.B.filter(b=>b.grp===f.k);if(!G.length||s.live)return;const top=Math.min(...G.map(b=>b.y-b.r));
    o+=tx(H.x,top-12,f.n,12,{c:'#fff',op:A&&A.t!=='unknown'?.3:.6})});
   /* labels */
   s.B.forEach(b=>{if(b.r<12||b.op<.2)return;const big=b.r>30,show=b.r>17||s.hi===b;if(!show)return;
    const fs=cl(b.r*.3,9.5,b.grp==='ans'&&A&&A.t==='what'?22:13);o+=tx(b.x,b.y+(big&&b.grp==='ans'?-1:fs*.35),b.g.n,fs,{c:'#fff',op:.95*b.op});
-   if(b.grp==='ans'&&big&&A.t!=='what')o+=tx(b.x,b.y+14,b.g.d,10.5,{c:'#fff',op:.65})});
+   if(b.grp==='ans'&&big&&!(A&&A.t==='what'))o+=tx(b.x,b.y+14,b.g.d,10.5,{c:'#fff',op:.65})});
   if(s.hi&&s.hi.r<=17)o+=tx(s.hi.x,s.hi.y-s.hi.r-8,s.hi.g.n,12,{c:'#fff',op:.9});
   /* ban list */
   const banOn=A&&A.t==='ban';
@@ -187,7 +199,8 @@ COMP.Garden={w:VW,h:VH,init(s){
    else if(A.t==='ban')line=`Never in Soapwort. No ${A.ban.join(' or ').toLowerCase()}, in any bottle.`;
    else if(A.t==='product')line=`${A.p.n} · ${A.p.d}. What does the work in it.`;
    else if(A.t==='unknown')line='We don’t know that one yet. Try how your skin feels, or an ingredient.'}
-  if(line)o+=tx(CX,FY+FH+38,line,15,{c:'#fff',op:.8*Math.max(a,.2)});
+  if(!A&&s.live)line=`${num(s.live.length)} ${s.live.length>1?'matches':'match'} so far. Enter to ask.`;s.lineOp=.6;
+  if(line)o+=tx(CX,FY+FH+38,line,15,{c:'#fff',op:!A&&s.live?.55:.8*Math.max(a,.2)});
   /* quick asks under the field when idle */
   s.chips=[];s.chipQ=[];if(!A&&!s.cur){const Q=['redness','no fragrance','what is rhassoul','parabens?','dry and tight'];let cx2=CX-(Q.reduce((t,q)=>t+tw(q,13)+26,0)+8*(Q.length-1))/2;
    Q.forEach((q,i)=>{const w=tw(q,13)+26;s.chips.push([cx2,FY+FH+20,w,30]);s.chipQ.push(['anything for redness?','no fragrance please','what is rhassoul?','do you use parabens?','dry and tight after washing'][i]);
