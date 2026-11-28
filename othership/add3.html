@@ -3424,7 +3424,7 @@ const FoamAdd={NOPLUS:1,
    if(LS==='bub'||LS==='bubs'){const B=this.lbubs(s),P=cells(B.map(b=>({x:b.x,y:b.y,r:b.r})),2.2,48);
     L=B.map((b,i)=>{const Lk=LINKS[b.i],k=b.r/16;return `<path d="${P[i]}" fill="#4b3f37"/>`+(Lk.ic?ic(Lk.ic,b.x,b.y,INK,.56*k):T(b.x,b.y+7*k,'“',17*k,{c:INK,w:300}))}).join('')}
    if(LS==='pair'){const q=this.pair(s),Lk=LINKS[s.lkI||0],C2=cells([{x:250,y:cy,r:R},{x:q.x,y:q.y,r:q.r*e+.01}],2.6,72),yc=q.midY-2;
-    L=`<path d="${C2[1]}" fill="#433730" stroke="${BG}" stroke-width="2.6" paint-order="stroke"/>`+(e>.5?(Lk.ic?ic(Lk.ic,250,yc-12,INK,.6):T(250,yc-4,'“',20,{c:INK,w:300}))+T(250,yc+6,fit(Lk.short,q.r*1.6,11.5),11.5,{c:INK})+T(250,yc+19,Lk.tag,9,{c:C.dim}):'')}
+    L=`<path d="${C2[1]}" fill="#433730" stroke="${BG}" stroke-width="2.6" paint-order="stroke"/>`+(e>.5?(Lk.ic?ic(Lk.ic,250,yc-16,INK,.55):T(250,yc-8,'“',18,{c:INK,w:300}))+wrapT(Lk.short,q.r*1.55,10.5).slice(0,2).map((l,j,A)=>T(250,yc+4+j*12-(A.length-1)*6,l,10.5,{c:INK})).join('')+T(250,yc+20,Lk.tag,8.5,{c:C.dim}):'')}
    if(LS==='rim'){const r=R-10,a0=Math.PI*.83,a1=Math.PI*.17,id=s.pre+'lrim',x0=250+Math.cos(a0)*r,y0=cy+Math.sin(a0)*r,x1=250+Math.cos(a1)*r,y1=cy+Math.sin(a1)*r;
     L=`<path id="${id}" d="M${x0.toFixed(1)},${y0.toFixed(1)}A${r.toFixed(1)},${r.toFixed(1)} 0 0 0 ${x1.toFixed(1)},${y1.toFixed(1)}" fill="none"/><text font-size="10.5" fill="${INK}" opacity=".8" letter-spacing=".6"><textPath href="#${id}" startOffset="50%" text-anchor="middle">x.com · per my last email…</textPath></text>`}
    o+=`<g opacity="${e.toFixed(2)}">${L}</g>`}
