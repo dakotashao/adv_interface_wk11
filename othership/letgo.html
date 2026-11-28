@@ -3366,6 +3366,12 @@ const _ta=thumbAny;thumbAny=function(i,x,y,w,h){if(i===6)return `<image href="${
 IC.burst='M3 0A3 3 0 1 1 -3 0A3 3 0 1 1 3 0ZM0-9.5V-6.5M0 6.5V9.5M-9.5 0H-6.5M6.5 0H9.5M-6.7-6.7L-4.6-4.6M4.6 4.6L6.7 6.7M-6.7 6.7L-4.6 4.6M4.6-4.6L6.7-6.7';
 IC.breath='M-8-3H3A3 3 0 1 0 0-6M-8 1H6A3 3 0 1 1 3 4M-8 5H-1';
 const ic=(n,x,y,c,s=.72)=>I(n,x,y,c,s,1.25);
+IC.doc='M-5-8H2L6-4V8H-5ZM2-8V-4H6M-2 0H3M-2 3.5H3';IC.news='M-7-6H7V6H-7ZM-4-3H4M-4 0H4M-4 3H1';
+// what a pasted link turns into: we read it and keep what matters
+const LINKS=[{k:'post',ic:null,main:'“Per my last email, as I already said…”',meta:'@j.park · post',clip:'x.com/jpark/status/18…'},
+ {k:'doc',ic:'doc',main:'Q4_review_final_v3.pdf',meta:'PDF · 12 pages',clip:'drive.google.com/file/d/1x…'},
+ {k:'article',ic:'news',main:'Rent is up 18% again this year',meta:'Article · 4 min read',clip:'latimes.com/business/2026/…'}];
+const fit=(t,w,fs)=>{if(tw(t,fs)<=w)return t;while(t.length>2&&tw(t+'…',fs)>w)t=t.slice(0,-1);return t+'…'};
 const FoamAdd={NOPLUS:1,
  spots(s){const R=s.R,cx=250,cy=s.cy,F=this.ADD,o=ease(clamp(s.ao||0,0,1)),L=[];
   const at=(a,d)=>({x:cx+Math.cos(a)*d,y:cy+Math.sin(a)*d});
@@ -3373,7 +3379,7 @@ const FoamAdd={NOPLUS:1,
   if(F==='chain'){const A=2.62,d=R+9.5;L.push({id:'plus',...at(A,d),r:17});if(o>.02){L.push({id:'img',...at(A,d+30*o),r:15*o+1,a:o,ic:'photo'},{id:'lnk',...at(A,d+58*o),r:14*o+1,a:o,ic:'link'})}}
   if(F==='inside'){const A=2.36,d=R-20;L.push({id:'plus',...at(A,d),r:14,inside:1});if(o>.02){L.push({id:'img',...at(A+.62*o,d),r:13*o+1,a:o,ic:'photo',inside:1},{id:'lnk',...at(A-.62*o,d),r:13*o+1,a:o,ic:'link',inside:1})}}
   return L},
- chip(s){if(!s.link)return null;const y=this.LS==='rim'?s.cy+s.R*.78:s.cy+s.R*.4;return{x:250-50,y:y-14,w:100,h:30}},
+ chip(s){if(!s.link)return null;const y=this.LS==='rim'?s.cy+s.R*.78:s.cy+s.R*.4;return{x:250-70,y:y-16,w:140,h:40}},
  addHit(s){if(s.pk>.5||s.stage!=='rest')return '';
   if(s.lnkAsk&&s.t-s.lnkAsk<8){const y=this.KT(s)-24;if(inR(s,154,y-17,192,34))return 'ad:paste'}
   for(const p of this.spots(s))if(Math.hypot(s.px-p.x,s.py-p.y)<p.r+3)return 'ad:'+p.id;
@@ -3381,8 +3387,8 @@ const FoamAdd={NOPLUS:1,
  addAct(s,a){const S=this.S(),sp_=this.spots(s);const from=id=>{const p=sp_.find(q=>q.id===id);return p?{x:p.x,y:p.y}:{x:250,y:s.cy+s.R}};
   if(a==='plus'){s.addOpen=!s.addOpen;S.key();return}
   if(a==='img'){s.mfrom=from('img');s.pick=1;s.addOpen=0;S.key();return}
-  if(a==='lnk'){s.mfrom=from('lnk');s.lnkAsk=s.t;s.addOpen=0;S.key();return}
-  if(a==='paste'){s.link=1;s.lnkAsk=0;s.lkT=s.t+.4;s.mrg={t:s.t,...(s.mfrom||{x:250,y:s.cy+s.R}),i:6};bowl(392,.15);return}
+  if(a==='lnk'){s.mfrom=from('lnk');s.lnkAsk=s.t;s.addOpen=0;s.lkN=((s.lkN==null?-1:s.lkN)+1)%LINKS.length;S.key();return}
+  if(a==='paste'){s.link=1;s.lnkAsk=0;s.lkT=s.t+.4;s.lkI=s.lkN||0;s.mrg={t:s.t,...(s.mfrom||{x:250,y:s.cy+s.R}),i:6};bowl(392,.15);return}
   if(a==='unlink'){s.link=0;S.key()}},
  hit(s){const h=this.addHit(s);return h||this.__faBase.hit.call(this,s)},
  down(s){const h=this.addHit(s);if(h){s.pid=h;return}this.__faBase.down.call(this,s)},
@@ -3402,7 +3408,8 @@ const FoamAdd={NOPLUS:1,
   if(s.link){const e=ease(clamp((s.t-(s.lkT||0))/.3,0,1)),LS=this.LS||'quote',ly=cy+R*.4;let L='';
    if(LS==='inline')L=`<text x="250" y="${ly+4}" font-size="11.5" text-anchor="middle" fill="${INK}" opacity=".75" text-decoration="underline">x.com/…/status/18…</text>`;
    if(LS==='quote')L=T(250,ly,'“Per my last email…”',12,{c:INK,op:.9})+T(250,ly+15,'x.com',10,{c:C.dim});
-   if(LS==='cell'){const w=74,h=24,x=250-w/2,y=ly-h/2+6;L=`<path d="${rr(x,y,w,h,12)}" fill="${BG}" opacity=".6"/>`+ic('link',x+14,y+12,INK,.5)+T(x+24,y+16,'x.com',11,{a:'start',c:INK})}
+   if(LS==='cell'){const Lk=LINKS[s.lkI||0],w=Math.min(R*1.62,168),h=38,x=250-w/2,y=ly-h/2+4,tx=x+30;
+    L=`<path d="${rr(x,y,w,h,19)}" fill="${BG}" opacity=".6"/>`+(Lk.ic?ic(Lk.ic,x+17,y+19,INK,.62):T(x+17,y+27,'“',22,{c:INK,w:300}))+T(tx,y+16,fit(Lk.main,w-42,11.5),11.5,{a:'start',c:INK})+T(tx,y+29,Lk.meta,9.5,{a:'start',c:C.dim})}
    if(LS==='rim'){const r=R-10,a0=Math.PI*.83,a1=Math.PI*.17,id=s.pre+'lrim',x0=250+Math.cos(a0)*r,y0=cy+Math.sin(a0)*r,x1=250+Math.cos(a1)*r,y1=cy+Math.sin(a1)*r;
     L=`<path id="${id}" d="M${x0.toFixed(1)},${y0.toFixed(1)}A${r.toFixed(1)},${r.toFixed(1)} 0 0 0 ${x1.toFixed(1)},${y1.toFixed(1)}" fill="none"/><text font-size="10.5" fill="${INK}" opacity=".8" letter-spacing=".6"><textPath href="#${id}" startOffset="50%" text-anchor="middle">x.com · per my last email…</textPath></text>`}
    o+=`<g opacity="${e.toFixed(2)}">${L}</g>`}
@@ -3410,7 +3417,7 @@ const FoamAdd={NOPLUS:1,
   if(s.mrg&&s.t-s.mrg.t<.45){const m=s.mrg,k=ease((s.t-m.t)/.45),x=lerp(m.x,250,k),y=lerp(m.y,cy,k),r=lerp(17,R*.5,k),id=s.pre+'mg';
    o+=`<clipPath id="${id}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}"/></clipPath><g clip-path="url(#${id})" opacity="${(1-k*k).toFixed(2)}">${m.i===6?`<circle cx="${x}" cy="${y}" r="${r}" fill="${CELL}"/>`+ic('link',x,y,INK,.7):thumbAny(m.i,x-r,y-r,2*r,2*r)}</g><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="none" stroke="${BG}" stroke-width="${(2.6*(1-k)).toFixed(2)}"/>`}
   // clipboard offer, iOS style
-  if(s.lnkAsk&&s.t-s.lnkAsk<8){const y=this.KT(s)-24,e=ease(clamp((s.t-s.lnkAsk)/.25,0,1));o+=`<g opacity="${e.toFixed(2)}"><path d="${rr(154,y-17,192,34,17)}" fill="#2a201a"/>${ic('link',172,y,INK,.6)}${T(184,y+4.5,'Paste',12.5,{a:'start',c:INK,w:500})}${T(222,y+4.5,'x.com/…/status/18…',11.5,{a:'start',c:C.dim})}</g>`}
+  if(s.lnkAsk&&s.t-s.lnkAsk<8){const y=this.KT(s)-24,e=ease(clamp((s.t-s.lnkAsk)/.25,0,1));o+=`<g opacity="${e.toFixed(2)}"><path d="${rr(154,y-17,192,34,17)}" fill="#2a201a"/>${ic('link',172,y,INK,.6)}${T(184,y+4.5,'Paste',12.5,{a:'start',c:INK,w:500})}${T(222,y+4.5,fit(LINKS[s.lkN||0].clip,116,11.5),11.5,{a:'start',c:C.dim})}</g>`}
   return g+o}};
 window.withFoamAdd=(M,F)=>{const o=Object.assign({},M,FoamAdd,{ADD:F});o.__faBase=M;return o};
 })();
