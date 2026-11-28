@@ -71,6 +71,7 @@ footer{max-width:1400px;margin:60px auto 0;padding:32px max(4vw,18px) 52px;color
 <div><h3><b>3</b>Pop · your words fly out</h3><div class="tile" data-c="TxFire3_words"></div></div>
 <div><h3><b>4</b>Pop · the whole screen jolts</h3><div class="tile" data-c="TxFire3_shock"></div></div>
 <div><h3><b>5</b>Pop · bursts into bubbles that burst too</h3><div class="tile" data-c="TxFire3_cascade"></div></div>
+<div><h3><b>6</b>Foam · splits into real foam, jolts when it goes</h3><div class="tile" data-c="TxFoamShatter"></div></div>
 </div>
 <link rel="preload" as="image" href="https://images.unsplash.com/photo-1643287146701-93c795880dda?w=420&h=420&fit=crop&q=70"><link rel="preload" as="image" href="https://images.unsplash.com/photo-1606229365485-93a3b8ee0385?w=420&h=420&fit=crop&q=70"><link rel="preload" as="image" href="https://images.unsplash.com/photo-1453413453658-27fec8f43f29?w=420&h=420&fit=crop&q=70"><link rel="preload" as="image" href="https://images.unsplash.com/photo-1569925089327-9b4f1c9400d8?w=420&h=420&fit=crop&q=70"><link rel="preload" as="image" href="https://images.unsplash.com/photo-1601562219653-0f16522227b3?w=420&h=420&fit=crop&q=70">
 <input type="file" id="phin" accept="image/*" hidden>
@@ -78,9 +79,9 @@ footer{max-width:1400px;margin:60px auto 0;padding:32px max(4vw,18px) 52px;color
 <filter id="fx-duo" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues=".10 .89 .97"/><feFuncG type="table" tableValues=".07 .57 .9"/><feFuncB type="table" tableValues=".05 .34 .8"/></feComponentTransfer></filter>
 <filter id="fx-grad" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues=".16 .55 .89 .96"/><feFuncG type="table" tableValues=".08 .2 .5 .86"/><feFuncB type="table" tableValues=".24 .36 .3 .7"/></feComponentTransfer></filter>
 <filter id="fx-frost" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="3.4"/><feColorMatrix type="matrix" values=".5 .3 .1 0 .08 .35 .4 .1 0 .06 .25 .3 .2 0 .05 0 0 0 1 0" result="b"/><feTurbulence type="fractalNoise" baseFrequency=".95" numOctaves="2" seed="3"/><feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .9 0 0 0 .22 0" result="n"/><feComposite in="n" in2="b" operator="in" result="n2"/><feMerge><feMergeNode in="b"/><feMergeNode in="n2"/></feMerge></filter>
-<filter id="fx-ap" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values=".7"/><feGaussianBlur stdDeviation="2.2"/></filter>
+<filter id="fx-ap" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values=".7"/><feGaussianBlur stdDeviation=".7"/></filter>
 <filter id="fx-apk" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values=".7"/></filter>
-<radialGradient id="fx-fade" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".3" stop-color="#fff" stop-opacity=".5"/><stop offset=".62" stop-color="#fff" stop-opacity=".16"/><stop offset=".85" stop-color="#fff" stop-opacity=".03"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<radialGradient id="fx-fade" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".55" stop-color="#fff" stop-opacity=".85"/><stop offset=".85" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
 <mask id="fx-apm" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#fx-fade)"/></mask>
 <filter id="fx-soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="2.2"/></filter>
 <pattern id="fx-dp" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="3.9" fill="#fff"/></pattern>
@@ -2991,7 +2992,7 @@ COMP.TxFire2=Object.assign({},COMP.TxFire,{SET:'glass',
   if(s.stage==='rest'&&R>2){const amp=p*4.5,jx=Math.sin(s.t*37)*amp,jy=Math.cos(s.t*29)*amp*.7,rr_=R+k*1.2+s.fk*3;
    const fill=mix(mix('#3a2f28','#4a3e35',clamp(s.r.length/80,0,1)),col,Math.max(p*.85,s.amp*.25));
    const sk=this.skin(s,250+jx,cy+jy,rr_);g+=this.body?this.body(s,sk,fill,250+jx,cy+jy,rr_):`<path d="${sk}" fill="${fill}"/>`;
-   if(s.photo>=0){const e=ease(clamp((s.t-s.phT)/.5,0,1)),id=s.pre+'phb',bl=(p*9).toFixed(1),sz=rr_*2*lerp(.4,1,e);g+=`<filter id="${id}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${bl}"/></filter>`+clipP(s,sk,`<g filter="url(#${id})" opacity="${(e*(1-p*.75)).toFixed(2)}">${fxThumb(this,s.photo,250+jx-sz/2,cy+jy-sz/2,sz,sz)}</g><path d="${sk}" fill="${this.FX==='ap'?'url(#'+id+'v)':'#1a120d'}" opacity="${(this.FX==='ap'?e:.42*e).toFixed(2)}"/>`)+(this.FX==='ap'?`<radialGradient id="${id}v" cx=".5" cy=".5" r=".5"><stop offset=".25" stop-color="${fill}" stop-opacity="0"/><stop offset=".6" stop-color="${fill}" stop-opacity=".55"/><stop offset=".85" stop-color="${fill}" stop-opacity=".95"/><stop offset="1" stop-color="${fill}"/></radialGradient>`:'')}
+   if(s.photo>=0){const e=ease(clamp((s.t-s.phT)/.5,0,1)),id=s.pre+'phb',bl=(p*9).toFixed(1),sz=rr_*2*lerp(.4,1,e);g+=`<filter id="${id}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${bl}"/></filter>`+clipP(s,sk,`<g filter="url(#${id})" opacity="${(e*(1-p*.75)).toFixed(2)}">${fxThumb(this,s.photo,250+jx-sz/2,cy+jy-sz/2,sz,sz)}</g><path d="${sk}" fill="${this.FX==='ap'?'url(#'+id+'v)':'#1a120d'}" opacity="${(this.FX==='ap'?e:.42*e).toFixed(2)}"/>`)+(this.FX==='ap'?`<radialGradient id="${id}v" cx=".5" cy=".5" r=".5"><stop offset=".22" stop-color="${mix(fill,'#0d0907',.6)}" stop-opacity="0"/><stop offset=".55" stop-color="${mix(fill,'#0d0907',.6)}" stop-opacity=".55"/><stop offset=".82" stop-color="${mix(fill,'#0d0907',.6)}" stop-opacity=".95"/><stop offset="1" stop-color="${mix(fill,'#0d0907',.6)}"/></radialGradient>`:'')}
    const fs=s.r.length>90?11:s.r.length>60?12:s.r.length>30?13.5:15,L=s.r?wrapCh(s.r,R*1.35/(1+.35*p),fs).slice(-Math.max(2,Math.floor(R*1.5/(fs*1.25)))):[],y0=cy+jy-(L.length-1)*fs*.62;
    if(s.link){const ly=cy+jy+(s.r?Math.min(rr_*.55,40):0),w=130;g+=`<path d="${rr(250+jx-w/2,ly-13,w,26,13)}" fill="#1a120d" opacity=".55"/>`+I('link',250+jx-w/2+16,ly,FT.ink,.5)+T(250+jx-w/2+28,ly+4,'instagram.com/p/C…',11,{a:'start',c:FT.ink})}
    if(!s.r&&!s.link&&this.HOLDTALK&&!s.rec&&s.photo<0)g+=T(250,cy+26,'hold to talk',10.5,{c:C.faint});if(!s.r&&!s.link)g+=T(250,cy+5,s.rec?'Go ahead…':s.photo>=0?'Say something about it':'What’s on you?',13.5,{c:s.photo>=0?FT.ink:C.faint});L.forEach((l,j)=>g+=T(250+jx,y0+j*fs*1.25+5,l,fs,{c:p>.5?'#1a120d':FT.ink}));
@@ -3185,5 +3186,44 @@ function budKeys(s){const y0=this.KT(s)+48,kw=23.6,gap=3.4,h=38,P=44,out=[];this
  const y3=y0+2*P,W3=7*kw+6*gap,x3=250-W3/2+kw/2;[...'zxcvbnm'].forEach((c,j)=>out.push({k:c,x:x3+j*(kw+gap),y:y3,w:kw,h}));
  out.push({k:'shift',x:133,y:y3,w:34,h,sp:1},{k:'del',x:367,y:y3,w:34,h,sp:1});const y4=y0+3*P;out.push({k:'mic',x:137,y:y4,w:42,h,sp:1},{k:'space',x:246,y:y4,w:158,h},{k:'fire',x:357,y:y4,w:46,h,sp:3});return out}
 ['TxShatter','TxFire3_burst','TxFire3_words','TxFire3_shock','TxFire3_cascade'].forEach(n=>{if(COMP[n])COMP[n]=withKbPress(Object.assign({},COMP[n],{FX:'ap',keys:budKeys,BUD:1}),'crumple',.12,1)});
+/* ---------- Foam shatter: every tap of the flame splits the bubble into real foam — the design system's own cells
+   (round where they're free, flat where they press on each other). Leave it and the small ones shrink away into their neighbours,
+   the way foam coarsens. Last tap: hard jolt, the cells fly and snap. ---------- */
+(function(){
+const B0=COMP.TxShatter;
+COMP.TxFoamShatter=Object.assign({},B0,{
+ init(s){B0.init.call(this,s);s.fs=[];s.fimp=null},
+ addSeed(s,x,y,min){if(x*x+y*y>.86*.86)return false;for(const q of s.fs)if(!q.die&&Math.hypot(q.x-x,q.y-y)<min)return false;s.fs.push({x,y,m:0,born:s.t});return true},
+ tapFire(s){const was=s.stage;COMP.TxFire3.tapFire.call(this,s);if(was!=='rest'||s.stage!=='rest'||!this.has(s))return;
+  if(!s.fimp){const a=Math.random()*TAU;s.fimp={x:Math.cos(a)*.32,y:Math.sin(a)*.32};this.addSeed(s,0,0,.01);for(let k=0;k<6;k++){const b=k/6*TAU+Math.random()*.4;this.addSeed(s,Math.cos(b)*.58,Math.sin(b)*.58,.1)}}
+  else{s.fimp.x=clamp(s.fimp.x+(Math.random()-.5)*.2,-.5,.5);s.fimp.y=clamp(s.fimp.y+(Math.random()-.5)*.2,-.5,.5)}
+  // new walls pile up where you hit: finer near the impact
+  const n=3+Math.floor(s.press*4),min=lerp(.2,.075,s.press);let tries=0,made=0;while(made<n&&tries<60){tries++;const a=Math.random()*TAU,d=Math.pow(Math.random(),1.4)*(.2+.55*Math.random());if(this.addSeed(s,s.fimp.x+Math.cos(a)*d,s.fimp.y+Math.sin(a)*d,min))made++}
+  s.crack=s.t;s.fhit=s.t},
+ // circles sized by the room around each seed; cells() turns them into the system's foam
+ foam(s,cx,cy,R){const L=s.fs,out=[];L.forEach((q,i)=>{let d1=9;L.forEach((o,j)=>{if(i!==j){const d=Math.hypot(o.x-q.x,o.y-q.y);if(d<d1)d1=d}});
+   const grow=clamp((s.t-q.born)/.08,0,1),shrink=q.die?clamp(1-(s.t-q.die)/.35,0,1):1,r=Math.min(.9,d1*.92+.05)*R*(.35+.65*grow)*shrink;out.push({x:cx+q.x*R,y:cy+q.y*R,r})});return out},
+ body(s,sk,fill,cx,cy,R){if(!s.fs.length)return `<path d="${sk}" fill="${fill}"/>`;const C=this.foam(s,cx,cy,R),P=cells(C,2.2+s.press*1.4,72),id=s.pre+'fsc';
+  const ix=cx+s.fimp.x*R,iy=cy+s.fimp.y*R,fl=s.fhit&&s.t-s.fhit<.07?1:0;
+  return `<clipPath id="${id}"><path d="${sk}"/></clipPath><g clip-path="url(#${id})">`+P.map((d,i)=>{if(!d)return '';const c=C[i],dx=c.x-ix,dy=c.y-iy,L=Math.hypot(dx,dy)||1,o=s.press*3,near=1-Math.min(1,L/R);
+   return `<path d="${d}" fill="${mix(fill,'#fff4e6',fl*.14*near)}" transform="translate(${(dx/L*o).toFixed(1)} ${(dy/L*o).toFixed(1)})"/>`}).join('')+'</g>'},
+ pop(s){const R=s.R,cx=250,cy=s.cy,col=this.col(s);if(!s.fs.length){this.addSeed(s,0,0,.01);for(let k=0;k<6;k++)this.addSeed(s,Math.cos(k*1.05)*.58,Math.sin(k*1.05)*.58,.1)}
+  const imp=s.fimp||{x:0,y:0},ix=cx+imp.x*R,iy=cy+imp.y*R,C=this.foam(s,cx,cy,R),P=cells(C,2.2,72);
+  s.shards=P.map((d,i)=>{const c=C[i],dx=c.x-ix,dy=c.y-iy,L=Math.hypot(dx,dy)||1,v=300+Math.random()*260;return{d,x:c.x,y:c.y,ox:0,oy:0,vx:dx/L*v,vy:dy/L*v-60,rot:0,vr:(Math.random()-.5)*10,die:s.t+.1+Math.random()*.28,size:Math.max(5,c.r*.7)}}).filter(h=>h.d);
+  s.shClip={cx,cy,R:R*1.6,t:s.t,col};const S=this.S(),t0=tick;tick=()=>{};COMP.TxFire2.pop.call(this,s);tick=t0;s.POP=[];s.PD=[];
+  // the jolt: a low thump, then a crackle of small snaps as the cells go
+  S.pop();tick(150,.12);for(let k=0;k<7;k++)setTimeout(()=>tick(3000+Math.random()*1800,.06),20+k*32);
+  s.fs=[];s.fimp=null;s.sd=[];s.imp=null;s.wave={t:s.t};s.fx.type='shatter';s.fx.shake=1;s.fx.t=s.t},
+ step(s,dt){const sd=s.sd;s.sd=[];B0.step.call(this,s,dt);s.sd=sd;
+  // settle: seeds that are too close push apart a touch, like foam finding its walls
+  const L=s.fs;for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.001;if(d<.12){const f=(.12-d)*dt*1.6;a.x-=dx/d*f;a.y-=dy/d*f;b.x+=dx/d*f;b.y+=dy/d*f}}
+  L.forEach(q=>{const r=Math.hypot(q.x,q.y);if(r>.86){q.x*=.86/r;q.y*=.86/r}});
+  s.fs=L.filter(q=>!(q.die&&s.t-q.die>.35));
+  // left alone, the smallest cell shrinks into its neighbours, one after another
+  if(s.stage==='rest'&&s.fs.length&&s.press<.02&&s.t-(s.crack||0)>1.1&&!s.fs.some(q=>q.die)){
+   const live=s.fs;if(live.length<=1){s.fs=[];s.fimp=null}else{let best=null,bd=9;live.forEach((q,i)=>{let d1=9;live.forEach((o,j)=>{if(i!==j)d1=Math.min(d1,Math.hypot(o.x-q.x,o.y-q.y))});if(d1<bd){bd=d1;best=q}});best.die=s.t;s.crack=s.t-.75}}}
+});
+})();
+
 document.querySelectorAll('[data-c]').forEach(el=>{const M=COMP[el.dataset.c];if(M)mount(el,M)});requestAnimationFrame(loop);
 }</script></body></html>
