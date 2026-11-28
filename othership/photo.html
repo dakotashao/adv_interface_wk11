@@ -66,17 +66,20 @@ footer{max-width:1400px;margin:60px auto 0;padding:32px max(4vw,18px) 52px;color
 <body>
 <style>.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:1300px;margin:0 auto;padding:40px max(3vw,16px)}.opts .tile{aspect-ratio:5/6}.opts .w{grid-column:span 2}.opts .w .tile{aspect-ratio:5/3}.opts h3{font-weight:300;font-size:22px;margin:0 0 12px 6px}.opts h3 b{color:var(--lime);font-weight:300;margin-right:10px}@media(max-width:900px){.opts{grid-template-columns:minmax(0,1fr)}.opts .w{grid-column:auto}}</style>
 <div class="opts r4">
-<div><h3><b>1</b>Ember · one warm tone</h3><div class="tile" data-c="PhDuo"></div></div>
-<div><h3><b>2</b>Dusk · gradient map</h3><div class="tile" data-c="PhGrad"></div></div>
-<div><h3><b>3</b>Frosted · only the shapes get through</h3><div class="tile" data-c="PhFrost"></div></div>
-<div><h3><b>4</b>Foam · seen through bubbles</h3><div class="tile" data-c="PhDots"></div></div>
-<div><h3><b>5</b>Print · three tones</h3><div class="tile" data-c="PhMono"></div></div>
+<div><h3><b>1</b>Aperture · dark ring, light in the middle</h3><div class="tile" data-c="PhAp"></div></div>
+<div><h3><b>2</b>Ember · one warm tone</h3><div class="tile" data-c="PhDuo"></div></div>
+<div><h3><b>3</b>Dusk · gradient map</h3><div class="tile" data-c="PhGrad"></div></div>
+<div><h3><b>4</b>Frosted · only the shapes get through</h3><div class="tile" data-c="PhFrost"></div></div>
+<div><h3><b>5</b>Foam · seen through bubbles</h3><div class="tile" data-c="PhDots"></div></div>
+<div><h3><b>6</b>Print · three tones</h3><div class="tile" data-c="PhMono"></div></div>
 </div>
 <input type="file" id="phin" accept="image/*" hidden>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <filter id="fx-duo" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues=".10 .89 .97"/><feFuncG type="table" tableValues=".07 .57 .9"/><feFuncB type="table" tableValues=".05 .34 .8"/></feComponentTransfer></filter>
 <filter id="fx-grad" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues=".16 .55 .89 .96"/><feFuncG type="table" tableValues=".08 .2 .5 .86"/><feFuncB type="table" tableValues=".24 .36 .3 .7"/></feComponentTransfer></filter>
 <filter id="fx-frost" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="3.4"/><feColorMatrix type="matrix" values=".5 .3 .1 0 .08 .35 .4 .1 0 .06 .25 .3 .2 0 .05 0 0 0 1 0" result="b"/><feTurbulence type="fractalNoise" baseFrequency=".95" numOctaves="2" seed="3"/><feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .9 0 0 0 .22 0" result="n"/><feComposite in="n" in2="b" operator="in" result="n2"/><feMerge><feMergeNode in="b"/><feMergeNode in="n2"/></feMerge></filter>
+<filter id="fx-ap" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values=".6"/><feComponentTransfer><feFuncR type="linear" slope=".92" intercept=".02"/><feFuncG type="linear" slope=".88" intercept=".015"/><feFuncB type="linear" slope=".82" intercept=".01"/></feComponentTransfer></filter>
+<radialGradient id="fx-vig" cx=".5" cy=".5" r=".62"><stop offset=".18" stop-color="#0d0907" stop-opacity="0"/><stop offset=".55" stop-color="#0d0907" stop-opacity=".45"/><stop offset=".82" stop-color="#0d0907" stop-opacity=".92"/><stop offset="1" stop-color="#0d0907"/></radialGradient>
 <filter id="fx-soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="2.2"/></filter>
 <pattern id="fx-dp" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="3.9" fill="#fff"/></pattern>
 <mask id="fx-dots" maskUnits="userSpaceOnUse" x="-3000" y="-3000" width="8000" height="8000"><rect x="-3000" y="-3000" width="8000" height="8000" fill="url(#fx-dp)"/></mask>
@@ -3101,12 +3104,13 @@ function withHoldTalk(M){const o=Object.assign({},M,HoldTalk);o.__proto_hit=M.hi
 window.PHFX=1;
 function thumbAny(i,x,y,w,h){if(i===5&&window.USERIMG)return `<image href="${window.USERIMG}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/>`;return thumb(i,x,y,w,h)}
 function fxThumb(M,i,x,y,w,h){const t=thumbAny(i,x,y,w,h),f=M.FX;
+ if(f==='ap')return `<g filter="url(#fx-ap)">${t}</g><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#fx-vig)"/>`;
  if(f==='dots')return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#1a120d"/><g mask="url(#fx-dots)"><g filter="url(#fx-soft)">${t}</g></g>`;
  return `<g filter="url(#fx-${f})">${t}</g>`}
 function pickTile(M,i,x,y,w,h){if(i===5&&!window.USERIMG)return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#2a201a"/>`+I('plus',x+w/2,y+h/2-8,FT.ink,.7)+T(x+w/2,y+h/2+20,'Library',11.5,{c:C.dim});return fxThumb(M,i,x,y,w,h)}
 const phin=document.getElementById('phin');let phS=null;
 phin.onchange=()=>{const f=phin.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{window.USERIMG=r.result;if(phS){phS.photo=5;phS.phT=phS.t;phS.pick=0;bowl(392,.15)}};r.readAsDataURL(f);phin.value=''};
 function askPhoto(s){phS=s;phin.click();return true}
-[['PhDuo','duo'],['PhGrad','grad'],['PhFrost','frost'],['PhDots','dots'],['PhMono','mono']].forEach(([n,f])=>COMP[n]=Object.assign({},COMP.TxShatter,{FX:f}));
+[['PhAp','ap'],['PhDuo','duo'],['PhGrad','grad'],['PhFrost','frost'],['PhDots','dots'],['PhMono','mono']].forEach(([n,f])=>COMP[n]=Object.assign({},COMP.TxShatter,{FX:f}));
 document.querySelectorAll('[data-c]').forEach(el=>{const M=COMP[el.dataset.c];if(M)mount(el,M)});requestAnimationFrame(loop);
 }</script></body></html>
