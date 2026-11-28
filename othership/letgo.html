@@ -3379,23 +3379,25 @@ const FoamAdd={NOPLUS:1,
   if(F==='chain'){const A=2.62,d=R+9.5;L.push({id:'plus',...at(A,d),r:17});if(o>.02){L.push({id:'img',...at(A,d+30*o),r:15*o+1,a:o,ic:'photo'},{id:'lnk',...at(A,d+58*o),r:14*o+1,a:o,ic:'link'})}}
   if(F==='inside'){const A=2.36,d=R-20;L.push({id:'plus',...at(A,d),r:14,inside:1});if(o>.02){L.push({id:'img',...at(A+.62*o,d),r:13*o+1,a:o,ic:'photo',inside:1},{id:'lnk',...at(A-.62*o,d),r:13*o+1,a:o,ic:'link',inside:1})}}
   return L},
+ lbubs(s){const L=s.links||[],n=L.length,yb=s.cy+s.R-25;return L.map((l,i)=>{const g=ease(clamp((s.t-l.t)/.3,0,1));return{x:250+(i-(n-1)/2)*25,y:yb,r:14.5*(.3+.7*g),g,i:l.i}})},
  chip(s){if(!s.link)return null;const y=this.LS==='rim'?s.cy+s.R*.78:s.cy+s.R*.4;return{x:250-70,y:y-16,w:140,h:40}},
  addHit(s){if(s.pk>.5||s.stage!=='rest')return '';
   if(s.lnkAsk&&s.t-s.lnkAsk<8){const y=this.KT(s)-24;if(inR(s,154,y-17,192,34))return 'ad:paste'}
   for(const p of this.spots(s))if(Math.hypot(s.px-p.x,s.py-p.y)<p.r+3)return 'ad:'+p.id;
+  if(this.LS==='bub'||this.LS==='bubs'){const B=this.lbubs(s);for(let i=0;i<B.length;i++)if(Math.hypot(s.px-B[i].x,s.py-B[i].y)<B[i].r+2)return 'ad:unl:'+i;return ''}
   const c=this.chip(s);if(c&&inR(s,c.x,c.y,c.w,c.h))return 'ad:unlink';return ''},
  addAct(s,a){const S=this.S(),sp_=this.spots(s);const from=id=>{const p=sp_.find(q=>q.id===id);return p?{x:p.x,y:p.y}:{x:250,y:s.cy+s.R}};
   if(a==='plus'){s.addOpen=!s.addOpen;S.key();return}
   if(a==='img'){s.mfrom=from('img');s.pick=1;s.addOpen=0;S.key();return}
   if(a==='lnk'){s.mfrom=from('lnk');s.lnkAsk=s.t;s.addOpen=0;s.lkN=((s.lkN==null?-1:s.lkN)+1)%LINKS.length;S.key();return}
-  if(a==='paste'){s.link=1;s.lnkAsk=0;s.lkT=s.t+.4;s.lkI=s.lkN||0;s.mrg={t:s.t,...(s.mfrom||{x:250,y:s.cy+s.R}),i:6};bowl(392,.15);return}
-  if(a==='unlink'){s.link=0;S.key()}},
+  if(a==='paste'){s.link=1;s.lnkAsk=0;s.lkT=s.t+.4;s.lkI=s.lkN||0;if(this.LS==='bub'||this.LS==='bubs'){s.links=this.LS==='bub'?[]:(s.links||[]);if(s.links.length<4)s.links.push({i:s.lkN||0,t:s.t+.4})}s.mrg={t:s.t,...(s.mfrom||{x:250,y:s.cy+s.R}),i:6};bowl(392,.15);return}
+  if(a==='unlink'){s.link=0;s.links=[];S.key()}if(a.startsWith('unl:')){const k=+a.slice(4);(s.links||[]).splice(k,1);if(!(s.links||[]).length)s.link=0;tick(2600,.05)}},
  hit(s){const h=this.addHit(s);return h||this.__faBase.hit.call(this,s)},
  // a link needs room: the bubble grows a little for it
- tR(s){return this.__faBase.tR.call(this,s)+(s.link&&this.LS==='cell'?30:0)},
+ tR(s){return this.__faBase.tR.call(this,s)+(s.link&&this.LS==='cell'?30:s.link&&(this.LS==='bub'||this.LS==='bubs')?14:0)},
  down(s){const h=this.addHit(s);if(h){s.pid=h;return}this.__faBase.down.call(this,s)},
  up(s){const h=s.pid;if(h&&h.startsWith('ad:')){if(h===this.addHit(s))this.addAct(s,h.slice(3));s.pid='';return}this.__faBase.up.call(this,s)},
- step(s,dt){this.__faBase.step.call(this,s,dt);sp(s,'ao',s.addOpen?1:0,.12,.6);if(s.stage==='gone'){s.addOpen=0;s.lnkAsk=0;s.link=0}
+ step(s,dt){this.__faBase.step.call(this,s,dt);sp(s,'ao',s.addOpen?1:0,.12,.6);if(s.stage==='gone'){s.addOpen=0;s.lnkAsk=0;s.link=0;s.links=[]}
   // a photo was picked: it rides in on a small bubble and merges
   if(s._lp===undefined)s._lp=s.photo;if(s.photo!==s._lp){if(s.photo>=0&&s.photo!==6){s.mrg={t:s.t,...(s.mfrom||{x:250,y:s.cy+s.R}),i:s.photo};s.phT=s.t+.4}s._lp=s.photo}},
  draw(s){let g=this.__faBase.draw.call(this,s);if(s.stage!=='rest')return g;let o='';const R=s.R,cy=s.cy;
@@ -3412,6 +3414,8 @@ const FoamAdd={NOPLUS:1,
    if(LS==='quote')L=T(250,ly,'“Per my last email…”',12,{c:INK,op:.9})+T(250,ly+15,'x.com',10,{c:C.dim});
    if(LS==='cell'){const Lk=LINKS[s.lkI||0],w=Math.min(R*1.62,170),tx=250-w/2+30,ML=wrapT(Lk.main,w-42,11.5).slice(0,2);if(wrapT(Lk.main,w-42,11.5).length>2)ML[1]=fit(ML[1]+' …',w-42,11.5);const h=24+ML.length*13,x=250-w/2,y=ly-h/2+2;
     L=`<path d="${rr(x,y,w,h,Math.min(19,h/2))}" fill="${BG}" opacity=".6"/>`+(Lk.ic?ic(Lk.ic,x+17,y+h/2,INK,.62):T(x+17,y+h/2+8,'“',22,{c:INK,w:300}))+ML.map((l,j)=>T(tx,y+16+j*13,l,11.5,{a:'start',c:INK})).join('')+T(tx,y+16+ML.length*13,Lk.meta,9.5,{a:'start',c:C.dim})}
+   if(LS==='bub'||LS==='bubs'){const B=this.lbubs(s),P=cells(B.map(b=>({x:b.x,y:b.y,r:b.r})),2.2,48);
+    L=B.map((b,i)=>{const Lk=LINKS[b.i],k=b.r/14.5;return `<path d="${P[i]}" fill="#4b3f37"/>`+(Lk.ic?ic(Lk.ic,b.x,b.y,INK,.56*k):T(b.x,b.y+7*k,'“',17*k,{c:INK,w:300}))}).join('')}
    if(LS==='rim'){const r=R-10,a0=Math.PI*.83,a1=Math.PI*.17,id=s.pre+'lrim',x0=250+Math.cos(a0)*r,y0=cy+Math.sin(a0)*r,x1=250+Math.cos(a1)*r,y1=cy+Math.sin(a1)*r;
     L=`<path id="${id}" d="M${x0.toFixed(1)},${y0.toFixed(1)}A${r.toFixed(1)},${r.toFixed(1)} 0 0 0 ${x1.toFixed(1)},${y1.toFixed(1)}" fill="none"/><text font-size="10.5" fill="${INK}" opacity=".8" letter-spacing=".6"><textPath href="#${id}" startOffset="50%" text-anchor="middle">x.com · per my last email…</textPath></text>`}
    o+=`<g opacity="${e.toFixed(2)}">${L}</g>`}
