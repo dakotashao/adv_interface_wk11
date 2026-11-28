@@ -3386,7 +3386,7 @@ const LINKS=[{k:'post',ic:null,short:'Per my last email…',main:'“Per my last
  {k:'article',ic:'news',short:'Rent up 18% again',main:'Rent is up 18% again this year',meta:'Article · 4 min read',tag:'Article · 4 min',clip:'latimes.com/business/2026/…'}];
 const fit=(t,w,fs)=>{if(tw(t,fs)<=w)return t;while(t.length>2&&tw(t+'…',fs)>w)t=t.slice(0,-1);return t+'…'};
 const FoamAdd={NOPLUS:1,
- spots(s){const R=s.R,cx=250,cy=s.cy,F=this.ADD,o=ease(clamp(s.ao||0,0,1)),L=[];
+ spots(s){const bb=s._bb,R=bb?bb.r:s.R,cx=bb?bb.x:250,cy=bb?bb.y:s.cy,F=this.ADD,o=ease(clamp(s.ao||0,0,1)),L=[];
   const at=(a,d)=>({x:cx+Math.cos(a)*d,y:cy+Math.sin(a)*d});
   if(F==='dock'){const A=this.LS==='pair'&&s.link?2.8:2.36,d=R+14;L.push({id:'plus',...at(A,d),r:21});if(o>.02){L.push({id:'img',...at(A+.56*o,d),r:18*o+1,a:o,ic:'photo'},{id:'lnk',...at(A-.56*o,d),r:18*o+1,a:o,ic:'link'})}}
   if(F==='chain'){const A=2.62,d=R+9.5;L.push({id:'plus',...at(A,d),r:17});if(o>.02){L.push({id:'img',...at(A,d+30*o),r:15*o+1,a:o,ic:'photo'},{id:'lnk',...at(A,d+58*o),r:14*o+1,a:o,ic:'link'})}}
