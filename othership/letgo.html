@@ -3380,7 +3380,7 @@ const FoamAdd={NOPLUS:1,
   if(F==='inside'){const A=2.36,d=R-20;L.push({id:'plus',...at(A,d),r:14,inside:1});if(o>.02){L.push({id:'img',...at(A+.62*o,d),r:13*o+1,a:o,ic:'photo',inside:1},{id:'lnk',...at(A-.62*o,d),r:13*o+1,a:o,ic:'link',inside:1})}}
   return L},
  lbubs(s){const L=s.links||[],n=L.length,yb=s.cy+s.R-28;return L.map((l,i)=>{const g=ease(clamp((s.t-l.t)/.3,0,1));return{x:250+(i-(n-1)/2)*28,y:yb,r:16*(.3+.7*g),g,i:l.i}})},
- pair(s){const R=s.R,d=R*.92,r=R*.55,a=(d*d+R*R-r*r)/(2*d);return{x:250,y:s.cy+d,r,wallY:s.cy+a,midY:s.cy+(a+d+r)/2}},
+ pair(s){const R=s.R,d=R*.98,r=R*.68,a=(d*d+R*R-r*r)/(2*d);return{x:250,y:s.cy+d,r,wallY:s.cy+a,midY:s.cy+(a+d+r)/2}},
  chip(s){if(!s.link)return null;const y=this.LS==='rim'?s.cy+s.R*.78:s.cy+s.R*.4;return{x:250-70,y:y-16,w:140,h:40}},
  addHit(s){if(s.pk>.5||s.stage!=='rest')return '';
   if(s.lnkAsk&&s.t-s.lnkAsk<8){const y=this.KT(s)+15;if(inR(s,154,y-13,192,26))return 'ad:paste'}
@@ -3399,10 +3399,10 @@ const FoamAdd={NOPLUS:1,
   if(a==='unlink'){s.link=0;s.links=[];S.key()}if(a.startsWith('unl:')){const k=+a.slice(4);(s.links||[]).splice(k,1);if(!(s.links||[]).length)s.link=0;tick(2600,.05)}},
  hit(s){const h=this.addHit(s);return h||this.__faBase.hit.call(this,s)},
  // a link needs room: the bubble grows a little for it
- tR(s){if(this.LS==='pair'&&s.link)return Math.min(this.__faBase.tR.call(this,s),68);return this.__faBase.tR.call(this,s)+(s.link&&this.LS==='cell'?30:s.link&&(this.LS==='bub'||this.LS==='bubs')?14:0)},
+ tR(s){if(this.LS==='pair'&&s.link)return Math.min(this.__faBase.tR.call(this,s),64);return this.__faBase.tR.call(this,s)+(s.link&&this.LS==='cell'?30:s.link&&(this.LS==='bub'||this.LS==='bubs')?14:0)},
  down(s){const h=this.addHit(s);if(h){s.pid=h;return}this.__faBase.down.call(this,s)},
  up(s){const h=s.pid;if(h&&h.startsWith('ad:')){if(h===this.addHit(s))this.addAct(s,h.slice(3));s.pid='';return}this.__faBase.up.call(this,s)},
- step(s,dt){this.__faBase.step.call(this,s,dt);if(this.LS==='pair'&&s.link&&s.stage==='rest')s.cy=lerp(s.cy,206,.2);sp(s,'ao',s.addOpen?1:0,.12,.6);if(s.stage==='gone'){s.addOpen=0;s.lnkAsk=0;s.link=0;s.links=[]}
+ step(s,dt){this.__faBase.step.call(this,s,dt);if(this.LS==='pair'&&s.link&&s.stage==='rest')s.cy=lerp(s.cy,196,.2);sp(s,'ao',s.addOpen?1:0,.12,.6);if(s.stage==='gone'){s.addOpen=0;s.lnkAsk=0;s.link=0;s.links=[]}
   // a photo was picked: it rides in on a small bubble and merges
   if(s._lp===undefined)s._lp=s.photo;if(s.photo!==s._lp){if(s.photo>=0&&s.photo!==6){s.mrg={t:s.t,...(s.mfrom||{x:250,y:s.cy+s.R}),i:s.photo};s.phT=s.t+.4}s._lp=s.photo}},
  draw(s){let g=this.__faBase.draw.call(this,s);if(s.stage!=='rest')return g;let o='';const R=s.R,cy=s.cy;
@@ -3427,7 +3427,7 @@ const FoamAdd={NOPLUS:1,
    if(LS==='bub'||LS==='bubs'){const B=this.lbubs(s),P=cells(B.map(b=>({x:b.x,y:b.y,r:b.r})),2.2,48);
     L=B.map((b,i)=>{const Lk=LINKS[b.i],k=b.r/16;return `<path d="${P[i]}" fill="#4b3f37"/>`+(Lk.ic?ic(Lk.ic,b.x,b.y,INK,.56*k):T(b.x,b.y+7*k,'“',17*k,{c:INK,w:300}))}).join('')}
    if(LS==='pair'){const q=this.pair(s),Lk=LINKS[s.lkI||0],C2=cells([{x:250,y:cy,r:R},{x:q.x,y:q.y,r:q.r*e+.01}],2.6,72),yc=q.midY-2;
-    L=`<path d="${C2[1]}" fill="#433730" stroke="${BG}" stroke-width="2.6" paint-order="stroke"/>`+(e>.5?(Lk.ic?ic(Lk.ic,250,yc-13,INK,.5):T(250,yc-6,'“',18,{c:INK,w:300}))+T(250,yc+5,fit(Lk.short,q.r*1.7,10.5),10.5,{c:INK})+T(250,yc+17,Lk.tag,8.5,{c:C.dim}):'')}
+    L=`<path d="${C2[1]}" fill="#433730" stroke="${BG}" stroke-width="2.6" paint-order="stroke"/>`+(e>.5?(Lk.ic?ic(Lk.ic,250,yc-12,INK,.6):T(250,yc-4,'“',20,{c:INK,w:300}))+T(250,yc+6,fit(Lk.short,q.r*1.6,11.5),11.5,{c:INK})+T(250,yc+19,Lk.tag,9,{c:C.dim}):'')}
    if(LS==='rim'){const r=R-10,a0=Math.PI*.83,a1=Math.PI*.17,id=s.pre+'lrim',x0=250+Math.cos(a0)*r,y0=cy+Math.sin(a0)*r,x1=250+Math.cos(a1)*r,y1=cy+Math.sin(a1)*r;
     L=`<path id="${id}" d="M${x0.toFixed(1)},${y0.toFixed(1)}A${r.toFixed(1)},${r.toFixed(1)} 0 0 0 ${x1.toFixed(1)},${y1.toFixed(1)}" fill="none"/><text font-size="10.5" fill="${INK}" opacity=".8" letter-spacing=".6"><textPath href="#${id}" startOffset="50%" text-anchor="middle">x.com · per my last email…</textPath></text>`}
    o+=`<g opacity="${e.toFixed(2)}">${L}</g>`}
