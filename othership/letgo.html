@@ -3242,6 +3242,12 @@ const KbStyle={EDGE:'fray',
   // one word, centred in the gap above the keys; nothing at all until there's something to let go
   s.hint=s.stage==='gone'||!can?'':p<.04?(this.LGSVG||this.LG||window.LGICON?'Hit it':'Hit the flame'):p<.3?'Again':p<.55?'Harder':p<.8?'Don’t stop':'Almost';
   if(p>0&&!this.NOBAR)kb+=`<rect x="112" y="${top}" width="${(276*p).toFixed(1)}" height="2" fill="${col}"/>`;
+  // other ways to show how close it is
+  if(this.PROG&&can&&s.stage==='rest'){const n=8,y=top+15,on=p*n;
+   if(this.PROG==='dots')for(let i=0;i<n;i++){const f=clamp(on-i,0,1),x=250+(i-(n-1)/2)*13;kb+=`<circle cx="${x}" cy="${y}" r="${(3+f*1.2).toFixed(2)}" fill="${f>0?mix('#3a2f28',col,f):'#2e241e'}"/>`}
+   if(this.PROG==='chain'&&on>0){const k=Math.ceil(on),B=[];for(let i=0;i<k;i++){const f=clamp(on-i,0,1);B.push({x:250+(i-(k-1)/2)*11,y,r:(4+f*2.5)})}const P=cells(B,1.6,40);B.forEach((b,i)=>kb+=`<path d="${P[i]}" fill="${col}" opacity="${(.45+.55*clamp(on-i,0,1)).toFixed(2)}"/>`)}
+   if(this.PROG==='shadow'){const rx=s.R*(.55+.6*p);kb+=`<ellipse cx="250" cy="${top-6}" rx="${rx.toFixed(1)}" ry="${(3+p*4).toFixed(1)}" fill="${col}" opacity="${(.08+.32*p).toFixed(2)}"/>`}}
+
   const pr=q=>{const K=s.K[q.k]||{},held=s.down&&s.pid==='k:'+q.k?1:0,tap=s.kp&&s.kp[q.k]!=null?envC(s.t-s.kp[q.k]):0;return Math.max(held,tap)};
   const PAL=this.PAL||{},LC=PAL.lg||this.LGC||col,hk=s.px!=null&&!s.down?this.hit(s):'';const base=q=>q.k==='fire'?(can?(PAL.mode==='solid'?LC:PAL.mode==='fill'?mix('#3a2f28',LC,p):mix('#3a2f28',LC,.45+p*.55)):'#2a201a'):(q.k==='shift'&&s.shift)?FT.ink:(q.k==='mic'&&s.rec)?col:q.sp?'#2a201a':'#3a2f28';
   const fillOf=(q,a)=>{const b=hk==='k:'+q.k&&a<.05?mix(base(q),PAL.hov||'#6a5c52',PAL.hovK||.3):base(q);return q.k==='fire'?b:mix(b,PAL.press||FT.ink,a)};
