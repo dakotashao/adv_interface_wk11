@@ -66,6 +66,7 @@ footer{max-width:1400px;margin:60px auto 0;padding:32px max(4vw,18px) 52px;color
 <body>
 <style>.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:1300px;margin:0 auto;padding:40px max(3vw,16px)}.opts .tile{aspect-ratio:5/6}.opts .w{grid-column:span 2}.opts .w .tile{aspect-ratio:5/3}.opts h3{font-weight:300;font-size:22px;margin:0 0 12px 6px}.opts h3 b{color:var(--lime);font-weight:300;margin-right:10px}@media(max-width:900px){.opts{grid-template-columns:minmax(0,1fr)}.opts .w{grid-column:auto}}</style>
 <div class="opts r4">
+<div class="w"><h3><b>★</b>Slam · the screen jolts, the bubble goes all at once</h3><div class="tile" data-c="TxSlam"></div></div>
 <div><h3><b>1</b>Shatter · cracks like glass, made of foam</h3><div class="tile" data-c="TxShatter"></div></div>
 <div><h3><b>2</b>Pop · tears open from the top</h3><div class="tile" data-c="TxFire3_burst"></div></div>
 <div><h3><b>3</b>Pop · your words fly out</h3><div class="tile" data-c="TxFire3_words"></div></div>
@@ -3234,9 +3235,10 @@ const capP=(x,y,w,h)=>rr(x,y,w,h,h/2);
 window.KBSTYLE=window.KBSTYLE||'walls';
 const KbStyle={
  kbDraw(s,col){const top=this.KT(s),p=s.press,can=this.has(s),st=window.KBSTYLE;let kb=`<rect x="112" y="${top}" width="276" height="${573-top+4}" fill="#17100b"/>`;
-  const hint=s.stage==='gone'?'We don’t keep any of it':!can?`${s.room} people let something go tonight`:p<.04?'Tap the flame. Again. And again.':p<.3?'Again':p<.55?'Harder':p<.8?'Don’t stop':'Almost';
-  kb+=T(128,top+25,hint,p>.3?14:12.5,{a:'start',c:p>.04?col:can?FT.ink:C.faint,w:p>.3?500:400});
-  kb+=`<rect x="128" y="${top+35}" width="244" height="3" rx="1.5" fill="#2a201a"/>`+(p>0?`<rect x="128" y="${top+35}" width="${(244*p).toFixed(1)}" height="3" rx="1.5" fill="${col}"/>`:'');
+  // one word, centred in the gap above the keys; nothing at all until there's something to let go
+  const hint=s.stage==='gone'||!can?'':p<.04?'Hit the flame':p<.3?'Again':p<.55?'Harder':p<.8?'Don’t stop':'Almost';
+  if(hint)kb+=T(250,top+26,hint,p>.3?16:13.5,{c:p>.04?col:C.dim,w:p>.3?500:400});
+  if(p>0)kb+=`<rect x="112" y="${top}" width="${(276*p).toFixed(1)}" height="2" fill="${col}"/>`;
   const pr=q=>{const K=s.K[q.k]||{},held=s.down&&s.pid==='k:'+q.k?1:0,tap=s.kp&&s.kp[q.k]!=null?envC(s.t-s.kp[q.k]):0;return Math.max(held,tap)};
   const base=q=>q.k==='fire'?(can?mix('#3a2f28',col,.45+p*.55):'#2a201a'):(q.k==='shift'&&s.shift)?FT.ink:(q.k==='mic'&&s.rec)?col:q.sp?'#2a201a':'#3a2f28';
   const fillOf=(q,a)=>q.k==='fire'?base(q):mix(base(q),FT.ink,a);
@@ -3248,7 +3250,7 @@ const KbStyle={
    if(st==='foam'){const isLast=row.some(q=>q.k==='space');
     if(isLast){row.forEach(q=>{const a=pr(q),w=q.w+a*6,h=q.h-4+a*4;kb+=`<path d="${capP(q.x-w/2,q.y-h/2,w,h)}" fill="${fillOf(q,a)}"/>`+label(q,q.x,q.y,a,16)});return}
     const B=row.map(q=>({x:q.x,y:q.y,r:q.w*.62*(1+.45*pr(q))})),P=cells(B,1.6);
-    row.forEach((q,i)=>{const a=pr(q);kb+=`<path d="${P[i]}" fill="${fillOf(q,a)}"/>`+label(q,q.x,q.y,a,15+a*4)});return}
+    row.forEach((q,i)=>{const a=pr(q),d=this.EDGE?edgeMod(P[i],q.x,q.y,a,this.EDGE,s.t,ri*5.3+i*2.1):P[i];kb+=`<path d="${d}" fill="${fillOf(q,a)}"/>`+(this.EDGE==='ring'&&a>.05?`<circle cx="${q.x}" cy="${q.y}" r="${(B[i].r+3+(1-a)*9).toFixed(1)}" fill="none" stroke="${FT.ink}" stroke-width="${(1.6*a).toFixed(2)}" opacity="${a.toFixed(2)}"/>`:'')+label(q,q.x,q.y,a,15+a*4)});return}
    // walls: one strip per row, split by thin walls; the pressed key takes the room from its neighbours
    const L=row[0].x-row[0].w/2,Rr=row[row.length-1].x+row[row.length-1].w/2,W=Rr-L,gap=1.6,A=row.map(pr);
    const ws=row.map((q,i)=>q.w*(1+.7*A[i])),sum=ws.reduce((a,b)=>a+b,0),k=(W-gap*(row.length-1))/sum;let x=L;
@@ -3265,5 +3267,47 @@ tab.querySelectorAll('button').forEach(b=>b.onclick=()=>{window.KBSTYLE=b.datase
 })();
 
 ['TxShatter','TxFire3_burst','TxFire3_words','TxFire3_shock','TxFire3_cascade','TxFoamShatter'].forEach(n=>{if(COMP[n])COMP[n]=withKbStyle(COMP[n])});
+/* ---------- Slam: the whole screen jolts and the bubble goes all at once, from the middle out — its skin breaks into slivers
+   that fly straight out, a thin shock ring, the screen dips dark for a beat, every key slams down together. No wave, no game. ---------- */
+(function(){
+// edges for a pressed key: ways a shape can say "about to burst"
+function edgeMod(d,cx,cy,a,kind,t,seed){if(!d||a<.04||!kind||kind==='ring')return d;const pts=d.slice(1,-1).split('L').map(p=>p.split(',').map(Number));
+ const R=(x,y)=>Math.hypot(x-cx,y-cy);const nT=[0,1,2,3].map(k=>((seed*7.31+k*1.71)%TAU));
+ const out=pts.map(([x,y])=>{const th=Math.atan2(y-cy,x-cx),r=R(x,y);let m=0;
+  if(kind==='spike')m=Math.pow(Math.max(0,Math.cos(9*th+seed)),6)*4.5;
+  else if(kind==='shiver')m=Math.sin(15*th+t*70)*1.5+Math.sin(7*th-t*41)*.7;
+  else if(kind==='crack')m=-nT.reduce((s,a0)=>{let dd=Math.abs(((th-a0+Math.PI*3)%TAU)-Math.PI);return s+Math.max(0,1-dd/.22)*4.2},0);
+  else if(kind==='rough')m=(Math.sin(11*th+seed)*.6+Math.sin(17*th+seed*2.3)*.4)*1.3;
+  const k=(r+m*a)/r;return [cx+(x-cx)*k,cy+(y-cy)*k]});
+ return 'M'+out.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L')+'Z'}
+window.edgeMod=edgeMod;
+
+const Slam={
+ pop(s){const col=this.col(s),R=s.R,cy=s.cy;COMP.TxFire2.pop.call(this,s);s.POP=[];s.PD=[];
+  s.fx.type='slam';s.fx.shake=1;s.fx.col=col;s.fx.cy=cy;s.fx.R0=R;
+  // the skin goes to slivers, all the way round at once
+  const n=34;s.fx.sl=[];for(let i=0;i<n;i++){const a=i/n*TAU+(Math.random()-.5)*.08,v=420+Math.random()*380;s.fx.sl.push({a,span:TAU/n*(.45+Math.random()*.4),v,rot:(Math.random()-.5)*1.4,w:2+Math.random()*3})}
+  s.fx.dr=[];for(let i=0;i<22;i++){const a=Math.random()*TAU,v=500+Math.random()*500;s.fx.dr.push({a,v,r:1+Math.random()*2.2})}
+  // every key slams down at once
+  s.kp=s.kp||{};this.keys(s).forEach(q=>s.kp[q.k]=s.t+.02);s.wave=null;
+  tick(120,.16);tick(70,.12);for(let k=0;k<6;k++)setTimeout(()=>tick(2600+Math.random()*2200,.06),8+k*18)},
+ draw(s){let g=this.__slamBase.call(this,s);const f=s.fx;if(!f||f.type!=='slam')return g;const e=s.t-f.t;if(e>1.2)return g;
+  const cx=250,cy=f.cy,R=f.R0,col=f.col;let o='';
+  // a beat of dark
+  if(e<.55)o+=`<rect x="105" y="20" width="290" height="560" fill="#050302" opacity="${(.45*(1-e/.55)).toFixed(2)}"/>`;
+  // the flash where the bubble was
+  if(e<.06)o+=`<circle cx="${cx}" cy="${cy}" r="${(R*(1+e*2)).toFixed(1)}" fill="${FT.ink}" opacity="${(.9*(1-e/.06)).toFixed(2)}"/>`;
+  // shock ring
+  if(e<.45){const k=e/.45;o+=`<circle cx="${cx}" cy="${cy}" r="${(R+k*230).toFixed(1)}" fill="none" stroke="${FT.ink}" stroke-width="${(2.5*(1-k)).toFixed(2)}" opacity="${((1-k)*.7).toFixed(2)}"/>`}
+  // slivers of skin, flying straight out and slowing hard
+  if(e<.5){const k=e/.5,dist=(v)=>v*(1-Math.pow(1-Math.min(1,e/.5),3))*.5;
+   f.sl.forEach(p=>{const r=R+dist(p.v),a0=p.a+p.rot*k-p.span/2,a1=a0+p.span,x0=cx+Math.cos(a0)*r,y0=cy+Math.sin(a0)*r,x1=cx+Math.cos(a1)*r,y1=cy+Math.sin(a1)*r;
+    o+=`<path d="M${x0.toFixed(1)},${y0.toFixed(1)}A${r.toFixed(1)},${r.toFixed(1)} 0 0 1 ${x1.toFixed(1)},${y1.toFixed(1)}" fill="none" stroke="${col}" stroke-width="${(p.w*(1-k)).toFixed(2)}" stroke-linecap="round" opacity="${(1-k*k).toFixed(2)}"/>`});
+   f.dr.forEach(p=>{const r=R*.9+dist(p.v);o+=`<circle cx="${(cx+Math.cos(p.a)*r).toFixed(1)}" cy="${(cy+Math.sin(p.a)*r).toFixed(1)}" r="${(p.r*(1-k)).toFixed(2)}" fill="${col}"/>`})}
+  return g+clipP(s,SCR(),o)}};
+window.withSlam=M=>{const o=Object.assign({},M,Slam);o.__slamBase=M.draw;return o};
+})();
+
+COMP.TxSlam=withSlam(Object.assign({},COMP.TxFire3_shock,{POP:'slam'}));
 document.querySelectorAll('[data-c]').forEach(el=>{const M=COMP[el.dataset.c];if(M)mount(el,M)});requestAnimationFrame(loop);
 }</script></body></html>
