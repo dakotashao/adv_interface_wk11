@@ -1248,7 +1248,7 @@ IC.image='M-9-7H9V7H-9ZM-9 4L-4-1L0 3L3 0L9 5M3-3A1.5 1.5 0 1 1 3-3.1';
 /* ===== text input, from what people actually type at Othership — and what the UI does about it ===== */
 function typer2(s,key,onEnter){const ta=document.createElement('textarea');ta.style.cssText='position:absolute;left:-9999px;top:0;opacity:0';s.el.appendChild(ta);s.T=s.T||{};s.T[key]=ta;s[key]=s[key]||'';
  ta.addEventListener('input',()=>{s[key]=ta.value.replace(/\n/g,' ');s.lastKey=s.t;s.user=1;s.kick=1});ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&onEnter){e.preventDefault();onEnter(s)}});ta.addEventListener('focus',()=>{s.foc=key});ta.addEventListener('blur',()=>{if(s.foc===key)s.foc=''})}
-function focus2(s,key){const ta=s.T[key];ta.value=s[key];ta.focus();s.user=1}
+function focus2(s,key){const ta=s.T[key];ta.value=s[key];s.user=1;if(matchMedia('(pointer:coarse)').matches)return;ta.focus()}
 function demoSeq(s,dt,steps){if(s.user)return;s.dq=s.dq||{i:0,t:0,n:0};const d=s.dq,st=steps[d.i%steps.length];d.t+=dt;
  if(st.wait){if(d.t>st.wait){d.i++;d.t=0}return}if(st.clear){st.keys.forEach(k=>s[k]='');if(st.fn)st.fn(s);d.i++;d.t=0;return}if(st.fn&&!st.key){st.fn(s);d.i++;d.t=0;return}
  if(d.t>.06){d.t=0;d.n++;s[st.key]=st.txt.slice(0,d.n);s.lastKey=s.t;s.kick=1;s.foc=st.key;if(d.n>=st.txt.length){d.n=0;d.i++;s.foc=''}}}
