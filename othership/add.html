@@ -3353,7 +3353,7 @@ window.withAddForm=(M,F)=>{const o=Object.assign({},M,AddForms,{ADD:F});o.__afBa
 window.FIREL={icon:'icon',both:'both',word:'word'};
 })();
 
-[['AdBuds','buds'],['AdSat','sat'],['AdTray','tray'],['AdSplit','split']].forEach(([n,f])=>COMP[n]=withAddForm(COMP.TxSlam,f));
-[['FkIcon','icon'],['FkBoth','both'],['FkWord','word']].forEach(([n,f])=>COMP[n]=withAddForm(Object.assign({},COMP.TxSlam,{FIRE:f}),'buds'));
+[['AdBuds','buds'],['AdSat','sat'],['AdTray','tray'],['AdSplit','split']].forEach(([n,f])=>COMP[n]=withAddForm(COMP.TxFire3_shock,f));
+[['FkIcon','icon'],['FkBoth','both'],['FkWord','word']].forEach(([n,f])=>COMP[n]=withAddForm(Object.assign({},COMP.TxFire3_shock,{FIRE:f}),'buds'));
 document.querySelectorAll('[data-c]').forEach(el=>{const M=COMP[el.dataset.c];if(M)mount(el,M)});requestAnimationFrame(loop);
 }</script></body></html>

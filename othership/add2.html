@@ -3408,7 +3408,7 @@ const FoamAdd={NOPLUS:1,
 window.withFoamAdd=(M,F)=>{const o=Object.assign({},M,FoamAdd,{ADD:F});o.__faBase=M;return o};
 })();
 
-[['FaDock','dock'],['FaChain','chain'],['FaInside','inside']].forEach(([n,f])=>COMP[n]=withFoamAdd(COMP.TxSlam,f));
-[['LgBurst','burst',FT.acc],['LgGrow','grow',FT.acc],['LgBreath','breath',FT.ink]].forEach(([n,l,c])=>COMP[n]=withFoamAdd(Object.assign({},COMP.TxSlam,{FIRE:'both',LG:l,LGC:c}),'dock'));
+[['FaDock','dock'],['FaChain','chain'],['FaInside','inside']].forEach(([n,f])=>COMP[n]=withFoamAdd(COMP.TxFire3_shock,f));
+[['LgBurst','burst',FT.acc],['LgGrow','grow',FT.acc],['LgBreath','breath',FT.ink]].forEach(([n,l,c])=>COMP[n]=withFoamAdd(Object.assign({},COMP.TxFire3_shock,{FIRE:'both',LG:l,LGC:c}),'dock'));
 document.querySelectorAll('[data-c]').forEach(el=>{const M=COMP[el.dataset.c];if(M)mount(el,M)});requestAnimationFrame(loop);
 }</script></body></html>

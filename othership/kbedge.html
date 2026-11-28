@@ -3309,6 +3309,6 @@ window.withSlam=M=>{const o=Object.assign({},M,Slam);o.__slamBase=M.draw;return 
 
 COMP.TxSlam=withSlam(Object.assign({},COMP.TxFire3_shock,{POP:'slam'}));
 window.KBSTYLE='foam';document.querySelectorAll('.kbtab button').forEach(b=>b.classList.toggle('on',b.dataset.v==='foam'));
-[['EdSpike','spike'],['EdShiver','shiver'],['EdCrack','crack'],['EdRough','rough'],['EdRing','ring']].forEach(([n,e])=>COMP[n]=Object.assign({},COMP.TxSlam,{EDGE:e}));
+[['EdSpike','spike'],['EdShiver','shiver'],['EdCrack','crack'],['EdRough','rough'],['EdRing','ring']].forEach(([n,e])=>COMP[n]=Object.assign({},COMP.TxFire3_shock,{EDGE:e}));
 document.querySelectorAll('[data-c]').forEach(el=>{const M=COMP[el.dataset.c];if(M)mount(el,M)});requestAnimationFrame(loop);
 }</script></body></html>
