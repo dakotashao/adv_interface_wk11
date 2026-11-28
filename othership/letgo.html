@@ -3195,19 +3195,19 @@ COMP.TxFoamShatter=Object.assign({},B0,{
  init(s){B0.init.call(this,s);s.fs=[];s.fimp=null},
  addSeed(s,x,y,min){if(x*x+y*y>.86*.86)return false;for(const q of s.fs)if(!q.die&&Math.hypot(q.x-x,q.y-y)<min)return false;s.fs.push({x,y,m:0,born:s.t});return true},
  tapFire(s){const was=s.stage;COMP.TxFire3.tapFire.call(this,s);if(was!=='rest'||s.stage!=='rest'||!this.has(s))return;
-  if(!s.fimp){const a=Math.random()*TAU;s.fimp={x:Math.cos(a)*.32,y:Math.sin(a)*.32};this.addSeed(s,0,0,.01);for(let k=0;k<6;k++){const b=k/6*TAU+Math.random()*.4;this.addSeed(s,Math.cos(b)*.58,Math.sin(b)*.58,.1)}}
+  if(!s.fimp){const a=Math.random()*TAU;s.fimp={x:Math.cos(a)*.3,y:Math.sin(a)*.3};const b0=Math.random()*TAU;for(let k=0;k<3;k++){const b=b0+k/3*TAU;this.addSeed(s,Math.cos(b)*.45,Math.sin(b)*.45,.1)}}
   else{s.fimp.x=clamp(s.fimp.x+(Math.random()-.5)*.2,-.5,.5);s.fimp.y=clamp(s.fimp.y+(Math.random()-.5)*.2,-.5,.5)}
   // new walls pile up where you hit: finer near the impact
-  const n=3+Math.floor(s.press*4),min=lerp(.2,.075,s.press);let tries=0,made=0;while(made<n&&tries<60){tries++;const a=Math.random()*TAU,d=Math.pow(Math.random(),1.4)*(.2+.55*Math.random());if(this.addSeed(s,s.fimp.x+Math.cos(a)*d,s.fimp.y+Math.sin(a)*d,min))made++}
+  const n=s.fs.length>=14?0:1+(s.press>.5?1:0),min=lerp(.3,.17,s.press);let tries=0,made=0;while(made<n&&tries<60){tries++;const a=Math.random()*TAU,d=Math.pow(Math.random(),1.4)*(.2+.55*Math.random());if(this.addSeed(s,s.fimp.x+Math.cos(a)*d,s.fimp.y+Math.sin(a)*d,min))made++}
   s.crack=s.t;s.fhit=s.t},
  // circles sized by the room around each seed; cells() turns them into the system's foam
  foam(s,cx,cy,R){const L=s.fs,out=[];L.forEach((q,i)=>{let d1=9;L.forEach((o,j)=>{if(i!==j){const d=Math.hypot(o.x-q.x,o.y-q.y);if(d<d1)d1=d}});
-   const grow=clamp((s.t-q.born)/.08,0,1),shrink=q.die?clamp(1-(s.t-q.die)/.35,0,1):1,r=Math.min(.9,d1*.92+.05)*R*(.35+.65*grow)*shrink;out.push({x:cx+q.x*R,y:cy+q.y*R,r})});return out},
+   const grow=clamp((s.t-q.born)/.08,0,1),shrink=q.die?clamp(1-(s.t-q.die)/.35,0,1):1,r=2.2*R*(.75+.25*grow)*Math.sqrt(shrink);out.push({x:cx+q.x*R,y:cy+q.y*R,r})});return out},
  body(s,sk,fill,cx,cy,R){if(!s.fs.length)return `<path d="${sk}" fill="${fill}"/>`;const C=this.foam(s,cx,cy,R),P=cells(C,2.2+s.press*1.4,72),id=s.pre+'fsc';
   const ix=cx+s.fimp.x*R,iy=cy+s.fimp.y*R,fl=s.fhit&&s.t-s.fhit<.07?1:0;
   return `<clipPath id="${id}"><path d="${sk}"/></clipPath><g clip-path="url(#${id})">`+P.map((d,i)=>{if(!d)return '';const c=C[i],dx=c.x-ix,dy=c.y-iy,L=Math.hypot(dx,dy)||1,o=s.press*3,near=1-Math.min(1,L/R);
    return `<path d="${d}" fill="${mix(fill,'#fff4e6',fl*.14*near)}" transform="translate(${(dx/L*o).toFixed(1)} ${(dy/L*o).toFixed(1)})"/>`}).join('')+'</g>'},
- pop(s){const R=s.R,cx=250,cy=s.cy,col=this.col(s);if(!s.fs.length){this.addSeed(s,0,0,.01);for(let k=0;k<6;k++)this.addSeed(s,Math.cos(k*1.05)*.58,Math.sin(k*1.05)*.58,.1)}
+ pop(s){const R=s.R,cx=250,cy=s.cy,col=this.col(s);if(!s.fs.length){for(let k=0;k<4;k++)this.addSeed(s,Math.cos(k*1.57)*.45,Math.sin(k*1.57)*.45,.1)}
   const imp=s.fimp||{x:0,y:0},ix=cx+imp.x*R,iy=cy+imp.y*R,C=this.foam(s,cx,cy,R),P=cells(C,2.2,72);
   s.shards=P.map((d,i)=>{const c=C[i],dx=c.x-ix,dy=c.y-iy,L=Math.hypot(dx,dy)||1,v=300+Math.random()*260;return{d,x:c.x,y:c.y,ox:0,oy:0,vx:dx/L*v,vy:dy/L*v-60,rot:0,vr:(Math.random()-.5)*10,die:s.t+.1+Math.random()*.28,size:Math.max(5,c.r*.7)}}).filter(h=>h.d);
   s.shClip={cx,cy,R:R*1.6,t:s.t,col};const S=this.S(),t0=tick;tick=()=>{};COMP.TxFire2.pop.call(this,s);tick=t0;s.POP=[];s.PD=[];
@@ -3216,12 +3216,12 @@ COMP.TxFoamShatter=Object.assign({},B0,{
   s.fs=[];s.fimp=null;s.sd=[];s.imp=null;s.wave={t:s.t};s.fx.type='shatter';s.fx.shake=1;s.fx.t=s.t},
  step(s,dt){const sd=s.sd;s.sd=[];B0.step.call(this,s,dt);s.sd=sd;
   // settle: seeds that are too close push apart a touch, like foam finding its walls
-  const L=s.fs;for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.001;if(d<.12){const f=(.12-d)*dt*1.6;a.x-=dx/d*f;a.y-=dy/d*f;b.x+=dx/d*f;b.y+=dy/d*f}}
+  const L=s.fs;for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.001;if(d<.2){const f=(.2-d)*dt*1.6;a.x-=dx/d*f;a.y-=dy/d*f;b.x+=dx/d*f;b.y+=dy/d*f}}
   L.forEach(q=>{const r=Math.hypot(q.x,q.y);if(r>.86){q.x*=.86/r;q.y*=.86/r}});
   s.fs=L.filter(q=>!(q.die&&s.t-q.die>.35));
   // left alone, the smallest cell shrinks into its neighbours, one after another
   if(s.stage==='rest'&&s.fs.length&&s.press<.02&&s.t-(s.crack||0)>1.1&&!s.fs.some(q=>q.die)){
-   const live=s.fs;if(live.length<=1){s.fs=[];s.fimp=null}else{let best=null,bd=9;live.forEach((q,i)=>{let d1=9;live.forEach((o,j)=>{if(i!==j)d1=Math.min(d1,Math.hypot(o.x-q.x,o.y-q.y))});if(d1<bd){bd=d1;best=q}});best.die=s.t;s.crack=s.t-.75}}}
+   const live=s.fs;if(live.length<=2){s.fs=[];s.fimp=null}else{let best=null,bd=9;live.forEach((q,i)=>{let d1=9;live.forEach((o,j)=>{if(i!==j)d1=Math.min(d1,Math.hypot(o.x-q.x,o.y-q.y))});if(d1<bd){bd=d1;best=q}});best.die=s.t;s.crack=s.t-.75}}}
 });
 })();
 
