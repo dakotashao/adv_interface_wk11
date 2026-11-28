@@ -3245,7 +3245,7 @@ const KbStyle={EDGE:'fray',
   const fillOf=(q,a)=>q.k==='fire'?base(q):mix(base(q),FT.ink,a);
   const label=(q,x,y,a,fs)=>{const dark=a>.5||(q.k==='shift'&&s.shift)||(q.k==='fire'&&p>.3),tc=dark?'#1a120d':FT.ink;
    if(q.k==='fire'){const fc=can?(p>.3?'#1a120d':LC):C.faint,F=this.FIRE||'icon';
-    const SV=this.LGSVG||(window.LGICON&&window.SMASH&&SMASH[window.LGICON]);if(SV){const k=.95+a*.15;return `<g transform="translate(${(x-12*k).toFixed(1)} ${(y-12*k).toFixed(1)}) scale(${k.toFixed(3)})" fill="none" stroke="${fc}" stroke-width="${(1.6/k).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round">${SV}</g>`}
+    const SV=(window.LGICON&&window.SMASH&&SMASH[window.LGICON])||this.LGSVG;if(SV){const k=.95+a*.15;return `<g transform="translate(${(x-12*k).toFixed(1)} ${(y-12*k).toFixed(1)}) scale(${k.toFixed(3)})" fill="none" stroke="${fc}" stroke-width="${(1.6/k).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round">${SV}</g>`}
     if(this.LG==='burst')return I('burst',x-20,y,fc,.62+p*.12,1.3)+T(x-9,y+4.5,'Let go',12.5,{a:'start',c:fc,w:500});
     if(this.LG&&this.LG!=='grow'&&this.LG!=='burst'&&this.LG!=='breath'&&IC[this.LG])return I(this.LG,x-20,y,fc,.7,1.3)+T(x-9,y+4.5,this.LGW||'Let go',12.5,{a:'start',c:fc,w:500});
     if(this.LG==='wordonly')return T(x,y+4.5,this.LGW||'Let go',13.5,{c:fc,w:500});
