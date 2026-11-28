@@ -27,11 +27,53 @@ h1{font-weight:400;font-size:30px;margin:0 auto 0 0;letter-spacing:-.01em}
 svg{display:block;width:100%;height:auto;cursor:none;touch-action:none;user-select:none}
 svg.static{cursor:default}
 text{font-family:"Inter Tight",sans-serif;pointer-events:none}
+.intro{margin:0 0 26px;border-radius:24px;background:rgba(255,244,230,.04)}
+.intro summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:16px;padding:20px 24px}
+.intro summary::-webkit-details-marker{display:none}
+.intro h2{font-weight:300;font-size:34px;line-height:1.1;margin:0 auto 0 0;letter-spacing:-.015em}
+.intro .tg{flex:none;width:34px;height:34px;border-radius:50%;background:rgba(255,244,230,.08);display:grid;place-items:center;transition:transform .35s,background .2s}
+.intro .tg svg{width:14px;height:14px;cursor:pointer}
+.intro summary:hover .tg{background:rgba(255,244,230,.14)}
+.intro[open] .tg{transform:rotate(45deg)}
+.intro .body{padding:0 24px 22px;display:grid;grid-template-columns:1.35fr 1fr;gap:28px;color:rgba(236,228,216,.78);font-size:14.5px;line-height:1.55}
+.intro p{margin:0 0 12px}.intro ul{margin:0;padding-left:18px}.intro li{margin:0 0 8px}.intro b{font-weight:500;color:#ece4d8}
+.intro .note{font-size:12.5px;color:rgba(236,228,216,.5)}
+.intro h3{font-weight:400;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:rgba(236,228,216,.45);margin:2px 0 10px}
+.intro ol{margin:0;padding-left:18px;font-size:13px}.intro ol li{margin:0 0 7px}
+.intro a{color:#dce48c;text-decoration:none}.intro a:hover{text-decoration:underline}
+@media (max-width:820px){.intro .body{grid-template-columns:1fr}.intro h2{font-size:26px}}
 @media (max-width:820px){.wrap{grid-template-columns:1fr}nav{position:static;flex-direction:row;flex-wrap:wrap}nav .brand,nav .wk{width:100%}.pair{grid-template-columns:1fr}}
 </style></head><body>
 <div class="wrap">
  <nav id="nav"><div class="brand">Steady</div><div class="wk">Week 10 · Text input</div></nav>
  <main>
+  <details class="intro">
+   <summary><h2>Typing with hands that shake</h2><span class="tg"><svg viewBox="0 0 14 14"><path d="M7 1v12M1 7h12" stroke="#ece4d8" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg></span></summary>
+   <div class="body">
+    <div>
+     <p>More than 8.5 million people live with Parkinson's <a href="#s1">[1]</a>. Its rest tremor shakes at 3–6 Hz <a href="#s2">[2]</a>, while the movement a person means to make is slow, 0–2 Hz <a href="#s3">[3]</a>. Touchscreens are where this shows: people with Parkinson's are about as accurate as anyone, but slower and more tired <a href="#s4">[4]</a>. Steady uses the gap between shake and intent: the foam keys follow the finger slowly, so the shake is filtered out and the aim gets through.</p>
+     <ul>
+      <li><b>No dead gaps.</b> Keys share walls, so wherever the finger lands, the nearest key takes it, the idea of the Bubble Cursor <a href="#s6">[6]</a>.</li>
+      <li><b>Hold to commit.</b> A key fills while you hold it and types only when full, like iPhone's Hold Duration <a href="#s7">[7]</a>. A shake slides off instead of typing.</li>
+      <li><b>Big targets, taps over drags.</b> Following Nunes et al.: targets of 14 mm or more, taps instead of drags, no timed controls <a href="#s5">[5]</a>.</li>
+     </ul>
+     <p class="note" style="margin-top:12px">Simulated strong tremor, dialing a 10-digit number: 5–6 mistakes on a standard keypad, 0 on foam. A simulation, not a user study.</p>
+    </div>
+    <div>
+     <h3>Research</h3>
+     <ol>
+      <li id="s1"><a href="https://www.who.int/news-room/fact-sheets/detail/Parkinson-disease" target="_blank" rel="noopener">WHO · Parkinson disease fact sheet</a></li>
+      <li id="s2"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5961724" target="_blank" rel="noopener">Hess &amp; Hallett · The Phenomenology of Parkinson's Disease</a></li>
+      <li id="s3"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8859162/" target="_blank" rel="noopener">Frontiers in Aging Neuroscience (2022) · voluntary movement 0–2 Hz</a></li>
+      <li id="s4"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8088105" target="_blank" rel="noopener">De Vleeschhauwer et al. (2021) · Impaired Touchscreen Skills in Parkinson's Disease</a></li>
+      <li id="s5"><a href="https://mural.maynoothuniversity.ie/6621/1/PAS_user%20interface%202015.pdf" target="_blank" rel="noopener">Nunes et al. (2015) · UI Design Guidelines for Smartphone Apps for People with PD</a></li>
+      <li id="s6"><a href="https://www.dgp.toronto.edu/papers/tgrossman_CHI2005.pdf" target="_blank" rel="noopener">Grossman &amp; Balakrishnan (CHI 2005) · The Bubble Cursor</a></li>
+      <li id="s7"><a href="https://support.apple.com/en-ng/102222" target="_blank" rel="noopener">Apple · Touch Accommodations</a></li>
+      <li><a href="https://faculty.washington.edu/wobbrock/pubs/chi-16.01.pdf" target="_blank" rel="noopener">Mott et al. (CHI 2016) · Smart Touch</a></li>
+     </ol>
+    </div>
+   </div>
+  </details>
   <div class="top"><h1 id="title"></h1>
    <div class="grp" id="gT">Tremor<div class="seg" id="trem"><button data-v="0">Off</button><button data-v="1">Mild</button><button data-v="2" class="on">Strong</button></div></div>
    <div class="grp" id="gH">Hold<div class="seg" id="hold"><button data-v="0">Off</button><button data-v="0.3" class="on">0.3 s</button><button data-v="0.6">0.6 s</button></div></div>
@@ -102,9 +144,7 @@ const HEARD_V=[{w:['Running','late,','bear','at','3'],u:[2]},{w:['Running','gate
 const ALTS={bear:['there','here','near'],gate:['late,','great','gate'],free:['3','three','free']};
 const HEARD=['Running','late,','bear','at','3'];
 const TABS=[
- {k:'dial',name:'Dial',task:()=>'Dial Mia: <b>626 555 0142</b>'},
- {k:'message',name:'Message',task:()=>'Reply to Mia: <b>Running late, there at 3</b>'},
- {k:'states',name:'Field states',task:()=>'Every state of the field, in both looks',static:1}
+ {k:'dial',name:'Dial',task:()=>'Dial Mia: <b>626 555 0142</b>'}
 ];
 const nav=document.getElementById('nav');
 TABS.forEach((d,i)=>{const b=document.createElement('button');b.innerHTML=`<span>${i+1}</span>${d.name}`;b.onclick=()=>go(i);nav.appendChild(b)});
