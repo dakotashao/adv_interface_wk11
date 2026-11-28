@@ -3379,7 +3379,7 @@ const FoamAdd={NOPLUS:1,
   if(F==='inside'){const A=2.36,d=R-20;L.push({id:'plus',...at(A,d),r:14,inside:1});if(o>.02){L.push({id:'img',...at(A+.62*o,d),r:13*o+1,a:o,ic:'photo',inside:1},{id:'lnk',...at(A-.62*o,d),r:13*o+1,a:o,ic:'link',inside:1})}}
   return L},
  lbubs(s){const L=s.links||[],n=L.length,yb=s.cy+s.R-28;return L.map((l,i)=>{const g=ease(clamp((s.t-l.t)/.3,0,1));return{x:250+(i-(n-1)/2)*28,y:yb,r:16*(.3+.7*g),g,i:l.i}})},
- pair(s){const R=s.R,d=R*.98,r=R*.68,a=(d*d+R*R-r*r)/(2*d);return{x:250,y:s.cy+d,r,wallY:s.cy+a,midY:s.cy+(a+d+r)/2}},
+ pair(s){const R=s.R,r=Math.max(R*.68,40),d=R+r*.42,a=(d*d+R*R-r*r)/(2*d);return{x:250,y:s.cy+d,r,wallY:s.cy+a,midY:s.cy+(a+d+r)/2}},
  chip(s){if(!s.link)return null;const y=this.LS==='rim'?s.cy+s.R*.78:s.cy+s.R*.4;return{x:250-70,y:y-16,w:140,h:40}},
  addHit(s){if(s.pk>.5||s.stage!=='rest')return '';
   if(s.lnkAsk&&s.t-s.lnkAsk<8){const y=this.KT(s)+15;if(inR(s,154,y-13,192,26))return 'ad:paste'}
