@@ -3235,7 +3235,7 @@ const rowsOf=keys=>{const r={};keys.forEach(k=>{(r[k.y.toFixed(0)]=r[k.y.toFixed
 const capP=(x,y,w,h)=>rr(x,y,w,h,h/2);
 const rectPts=(x,y,w,h,r)=>{r=Math.min(r,w/2,h/2);const P=[],cs=[[x+w-r,y+r,-Math.PI/2],[x+w-r,y+h-r,0],[x+r,y+h-r,Math.PI/2],[x+r,y+r,Math.PI]];cs.forEach(([cx,cy,a0])=>{for(let k=0;k<=8;k++){const a=a0+k/8*Math.PI/2;P.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r])}});const out=[];for(let i=0;i<P.length;i++){const A=P[i],B=P[(i+1)%P.length],n=Math.max(1,Math.ceil(Math.hypot(B[0]-A[0],B[1]-A[1])/3));for(let k=0;k<n;k++)out.push([A[0]+(B[0]-A[0])*k/n,A[1]+(B[1]-A[1])*k/n])}return 'M'+out.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L')+'Z'};
 window.KBSTYLE=window.KBSTYLE||'walls';
-const KbStyle={EDGE:'spike',
+const KbStyle={EDGE:'fray',
  kbDraw(s,col){const top=this.KT(s),p=s.press,can=this.has(s),st=window.KBSTYLE;let kb=`<rect x="112" y="${top}" width="276" height="${573-top+4}" fill="#17100b"/>`;
   // one word, centred in the gap above the keys; nothing at all until there's something to let go
   s.hint=s.stage==='gone'||!can?'':p<.04?(this.LGSVG||this.LG?'Hit it':'Hit the flame'):p<.3?'Again':p<.55?'Harder':p<.8?'Don’t stop':'Almost';
@@ -3283,8 +3283,9 @@ tab.querySelectorAll('button').forEach(b=>b.onclick=()=>{window.KBSTYLE=b.datase
 // edges for a pressed key: ways a shape can say "about to burst"
 function edgeMod(d,cx,cy,a,kind,t,seed){if(!d||a<.04||!kind||kind==='ring')return d;const pts=d.slice(1,-1).split('L').map(p=>p.split(',').map(Number));
  const R=(x,y)=>Math.hypot(x-cx,y-cy);const nT=[0,1,2,3].map(k=>((seed*7.31+k*1.71)%TAU));
- const out=pts.map(([x,y])=>{const th=Math.atan2(y-cy,x-cx),r=R(x,y);let m=0;
+ const out=pts.map(([x,y],pi)=>{const th=Math.atan2(y-cy,x-cx),r=R(x,y);let m=0;
   if(kind==='spike'){const rnd=k=>{const v=Math.sin(seed*91.7+k*12.9)*43758.5;return v-Math.floor(v)};const n=7+Math.floor(rnd(1)*5);m=0;for(let j=0;j<n;j++){const a0=(j+rnd(j+3)*.7)/n*TAU,dd=Math.abs(((th-a0+Math.PI*3)%TAU)-Math.PI),w=.16+rnd(j+9)*.12;m=Math.max(m,Math.max(0,1-dd/w)*(1.4+rnd(j+20)*1.6))}}
+  else if(kind==='fray'){const v=Math.sin(seed*31.3+pi*12.9898)*43758.5,r1=v-Math.floor(v);m=(pi%2?1.9:-1.1)*(.55+.45*r1)}
   else if(kind==='shiver')m=Math.sin(15*th+t*70)*1.5+Math.sin(7*th-t*41)*.7;
   else if(kind==='crack')m=-nT.reduce((s,a0)=>{let dd=Math.abs(((th-a0+Math.PI*3)%TAU)-Math.PI);return s+Math.max(0,1-dd/.22)*4.2},0);
   else if(kind==='rough')m=(Math.sin(11*th+seed)*.6+Math.sin(17*th+seed*2.3)*.4)*1.3;
