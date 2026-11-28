@@ -64,12 +64,27 @@ footer{max-width:1400px;margin:60px auto 0;padding:32px max(4vw,18px) 52px;color
 </style>
 <style>.sec{grid-column:1/-1;font-weight:300;font-size:15px;color:var(--dim);letter-spacing:.04em;margin:28px 6px 0}.micro{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:1300px;margin:0 auto;padding:0 max(3vw,16px) 80px}.micro .tile{aspect-ratio:5/3}.micro h3{font-weight:300;font-size:15px;margin:0 0 8px 6px;color:var(--dim)}@media(max-width:900px){.micro{grid-template-columns:minmax(0,1fr)}}</style><style>.opts.r3{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:900px){.opts.r3{grid-template-columns:minmax(0,1fr)}}</style><style>.opts.r4{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:1100px){.opts.r4{grid-template-columns:repeat(2,minmax(0,1fr))}}</style></head>
 <body>
-<style>.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:1300px;margin:0 auto;padding:40px max(3vw,16px)}.opts .tile{aspect-ratio:5/6}.opts .w{grid-column:span 2}.opts .w .tile{aspect-ratio:5/3}.opts h3{font-weight:300;font-size:22px;margin:0 0 12px 6px}.opts h3 b{color:var(--lime);font-weight:300;margin-right:10px}@media(max-width:900px){.opts{grid-template-columns:minmax(0,1fr)}.opts .w{grid-column:auto}}</style>
-<div class="opts r4">
-<style>.kbr{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 10px}.kbt{display:flex;gap:4px;padding:4px;border-radius:20px;background:rgba(36,27,21,.72)}.kbt button{border:0;border-radius:16px;padding:7px 13px;background:transparent;color:var(--dim);font:500 12.5px "Inter Tight",sans-serif;cursor:pointer;transition:background .6s cubic-bezier(.22,1,.36,1),color .6s}.kbt button:hover{color:var(--ink)}.kbt button.on{background:var(--cell);color:var(--ink)}</style><div style="grid-column:span 2;width:100%;max-width:620px;margin:0 auto"><h3><b>1</b>Code · the full flow</h3><div class="kbr"><div class="kbt" data-g="fv"><button data-k="tube1">Foam tube</button><button data-k="cap" class="on">Capsules</button><button data-k="line">Underlines</button><button data-k="box">Boxes</button><button data-k="pill">One field</button></div><div class="kbt" data-g="np"><button data-k="line">Line + button</button><button data-k="tube" class="on">Tube + bubbles</button><button data-k="button">Tube + button</button></div></div><div class="kbr" style="justify-content:flex-end"><div class="kbt" data-g="ks"><button data-k="slab" class="on">Foam keys</button><button data-k="sheet">System keyboard</button></div></div><div class="tile" data-c="FlowX" data-ks="slab" data-fv="cap" data-np="tube"></div></div>
-</div>
-</div>
-</div>
+<style>.opts-unused{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:1300px;margin:0 auto;padding:40px max(3vw,16px)}.opts .tile{aspect-ratio:5/6}.opts .w{grid-column:span 2}.opts .w .tile{aspect-ratio:5/3}.opts h3{font-weight:300;font-size:22px;margin:0 0 12px 6px}.opts h3 b{color:var(--lime);font-weight:300;margin-right:10px}@media(max-width:900px){.opts{grid-template-columns:minmax(0,1fr)}.opts .w{grid-column:auto}}</style>
+<style>
+body{background:#110d0a!important}
+.hd{max-width:1120px;margin:0 auto;padding:34px 28px 0;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:18px 28px}
+.hd h1{font-weight:300;font-size:30px;letter-spacing:-.01em;margin:0;line-height:1.1}
+.hd p{margin:6px 0 0;font-size:13px;color:rgba(236,228,216,.45)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.grp{display:flex;align-items:center;gap:8px;font-size:12.5px;color:rgba(236,228,216,.45)}
+.kbt{display:flex;gap:2px;padding:3px;border-radius:14px;background:rgba(255,244,230,.06)}
+.kbt button{border:0;border-radius:11px;height:28px;padding:0 12px;background:transparent;color:rgba(236,228,216,.6);font:400 12.5px "Inter Tight",sans-serif;cursor:pointer;transition:background .3s,color .3s;white-space:nowrap}
+.kbt button:hover{color:#ece4d8}.kbt button.on{background:rgba(255,244,230,.13);color:#ece4d8}
+.stage{display:flex;justify-content:center;padding:18px 16px 48px}
+.stage .tile{width:min(560px,94vw);aspect-ratio:5/6;background:transparent;border-radius:0;overflow:visible}
+</style>
+<header class="hd"><div><h1>Codes</h1><p>Othership · Week 11 · Text input</p></div>
+<div class="ctl">
+<div class="grp">Code<div class="kbt" data-g="fv"><button data-k="tube1">Foam tube</button><button data-k="cap" class="on">Capsules</button><button data-k="line">Underlines</button><button data-k="box">Boxes</button><button data-k="pill">One field</button></div></div>
+<div class="grp">Number<div class="kbt" data-g="np"><button data-k="line">Line + button</button><button data-k="tube" class="on">Tube + bubbles</button><button data-k="button">Tube + button</button></div></div>
+<div class="grp">Keys<div class="kbt" data-g="ks"><button data-k="slab" class="on">Foam</button><button data-k="sheet">System</button></div></div>
+</div></header>
+<main class="stage"><div class="tile" data-c="FlowX" data-ks="slab" data-fv="cap" data-np="tube"></div></main>
 <script>window.NOMODE=1;{
 const TAU=Math.PI*2,NS='http://www.w3.org/2000/svg';
 const C={ink:'#ece4d8',dim:'rgba(236,228,216,.52)',faint:'rgba(236,228,216,.32)',cell:'#3a2f28',cell2:'#4a3e35',hero:'#372c25',hov:'#857c72',lime:'#dce48c',limeInk:'#1d1912',bag:'#241b15'};

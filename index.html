@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Text input</title>
 <style>
-:root{--ink:#111113;--muted:#6f7177;--tile:#f5f5f5}
-html,body{margin:0;background:#fff;color:var(--ink)}
+:root{--ink:#ece4d8;--muted:rgba(236,228,216,.45);--tile:#1a1410}
+html,body{margin:0;background:#110d0a;color:var(--ink)}
 body{font:400 17px/1.3 -apple-system,BlinkMacSystemFont,"Helvetica Neue","Segoe UI",Arial,sans-serif;letter-spacing:.01em;padding:0 10px 10px}
 header{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:16px 6px 18px}
 h1{font:inherit;margin:0}
@@ -16,7 +16,7 @@ header p{margin:0;color:var(--muted);text-align:right}
 @media (max-width:600px){.grid{grid-template-columns:1fr}}
 .tile{position:relative;display:block;aspect-ratio:3/2;background:var(--tile);border-radius:12px;overflow:hidden;container-type:inline-size;color:inherit;text-decoration:none}
 .tile iframe{position:absolute;left:0;top:0;width:1200px;height:800px;border:0;pointer-events:none;transform-origin:0 0;transform:scale(.3)}
-.label{position:absolute;left:10px;bottom:10px;padding:7px 11px;border-radius:7px;background:#fff;font-size:14px;opacity:0;transform:translateY(3px);transition:opacity .16s,transform .16s}
+.label{position:absolute;left:10px;bottom:10px;padding:7px 11px;border-radius:7px;background:#2a201a;color:var(--ink);font-size:14px;opacity:0;transform:translateY(3px);transition:opacity .16s,transform .16s}
 .tile:hover .label,.tile:focus-visible .label{opacity:1;transform:none}
 .tile:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 @media (hover:none){.label{opacity:1;transform:none}}
@@ -29,7 +29,7 @@ header p{margin:0;color:var(--muted);text-align:right}
   <p>Advanced Interface, Week 11</p>
 </header>
 <main class="grid">
-  <a class="tile" href="othership/code.html" data-vw="1700" data-hide=".kbr">
+  <a class="tile" href="othership/code.html" data-vw="1280">
     <iframe data-src="othership/code.html" title="" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
     <span class="label">Codes · Othership</span>
   </a>
