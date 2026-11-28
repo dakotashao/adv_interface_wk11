@@ -3245,6 +3245,8 @@ const KbStyle={EDGE:'spike',
   const label=(q,x,y,a,fs)=>{const dark=a>.5||(q.k==='shift'&&s.shift)||(q.k==='fire'&&p>.3),tc=dark?'#1a120d':FT.ink;
    if(q.k==='fire'){const fc=can?(p>.3?'#1a120d':LC):C.faint,F=this.FIRE||'icon';
     if(this.LG==='burst')return I('burst',x-20,y,fc,.62+p*.12,1.3)+T(x-9,y+4.5,'Let go',12.5,{a:'start',c:fc,w:500});
+    if(this.LG&&this.LG!=='grow'&&this.LG!=='burst'&&this.LG!=='breath'&&IC[this.LG])return I(this.LG,x-20,y,fc,.7,1.3)+T(x-9,y+4.5,this.LGW||'Let go',12.5,{a:'start',c:fc,w:500});
+    if(this.LG==='wordonly')return T(x,y+4.5,this.LGW||'Let go',13.5,{c:fc,w:500});
     if(this.LG==='breath')return I('breath',x-20,y,fc,.7,1.3)+T(x-9,y+4.5,'Let go',12.5,{a:'start',c:fc,w:500});
     if(this.LG==='grow'){const r=2.5+p*5,jx=p>.6?Math.sin(s.t*60)*p:0;return `<circle cx="${(x-20+jx).toFixed(1)}" cy="${y}" r="${r.toFixed(1)}" fill="${fc}" fill-opacity="${(.25+p*.6).toFixed(2)}" stroke="${fc}" stroke-width="1.2"/>`+T(x-9,y+4.5,'Let go',12.5,{a:'start',c:fc,w:500})}
     if(F==='word')return T(x,y+4.5,'Let go',13.5,{c:fc,w:500});
@@ -3440,5 +3442,9 @@ const FoamAdd={NOPLUS:1,
 window.withFoamAdd=(M,F)=>{const o=Object.assign({},M,FoamAdd,{ADD:F});o.__faBase=M;return o};
 })();
 
+IC.pop='M-6.4-2.6A7 7 0 0 1 -2.6-6.4M2.6-6.4A7 7 0 0 1 6.4-2.6M6.4 2.6A7 7 0 0 1 2.6 6.4M-2.6 6.4A7 7 0 0 1 -6.4 2.6';
+IC.float='M4.5 1A4.5 4.5 0 1 1 -4.5 1A4.5 4.5 0 1 1 4.5 1ZM0-4.5V-9M-2.5-6.5L0-9L2.5-6.5';
+IC.crumple='M-6-3L-3-7L1-5L5-7L7-2L5 2L7 6L2 7L-2 5L-6 7L-7 2Z';
+IC.shout='M-6-2V2M-2-5V5M2-8V8M6-4V4';
 document.querySelectorAll('[data-c]').forEach(el=>{const M=COMP[el.dataset.c];if(M)mount(el,M)});requestAnimationFrame(loop);
 }</script></body></html>
