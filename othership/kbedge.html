@@ -2987,7 +2987,7 @@ COMP.TxFire2=Object.assign({},COMP.TxFire,{SET:'glass',
  skin(s,x,y,R){const a=s.amp,n=72,P=[];for(let i=0;i<n;i++){const th=i/n*TAU,w=a*(Math.sin(th*3+s.t*7)*.05+Math.sin(th*5-s.t*11)*.035+Math.sin(th*8+s.t*17)*.02);P.push([x+Math.cos(th)*R*(1+w),y+Math.sin(th)*R*(1+w)])}return smooth(P)},
  draw(s){const col=this.col(s),R=s.R,cy=s.cy,p=s.press,k=breath(s.t,6),f=s.fx,mode=s.mode;
   const sh=f.shake&&s.t-f.t<.6?(1-(s.t-f.t)/.6):0,ox=Math.sin(s.t*70)*9*sh,oy=Math.cos(s.t*63)*7*sh;let g='';
-  g+=H1(140,104,'Let it go',28)+T(140,128,s.rec?'Listening…':mode?'Into the ice · 3°':'Into the sauna · 85°',12.5,{a:'start',c:s.rec?col:C.dim});
+  g+=H1(140,104,'Let it go',28)+T(140,128,s.rec?'Listening…':s.hint?s.hint:mode?'Into the ice · 3°':'Into the sauna · 85°',12.5,{a:'start',c:s.rec?col:C.dim});
   if(!window.NOMODE){const P2=cells([{x:334,y:98,r:15},{x:362,y:98,r:15}],2);[['flame',HOT],['flake',ICE]].forEach(([ic,c],j)=>{const on=j===mode,H=hovS(s,'m'+j).h;g+=`<path d="${P2[j]}" fill="${on?c:mix('#2a201a','#3a2f28',H)}"/>`+I(ic,334+j*28,98,on?'#1a120d':C.dim,.6)})}
   if(s.stage==='rest'&&R>2){const amp=p*4.5,jx=Math.sin(s.t*37)*amp,jy=Math.cos(s.t*29)*amp*.7,rr_=R+k*1.2+s.fk*3;
    const fill=mix(mix('#3a2f28','#4a3e35',clamp(s.r.length/80,0,1)),col,Math.max(p*.85,s.amp*.25));
@@ -3231,12 +3231,12 @@ COMP.TxFoamShatter=Object.assign({},B0,{
 const envC=dt=>dt<0?0:dt<.025?dt/.025:dt<.09?1:Math.max(0,1-(dt-.09)/.11);
 const rowsOf=keys=>{const r={};keys.forEach(k=>{(r[k.y.toFixed(0)]=r[k.y.toFixed(0)]||[]).push(k)});return Object.values(r).map(a=>a.sort((x,y)=>x.x-y.x))};
 const capP=(x,y,w,h)=>rr(x,y,w,h,h/2);
+const rectPts=(x,y,w,h,r)=>{r=Math.min(r,w/2,h/2);const P=[],cs=[[x+w-r,y+r,-Math.PI/2],[x+w-r,y+h-r,0],[x+r,y+h-r,Math.PI/2],[x+r,y+r,Math.PI]];cs.forEach(([cx,cy,a0])=>{for(let k=0;k<=8;k++){const a=a0+k/8*Math.PI/2;P.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r])}});const out=[];for(let i=0;i<P.length;i++){const A=P[i],B=P[(i+1)%P.length],n=Math.max(1,Math.ceil(Math.hypot(B[0]-A[0],B[1]-A[1])/3));for(let k=0;k<n;k++)out.push([A[0]+(B[0]-A[0])*k/n,A[1]+(B[1]-A[1])*k/n])}return 'M'+out.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L')+'Z'};
 window.KBSTYLE=window.KBSTYLE||'walls';
-const KbStyle={
+const KbStyle={EDGE:'spike',
  kbDraw(s,col){const top=this.KT(s),p=s.press,can=this.has(s),st=window.KBSTYLE;let kb=`<rect x="112" y="${top}" width="276" height="${573-top+4}" fill="#17100b"/>`;
   // one word, centred in the gap above the keys; nothing at all until there's something to let go
-  const hint=s.stage==='gone'||!can?'':p<.04?'Hit the flame':p<.3?'Again':p<.55?'Harder':p<.8?'Don’t stop':'Almost';
-  if(hint)kb+=T(250,top+26,hint,p>.3?16:13.5,{c:p>.04?col:C.dim,w:p>.3?500:400});
+  s.hint=s.stage==='gone'||!can?'':p<.04?'Hit the flame':p<.3?'Again':p<.55?'Harder':p<.8?'Don’t stop':'Almost';
   if(p>0)kb+=`<rect x="112" y="${top}" width="${(276*p).toFixed(1)}" height="2" fill="${col}"/>`;
   const pr=q=>{const K=s.K[q.k]||{},held=s.down&&s.pid==='k:'+q.k?1:0,tap=s.kp&&s.kp[q.k]!=null?envC(s.t-s.kp[q.k]):0;return Math.max(held,tap)};
   const base=q=>q.k==='fire'?(can?mix('#3a2f28',col,.45+p*.55):'#2a201a'):(q.k==='shift'&&s.shift)?FT.ink:(q.k==='mic'&&s.rec)?col:q.sp?'#2a201a':'#3a2f28';
@@ -3249,12 +3249,12 @@ const KbStyle={
    if(st==='foam'){const isLast=row.some(q=>q.k==='space');
     if(isLast){row.forEach(q=>{const a=pr(q),w=q.w+a*6,h=q.h-4+a*4;kb+=`<path d="${capP(q.x-w/2,q.y-h/2,w,h)}" fill="${fillOf(q,a)}"/>`+label(q,q.x,q.y,a,16)});return}
     const B=row.map(q=>({x:q.x,y:q.y,r:q.w*.62*(1+.45*pr(q))})),P=cells(B,1.6);
-    row.forEach((q,i)=>{const a=pr(q),d=this.EDGE?edgeMod(P[i],q.x,q.y,a,this.EDGE,s.t,ri*5.3+i*2.1):P[i];kb+=`<path d="${d}" fill="${fillOf(q,a)}"/>`+(this.EDGE==='ring'&&a>.05?`<circle cx="${q.x}" cy="${q.y}" r="${(B[i].r+3+(1-a)*9).toFixed(1)}" fill="none" stroke="${FT.ink}" stroke-width="${(1.6*a).toFixed(2)}" opacity="${a.toFixed(2)}"/>`:'')+label(q,q.x,q.y,a,15+a*4)});return}
+    row.forEach((q,i)=>{const a=pr(q),d=this.EDGE?edgeMod(P[i],q.x,q.y,a,this.EDGE,s.t,(s.kp&&s.kp[q.k]||0)*7.3+ri*5.3+i*2.1):P[i];kb+=`<path d="${d}" fill="${fillOf(q,a)}"/>`+(this.EDGE==='ring'&&a>.05?`<circle cx="${q.x}" cy="${q.y}" r="${(B[i].r+3+(1-a)*9).toFixed(1)}" fill="none" stroke="${FT.ink}" stroke-width="${(1.6*a).toFixed(2)}" opacity="${a.toFixed(2)}"/>`:'')+label(q,q.x,q.y,a,15+a*4)});return}
    // walls: one strip per row, split by thin walls; the pressed key takes the room from its neighbours
    const L=row[0].x-row[0].w/2,Rr=row[row.length-1].x+row[row.length-1].w/2,W=Rr-L,gap=1.6,A=row.map(pr);
    const ws=row.map((q,i)=>q.w*(1+.7*A[i])),sum=ws.reduce((a,b)=>a+b,0),k=(W-gap*(row.length-1))/sum;let x=L;
    row.forEach((q,i)=>{const w=ws[i]*k,a=A[i],y=q.y-q.h/2-a*3,h=q.h+a*3,first=i===0,last=i===row.length-1,rO=10,rI=3,r1=first?rO:rI,r2=last?rO:rI;
-    const d=a>.03?wcap(x+a*1.2,y+a*1.5,w-a*2.4,h-a*3,a*1.8,ri*11+i*3.7):`M${x+r1} ${y}H${x+w-r2}Q${x+w} ${y} ${x+w} ${y+r2}V${y+h-r2}Q${x+w} ${y+h} ${x+w-r2} ${y+h}H${x+r1}Q${x} ${y+h} ${x} ${y+h-r1}V${y+r1}Q${x} ${y} ${x+r1} ${y}Z`;
+    const d=a>.03&&this.EDGE?edgeMod(rectPts(x,y,w,h,Math.max(r1,r2)),x+w/2,y+h/2,a,this.EDGE,s.t,(s.kp&&s.kp[q.k]||0)*7.3+ri*5.3+i*2.1):a>.03?wcap(x+a*1.2,y+a*1.5,w-a*2.4,h-a*3,a*1.8,ri*11+i*3.7):`M${x+r1} ${y}H${x+w-r2}Q${x+w} ${y} ${x+w} ${y+r2}V${y+h-r2}Q${x+w} ${y+h} ${x+w-r2} ${y+h}H${x+r1}Q${x} ${y+h} ${x} ${y+h-r1}V${y+r1}Q${x} ${y} ${x+r1} ${y}Z`;
     kb+=`<path d="${d}" fill="${fillOf(q,a)}"/>`+label(q,x+w/2,q.y-a*1.5,a,16+a*5);x+=w+gap})});
   return kb}};
 window.withKbStyle=M=>Object.assign({},M,KbStyle);
@@ -3273,7 +3273,7 @@ tab.querySelectorAll('button').forEach(b=>b.onclick=()=>{window.KBSTYLE=b.datase
 function edgeMod(d,cx,cy,a,kind,t,seed){if(!d||a<.04||!kind||kind==='ring')return d;const pts=d.slice(1,-1).split('L').map(p=>p.split(',').map(Number));
  const R=(x,y)=>Math.hypot(x-cx,y-cy);const nT=[0,1,2,3].map(k=>((seed*7.31+k*1.71)%TAU));
  const out=pts.map(([x,y])=>{const th=Math.atan2(y-cy,x-cx),r=R(x,y);let m=0;
-  if(kind==='spike')m=Math.pow(Math.max(0,Math.cos(9*th+seed)),6)*4.5;
+  if(kind==='spike'){const rnd=k=>{const v=Math.sin(seed*91.7+k*12.9)*43758.5;return v-Math.floor(v)};const n=7+Math.floor(rnd(1)*5);m=0;for(let j=0;j<n;j++){const a0=(j+rnd(j+3)*.7)/n*TAU,dd=Math.abs(((th-a0+Math.PI*3)%TAU)-Math.PI),w=.16+rnd(j+9)*.12;m=Math.max(m,Math.max(0,1-dd/w)*(1.4+rnd(j+20)*1.6))}}
   else if(kind==='shiver')m=Math.sin(15*th+t*70)*1.5+Math.sin(7*th-t*41)*.7;
   else if(kind==='crack')m=-nT.reduce((s,a0)=>{let dd=Math.abs(((th-a0+Math.PI*3)%TAU)-Math.PI);return s+Math.max(0,1-dd/.22)*4.2},0);
   else if(kind==='rough')m=(Math.sin(11*th+seed)*.6+Math.sin(17*th+seed*2.3)*.4)*1.3;
