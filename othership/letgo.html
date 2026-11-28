@@ -3260,7 +3260,7 @@ window.withKbStyle=M=>Object.assign({},M,KbStyle);
 // the tab, top right
 const tab=document.createElement('div');tab.className='kbtab';tab.innerHTML='<button data-v="walls" class="on">Walls</button><button data-v="foam">Foam</button>';
 const css=document.createElement('style');css.textContent='.kbtab{position:fixed;top:14px;right:max(3vw,16px);z-index:30;display:flex;gap:4px;padding:5px;border-radius:24px;background:rgba(36,27,21,.78);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}.kbtab button{all:unset;cursor:pointer;height:34px;padding:0 16px;border-radius:17px;font:500 13px "Inter Tight",sans-serif;color:rgba(236,228,216,.55);transition:background .6s cubic-bezier(.22,1,.36,1),color .6s}.kbtab button:hover{color:#ece4d8}.kbtab button.on{background:#dce48c;color:#1d1912}';
-document.head.appendChild(css);document.body.appendChild(tab);
+css.textContent+="body{padding-top:56px}";document.head.appendChild(css);document.body.appendChild(tab);
 tab.querySelectorAll('button').forEach(b=>b.onclick=()=>{window.KBSTYLE=b.dataset.v;tab.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
 })();
 
