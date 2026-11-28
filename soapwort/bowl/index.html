@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Singing bowl</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#ece4d8;--dim:rgba(236,228,216,.5)}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;background:radial-gradient(120% 90% at 30% 10%,#3a2b22 0%,#22180f 45%,#120c08 100%) fixed;color:var(--ink);font:400 14px/1.4 "Inter Tight",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;display:grid;place-items:center;padding:40px 16px}
+.ph{width:340px;height:700px;border-radius:52px;padding:9px;background:#0e0a07;box-shadow:0 50px 90px -40px rgba(0,0,0,.8)}
+.sc{position:relative;width:100%;height:100%;border-radius:44px;overflow:hidden;background:radial-gradient(120% 80% at 30% 0%,#33261d,#1a120c 60%,#120c08)}
+svg{display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
+text{font-family:"Inter Tight",Helvetica,Arial,sans-serif}
+#ov{position:absolute;left:0;top:0;transform:translate(-50%,-50%);text-align:center;pointer-events:none;white-space:nowrap}
+#ovn{font-weight:200;letter-spacing:-.03em;line-height:1;color:#ece4d8}
+#ovu{font-weight:500;color:#ece4d8;margin-top:.25em}
+#ovs{color:rgba(236,228,216,.45);margin-top:.15em}
+</style>
+</head>
+<body>
+<div class="ph"><div class="sc"><svg id="sv" viewBox="0 0 322 682"></svg><div id="ov"><div id="ovn"></div><div id="ovu"></div><div id="ovs"></div></div></div></div>
+<script>
+{
+const TAU=Math.PI*2;
+const C={ink:'#ece4d8',dim:'rgba(236,228,216,.5)',cell:'#3a2f28',hero:'#372c25',hov:'#857c72',lime:'#dce48c',limeInk:'#1d1912',bag:'#261d17'};
+const sp=(o,k,t,K=.06,D=.58)=>{const v='_v'+k;o[v]=((o[v]||0)+(t-o[k])*K)*D;o[k]+=o[v];return o[k]};
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+function cells(B,gap=3,N=96){return B.map((b,i)=>{let P=[];for(let k=0;k<N;k++){const a=k/N*TAU;P.push([b.x+b.r*Math.cos(a),b.y+b.r*Math.sin(a)])}
+ B.forEach((q,j)=>{if(i===j||q.r<.5)return;const dx=q.x-b.x,dy=q.y-b.y,d=Math.hypot(dx,dy);if(d>=b.r+q.r||d<.01)return;const nx=dx/d,ny=dy/d,a=(d*d+b.r*b.r-q.r*q.r)/(2*d)-gap/2;
+  const ins=p=>(p[0]-b.x)*nx+(p[1]-b.y)*ny<=a;const out=[];for(let k=0;k<P.length;k++){const p=P[k],n=P[(k+1)%P.length],ip=ins(p),iN=ins(n);if(ip)out.push(p);if(ip!==iN){const s1=(p[0]-b.x)*nx+(p[1]-b.y)*ny,s2=(n[0]-b.x)*nx+(n[1]-b.y)*ny,t=(a-s1)/(s2-s1);out.push([p[0]+(n[0]-p[0])*t,p[1]+(n[1]-p[1])*t])}}P=out});
+ return P.length>2?'M'+P.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L')+'Z':''})}
+const T=(x,y,s,fs,o={})=>`<text x="${x}" y="${y}" font-size="${fs}" fill="${o.c||C.ink}" text-anchor="${o.a||'middle'}" font-weight="${o.w||400}"${o.op!=null?` opacity="${o.op}"`:''}${o.ls?` letter-spacing="${o.ls}"`:''}>${s}</text>`;
+const cap=(x,y,w,h)=>{const r=h/2;return `M${x+r},${y}H${x+w-r}A${r},${r} 0 0 1 ${x+w-r},${y+h}H${x+r}A${r},${r} 0 0 1 ${x+r},${y}Z`};
+const rr=(x,y,w,h,r)=>`M${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h-r}Q${x+w},${y+h} ${x+w-r},${y+h}H${x+r}Q${x},${y+h} ${x},${y+h-r}V${y+r}Q${x},${y} ${x+r},${y}Z`;
+
+/* ---------- sound: a bowl is a few slow, slightly beating partials ---------- */
+let AC=null,MASTER=null;
+function ac(){if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();MASTER=AC.createGain();MASTER.gain.value=.5;const comp=AC.createDynamicsCompressor();MASTER.connect(comp).connect(AC.destination)}if(AC.state==='suspended')AC.resume();return AC}
+const MODES=[[1,1,9],[2.76,.42,5],[5.4,.18,3],[8.9,.07,1.8]];
+function strike(f,v=1){try{const c=ac(),t=c.currentTime;MODES.forEach(([m,a,dec])=>{[0,1.2].forEach(det=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=f*m+det*(m>1?1.6:1);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.09*a*v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dec);o.connect(g).connect(MASTER);o.start(t);o.stop(t+dec+.1)})})}catch(_){}}
+function singer(f){const c=ac(),g=c.createGain();g.gain.value=0;g.connect(MASTER);MODES.slice(0,3).forEach(([m,a])=>{[0,1.1].forEach(det=>{const o=c.createOscillator(),og=c.createGain();o.frequency.value=f*m+det;og.gain.value=.06*a;o.connect(og).connect(g);o.start()})});return g}
+
+/* ---------- bowls ---------- */
+const BOWLS=[['G','196 Hz','root',196],['C','262 Hz','heart',262],['E','330 Hz','throat',330],['A','440 Hz','crown',440]];
+const S={t:0,px:-999,py:-999,down:false,sel:0,hv:-1,rub:0,amp:0,ang:null,acc:0,R:[],sing:null,begin:false,left:60,next:0};
+S.B=BOWLS.map((b,i)=>({x:150,y:330,r:i?34:96,ph:i*1.7}));
+S.R=[];// ripples {i,t,v}
+const HUB=[150,330];
+function satTarget(i,k){const ang=[-48,4,52][k]*Math.PI/180;const rs=S.B[S.sel].r,rq=S.B[i].r;const d=rs+rq-14;return[HUB[0]+Math.cos(ang)*d,HUB[1]+Math.sin(ang)*d]}
+
+const svg=document.getElementById('sv');
+const pt=e=>{const m=svg.getScreenCTM().inverse();const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return[p.x,p.y]};
+const hitBowl=()=>{let b=-1,bd=1e9;S.B.forEach((q,i)=>{const d=Math.hypot(S.px-q.x,S.py-q.y);if(d<q.r&&d<bd){bd=d;b=i}});return b};
+const BTN={x:24,y:604,w:212,h:54};
+svg.addEventListener('pointermove',e=>{[S.px,S.py]=pt(e);if(S.down&&S.rubbing){const q=S.B[S.sel],a=Math.atan2(S.py-q.y,S.px-q.x);if(S.ang!=null){let d=a-S.ang;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;S.acc+=Math.abs(d)}S.ang=a;S.moved=Math.hypot(S.px-S.sx0,S.py-S.sy0)>6}});
+svg.addEventListener('pointerleave',()=>{if(!S.down)S.px=S.py=-999});
+svg.addEventListener('pointerdown',e=>{[S.px,S.py]=pt(e);S.down=true;try{svg.setPointerCapture(e.pointerId)}catch(_){}
+ if(S.px>BTN.x&&S.px<BTN.x+BTN.w+64&&S.py>BTN.y&&S.py<BTN.y+BTN.h){ac();S.begin=!S.begin;if(S.begin){S.left=60;S.next=0}return}
+ const h=hitBowl();if(h<0)return;ac();
+ if(h!==S.sel){S.sel=h;strike(BOWLS[h][3],.9);S.R.push({t:0,v:1});return}
+ S.rubbing=true;S.ang=null;S.acc=0;S.moved=false;S.sx0=S.px;S.sy0=S.py});
+svg.addEventListener('pointerup',e=>{[S.px,S.py]=pt(e);S.down=false;if(S.rubbing&&!S.moved){strike(BOWLS[S.sel][3],1);S.R.push({t:0,v:1})}S.rubbing=false;S.ang=null;if(e.pointerType!=='mouse')S.px=S.py=-999});
+
+const OV=document.getElementById('ov'),ON=document.getElementById('ovn'),OU=document.getElementById('ovu'),OS=document.getElementById('ovs');
+let last=performance.now(),singF=null;
+function step(dt){S.t+=dt;
+ // rubbing: angular speed drives how loud the bowl sings; it fades slowly when you stop
+ const speed=S.acc/dt;S.acc=0;const target=S.rubbing&&S.moved?Math.min(1,speed/9):0;
+ S.amp+=(target-S.amp)*(target>S.amp?.025:.012);
+ if(S.amp>.01){if(!S.sing||singF!==S.sel){if(S.sing){const g=S.sing;g.gain.setTargetAtTime(0,AC.currentTime,.6);setTimeout(()=>g.disconnect(),3000)}S.sing=singer(BOWLS[S.sel][3]);singF=S.sel}}
+ if(S.sing&&AC)S.sing.gain.setTargetAtTime(S.amp*.9,AC.currentTime,.25);
+ if(S.rubbing&&S.moved&&Math.random()<S.amp*.12)S.R.push({t:0,v:.35+.4*S.amp});
+ // guided one-minute bath: strike the chosen bowl, then every 10 s
+ if(S.begin){S.left-=dt;S.next-=dt;if(S.next<=0){strike(BOWLS[S.sel][3],1);S.R.push({t:0,v:1});S.next=10}if(S.left<=0){S.begin=false;S.left=60}}
+ S.R.forEach(r=>r.t+=dt);S.R=S.R.filter(r=>r.t<6);
+ const ring=S.R.reduce((a,r)=>Math.max(a,r.v*Math.exp(-r.t*.6)),0);S.glow=Math.max(S.amp,ring*.8);
+ // sizes: chosen bowl is the big one, it swells a little while it sings; the rest make room
+ S.hv=S.down?-1:hitBowl();let k=0;
+ S.B.forEach((q,i)=>{const big=i===S.sel;const tr=big?(92+8*S.glow+1.5*Math.sin(S.t*.6)):([38,34,30][Math.min(2,i-(i>S.sel?1:0))]+(i===S.hv?4:0));sp(q,'r',tr,.05,.6)});
+ S.B.forEach((q,i)=>{if(i===S.sel){sp(q,'x',HUB[0],.04,.6);sp(q,'y',HUB[1],.04,.6)}else{const[tx,ty]=satTarget(i,k++);sp(q,'x',tx,.04,.6);sp(q,'y',ty,.04,.6)}})}
+
+function draw(){const P=cells(S.B,3);let o=`<defs><radialGradient id="hl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${C.lime}" stop-opacity=".22"/><stop offset="1" stop-color="${C.lime}" stop-opacity="0"/></radialGradient><radialGradient id="rim" cx=".5" cy=".5" r=".5"><stop offset=".62" stop-color="${C.lime}" stop-opacity="0"/><stop offset=".9" stop-color="${C.lime}" stop-opacity=".22"/><stop offset="1" stop-color="${C.lime}" stop-opacity=".55"/></radialGradient><filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.6"/></filter>`;
+ S.B.forEach((q,i)=>o+=`<clipPath id="cp${i}"><path d="${P[i]}"/></clipPath>`);o+='</defs>';
+ o+=T(34,30,'21:12',13,{a:'start',w:500})+`<rect x="261" y="26" width="20" height="10" rx="3" fill="none" stroke="${C.ink}" stroke-opacity=".6"/><rect x="263" y="28" width="12" height="6" rx="1.5" fill="${C.ink}"/>`;
+ o+=T(32,92,'Sound bath',30,{a:'start',w:300})+T(33,116,'Before your journey · 1 min',13,{a:'start',c:C.dim});
+ // halo grows as the bowl sings
+ const q0=S.B[S.sel];o+=`<circle cx="${q0.x}" cy="${q0.y}" r="${q0.r*(1.25+.5*S.glow)}" fill="url(#hl)" opacity="${(.2+.8*S.glow).toFixed(2)}"/>`;
+ S.B.forEach((q,i)=>{const big=i===S.sel;o+=`<path d="${P[i]}" fill="${big?C.hero:(i===S.hv?C.hov:C.cell)}"/>`;
+  if(big){// ripples inside the bowl, clipped to its wall
+   o+=`<g clip-path="url(#cp${i})"><g filter="url(#soft)">`+S.R.map(r=>{const rr_=q.r*(.12+r.t*.32),op=r.v*Math.exp(-r.t*.7)*.55;return rr_<q.r*1.4?`<circle cx="${q.x}" cy="${q.y}" r="${rr_.toFixed(1)}" fill="none" stroke="${C.lime}" stroke-opacity="${op.toFixed(3)}" stroke-width="${(1+6*Math.exp(-r.t)).toFixed(1)}"/>`:''}).join('')+'</g></g>';
+   // rim brightens while you circle it
+   if(S.amp>.02)o+=`<g clip-path="url(#cp${i})"><circle cx="${q.x}" cy="${q.y}" r="${q.r*1.02}" fill="url(#rim)" opacity="${(.9*S.amp).toFixed(2)}"/></g>`}
+  else{const z=Math.min(1,q.r/34);o+=T(q.x+4,q.y+1,BOWLS[i][0],15*z,{w:500,op:z})+T(q.x+4,q.y+15*z,BOWLS[i][2],9.5*z,{c:C.dim,op:z})}});
+ // controls: capsule + timer bubble, like Start with its duration
+ const on=S.begin,lab=on?'Pause':'Begin bath',m=Math.floor(S.left/60),s=Math.ceil(S.left%60)%60;
+ o+=`<path d="${cap(BTN.x,BTN.y,BTN.w,BTN.h)}" fill="${on?C.ink:C.lime}"/>`+T(BTN.x+BTN.w/2,BTN.y+33,lab,15,{c:C.limeInk,w:500});
+ o+=`<circle cx="270" cy="631" r="27" fill="${C.cell}"/>`+T(270,636,`${m}:${String(s===0&&S.left<60&&S.left>59?0:s).padStart(2,'0')}`,13,{w:500});
+ // recent baths, grouped like the Breath sidebar
+ const y0=486;o+=`<path d="${rr(20,y0,282,96,28)}" fill="${C.bag}"/>`;
+ [['Last journey','G · root','4 min'],['Tuesday','C · heart','1 min']].forEach((r,i)=>{const y=y0+8+i*42;o+=`<path d="${cap(28,y,266,38)}" fill="${C.cell}"/>`+T(46,y+16,r[0],12.5,{a:'start'})+T(46,y+30,r[1],10.5,{a:'start',c:C.dim})+T(278,y+24,r[2],12,{a:'end',c:C.dim})});
+ svg.innerHTML=o;
+ // number lives in the bowl with the Breath glow: brighter and floating up as it rings
+ const k=svg.clientWidth/322,b=Math.max(.35,Math.min(1,.35+S.glow)),gl=b*b,y=-8*(b-.5)*2,z=q0.r/96;
+ OV.style.left=q0.x*k+'px';OV.style.top=(q0.y-2)*k+'px';
+ OV.style.transform=`translate(-50%,-50%) perspective(620px) rotateX(${(3*Math.sin(S.t*.25)).toFixed(2)}deg) rotateY(${(4*Math.cos(S.t*.2)).toFixed(2)}deg)`;
+ ON.textContent=BOWLS[S.sel][0];ON.style.fontSize=78*z*k+'px';ON.style.transform=`translateY(${y}px)`;ON.style.opacity=.35+.65*b;ON.style.filter=`drop-shadow(0 0 ${(4+16*gl).toFixed(1)}px rgba(220,228,140,${(.75*gl).toFixed(3)}))`;
+ OU.textContent=BOWLS[S.sel][1];OU.style.fontSize=12.5*z*k+'px';OU.style.transform=`translateY(${(y*.6).toFixed(2)}px)`;OU.style.opacity=.3+.7*b;OU.style.textShadow=`0 0 ${(10*gl).toFixed(1)}px rgba(220,228,140,${(.6*gl).toFixed(3)})`;
+ OS.textContent=S.amp>.05?'singing':(S.begin?'listen':'tap to strike · circle to sing');OS.style.fontSize=11*z*k+'px';OS.style.transform=`translateY(${(y*.35).toFixed(2)}px)`;OS.style.opacity=.25+.5*b}
+(function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;step(dt);draw();requestAnimationFrame(loop)})(last);
+}
+</script>
+</body>
+</html>

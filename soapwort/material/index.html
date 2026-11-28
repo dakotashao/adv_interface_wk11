@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Foam · material</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#d9d1c8;font:400 14px "Inter Tight",Helvetica,Arial,sans-serif;color:#1f1916;-webkit-font-smoothing:antialiased}
+.wrap{padding:36px 28px 60px;overflow-x:auto}.row{display:flex;gap:28px;width:max-content;margin:0 auto}
+.col h2{font-weight:500;font-size:20px;margin:0 0 14px 8px}
+.pn{position:relative;width:390px;height:660px;border-radius:40px;overflow:hidden}
+.pn>*{position:absolute;inset:0}
+.grain{pointer-events:none;opacity:.22;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>")}
+svg{display:block;width:100%;height:100%;touch-action:none;user-select:none}
+text{font-family:"Inter Tight",sans-serif;pointer-events:none;font-variant-numeric:tabular-nums}
+</style></head><body><div class="wrap"><div class="row">
+<div class="col"><h2>1 · Soft clay</h2><div class="pn" style="background:radial-gradient(40% 30% at 85% 80%,rgba(255,207,155,.6),transparent),linear-gradient(180deg,#c9bab2,#d8c7ba 55%,#c4ac99)"><svg id="m0" viewBox="0 0 390 660"></svg><div class="grain"></div></div></div>
+<div class="col"><h2>2 · Milk frost</h2><div class="pn" style="background:#3a2216"><svg id="m1" viewBox="0 0 390 660"></svg><div class="grain"></div></div></div>
+<div class="col"><h2>3 · Liquid foam</h2><div class="pn" style="background:radial-gradient(70% 50% at 50% 20%,#4a2a17,#1b0e07 80%)"><svg id="m2" viewBox="0 0 390 660"></svg><div class="grain"></div></div></div>
+</div></div>
+<script>
+/* shared foam geometry */
+const TAU=Math.PI*2;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a);
+function cpoly(x,y,r,n){const P=[];for(let a=0;a<n;a++){const t=a/n*TAU;P.push([x+r*Math.cos(t),y+r*Math.sin(t)])}return P}
+function clip(P,nx,ny,ox,oy,q){const o=[];for(let a=0;a<P.length;a++){const A=P[a],B=P[(a+1)%P.length],fa=(A[0]-ox)*nx+(A[1]-oy)*ny-q,fb=(B[0]-ox)*nx+(B[1]-oy)*ny-q;if(fa<=0)o.push(A);if((fa<=0)!==(fb<=0)){const s=fa/(fa-fb);o.push([A[0]+(B[0]-A[0])*s,A[1]+(B[1]-A[1])*s])}}return o}
+function cellsOf(B,g=2){return B.map((b,i)=>{let P=cpoly(b.x,b.y,Math.max(.4,b.r),b.r>26?60:b.r>10?32:18);
+  for(let j=0;j<B.length;j++){if(j===i)continue;const o=B[j],dx=o.x-b.x,dy=o.y-b.y;if(Math.abs(dx)>b.r+o.r||Math.abs(dy)>b.r+o.r)continue;const d=Math.hypot(dx,dy);if(d>=b.r+o.r||d<.01)continue;P=clip(P,dx/d,dy/d,b.x,b.y,(d*d+b.r*b.r-o.r*o.r)/(2*d)-g/2)}return P})}
+function shapePoly(c){if(!c.pw)return cpoly(c.x,c.y,c.r,56);const W=c.pw,H=c.ph,r=H/2,cx1=c.x-W/2+r,cx2=c.x+W/2-r,P=[];
+  for(let a=0;a<=18;a++){const t=Math.PI/2+a/18*Math.PI;P.push([cx1+r*Math.cos(t),c.y+r*Math.sin(t)])}
+  for(let a=0;a<=18;a++){const t=-Math.PI/2+a/18*Math.PI;P.push([cx2+r*Math.cos(t),c.y+r*Math.sin(t)])}return P}
+const ext=(c,ux,uy)=>c.pw?Math.abs(ux)*(c.pw/2-c.ph/2)+c.ph/2:(c.ph&&!c.pw?c.ph/2:c.r);
+function cell2(C,i,g=2){const c=C[i];let P=shapePoly(c);C.forEach((o,j)=>{if(j===i)return;const dx=o.x-c.x,dy=o.y-c.y,d=Math.hypot(dx,dy);if(d<.01)return;const ux=dx/d,uy=dy/d,e1=ext(c,ux,uy),e2=ext(o,ux,uy);if(d>=e1+e2)return;P=clip(P,ux,uy,c.x,c.y,(d*d+e1*e1-e2*e2)/(2*d)-g/2)});return P}
+const pth=P=>P.length?'M'+P.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L')+'Z':'';
+function inPoly(p,P){let k=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])k=!k}return k}
+function relax(B,o){const n=B.length;
+  B.forEach(b=>{const g=o.grav;b.x+=((b.ax??o.cx)-b.x)*g;b.y+=((b.ay??o.cy)-b.y)*g});
+  for(let it=0;it<(o.it||2);it++){
+    for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const a=B[i],c=B[j];let dx=c.x-a.x,dy=c.y-a.y;const tg=(a.r+c.r)*(o.ov||.9);if(Math.abs(dx)>tg||Math.abs(dy)>tg)continue;let d=Math.hypot(dx,dy);if(d>=tg)continue;
+      if(d<.01){dx=rnd(-.5,.5);dy=rnd(-.5,.5);d=Math.hypot(dx,dy)}const m=(tg-d)/d*.5,wa=c.r*c.r/(a.r*a.r+c.r*c.r+.01)*2,wc=2-wa;a.x-=dx*m*wa;a.y-=dy*m*wa;c.x+=dx*m*wc;c.y+=dy*m*wc}
+    if(o.R!=null)B.forEach(b=>{const dx=b.x-o.cx,dy=b.y-o.cy,d=Math.hypot(dx,dy),lim=Math.max(0,o.R-b.r*(o.cin??.9));if(d>lim&&d>0){b.x=o.cx+dx/d*lim;b.y=o.cy+dy/d*lim}})}}
+function spring(B,k=.16,d=.72){B.forEach(b=>{b.vr=((b.vr||0)+(b.tr-b.r)*k)*d;b.r+=b.vr})}
+function sp(o,key,target,k=.2,d=.7){const v=key+'_v';o[v]=((o[v]||0)+(target-o[key])*k)*d;o[key]+=o[v];return o[key]}
+const T=(x,y,s,fs,o={})=>`<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}" font-size="${fs}" fill="${o.c}" fill-opacity="${o.op??1}" text-anchor="${o.a||'middle'}" font-weight="${o.w||400}" ${o.ls?`letter-spacing="${o.ls}"`:''} ${o.f?`font-family="${o.f}"`:''}>${s}</text>`;
+
+const st=(s,t,k=.14,d=.64)=>{s.v=(s.v+(t-s.x)*k)*d;s.x+=s.v;return s.x},S0=x=>({x,v:0});
+/* ---------- materials ---------- */
+const BLOBS=`<circle cx="70" cy="140" r="130" fill="#c8783e"/><circle cx="330" cy="260" r="120" fill="#f1d3a8"/><circle cx="120" cy="560" r="160" fill="#7a3b1c"/><circle cx="330" cy="520" r="110" fill="#e39a8a"/>`;
+const M=[
+ {name:'clay',ink:'#2a211d',inkSel:'#2a211d',inkHero:'#f7efe6',
+  defs:`<radialGradient id="k0" cx=".35" cy=".28" r=".95"><stop offset="0" stop-color="#e6d9d0"/><stop offset=".55" stop-color="#cbb8ad"/><stop offset="1" stop-color="#a99388"/></radialGradient>
+   <radialGradient id="k0a" cx=".35" cy=".28" r=".95"><stop offset="0" stop-color="#fff1df"/><stop offset=".5" stop-color="#ffd3a1"/><stop offset="1" stop-color="#e3a466"/></radialGradient>
+   <radialGradient id="k0h" cx=".35" cy=".25" r=".95"><stop offset="0" stop-color="#5b4b44"/><stop offset=".55" stop-color="#2e2420"/><stop offset="1" stop-color="#17110e"/></radialGradient>
+   <radialGradient id="k0f" cx=".35" cy=".28" r=".9"><stop offset="0" stop-color="#fffaf3"/><stop offset=".6" stop-color="#f3e8da"/><stop offset="1" stop-color="#d9c6b1"/></radialGradient>
+   <filter id="k0sh" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#5a3f30" flood-opacity=".28"/></filter>
+   <filter id="k0b"><feGaussianBlur stdDeviation="2.2"/></filter>`,
+  bg:'',
+  paint(d,c,s,id){const f=s.hero?'url(#k0h)':s.sel>.5?'url(#k0a)':'url(#k0)';
+    return`<path d="${d}" fill="${f}"/><clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})"><path d="${d}" fill="none" stroke="#fff" stroke-opacity="${s.hero?.25:.75}" stroke-width="3" filter="url(#k0b)" transform="translate(1.5 2.5)"/><path d="${d}" fill="none" stroke="#3a2a22" stroke-opacity=".22" stroke-width="5" filter="url(#k0b)" transform="translate(-1 -3)"/></g>`},
+  group:h=>`<g filter="url(#k0sh)">${h}</g>`,
+  foam(d,b){return`<path d="${d}" fill="url(#k0f)"/>`}},
+ {name:'frost',ink:'#fff6ec',inkSel:'#2a1a10',inkHero:'#fff6ec',
+  defs:`<filter id="k1blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="26"/><feColorMatrix type="saturate" values="1.3"/></filter>
+   <filter id="k1bg"><feGaussianBlur stdDeviation="40"/></filter>
+   <linearGradient id="k1e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".45" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity=".35"/></linearGradient>
+   <radialGradient id="k1g" cx=".5" cy="1" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+   <radialGradient id="k1f" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".8" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity=".9"/></radialGradient>`,
+  bg:`<g filter="url(#k1bg)">${BLOBS}</g>`,
+  paint(d,c,s,id){const tint=s.hero?'#1a0d06':'#fff';const a=s.hero?.45:.16;
+    return`<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})"><g filter="url(#k1blur)" opacity=".95">${BLOBS}</g><rect width="390" height="660" fill="${tint}" opacity="${a}"/>${s.sel>.5?`<rect width="390" height="660" fill="#ffe2bf" opacity=".85"/>`:''}<path d="${d}" fill="url(#k1g)"/></g><path d="${d}" fill="none" stroke="url(#k1e)" stroke-width="1.3"/>`},
+  group:h=>h,
+  foam(d,b){return`<path d="${d}" fill="url(#k1f)"/>`}},
+ {name:'liquid',ink:'#fff6ec',inkSel:'#2a1a10',inkHero:'#fff6ec',
+  defs:`<radialGradient id="k2" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".02"/><stop offset=".7" stop-color="#fff" stop-opacity=".06"/><stop offset=".93" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity=".55"/></radialGradient>
+   <linearGradient id="k2i" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd6f0" stop-opacity=".9"/><stop offset=".35" stop-color="#bff1ff" stop-opacity=".55"/><stop offset=".7" stop-color="#ffe9a8" stop-opacity=".7"/><stop offset="1" stop-color="#ffffff" stop-opacity=".9"/></linearGradient>
+   <radialGradient id="k2s"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+   <radialGradient id="k2a" cx=".5" cy=".55" r=".6"><stop offset="0" stop-color="#ffd9ac" stop-opacity=".95"/><stop offset="1" stop-color="#f3a25e" stop-opacity=".75"/></radialGradient>
+   <radialGradient id="k2f" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff8ee" stop-opacity=".55"/><stop offset=".8" stop-color="#fff8ee" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity="1"/></radialGradient>`,
+  bg:'',
+  paint(d,c,s,id){const R=c.r||Math.min(c.pw||40,c.ph||40)/2,W=c.pw?c.pw/2:R,H=c.ph?c.ph/2:R;
+    return`<path d="${d}" fill="${s.sel>.5?'url(#k2a)':s.hero?'#0d0603':'url(#k2)'}" fill-opacity="${s.hero?.7:1}"/><path d="${d}" fill="none" stroke="url(#k2i)" stroke-width="1.4"/>`+
+      `<ellipse cx="${c.x-W*.45}" cy="${c.y-H*.5}" rx="${Math.max(3,W*.28)}" ry="${Math.max(1.6,H*.16)}" fill="url(#k2s)" transform="rotate(-18 ${c.x-W*.45} ${c.y-H*.5})"/><circle cx="${c.x+W*.55}" cy="${c.y+H*.48}" r="${Math.max(1.2,R*.07)}" fill="#fff" opacity=".45"/>`},
+  group:h=>h,
+  foam(d,b){return`<path d="${d}" fill="url(#k2f)"/><ellipse cx="${b.x-b.r*.38}" cy="${b.y-b.r*.42}" rx="${b.r*.3}" ry="${b.r*.16}" fill="#fff" opacity=".85" transform="rotate(-20 ${b.x-b.r*.38} ${b.y-b.r*.42})"/>`}}];
+
+/* ---------- touch logic: press swells, drag across a row moves the swell, release selects ---------- */
+function panel(i){const el=document.getElementById('m'+i),o={el,m:M[i],G:{},HIT:[],press:null,down:false,sel:{sz:1,sh:1},qty:1,hold:S0(0),done:0,F:[],t:0};
+  const pt=e=>{const r=el.getBoundingClientRect();return[(e.clientX-r.left)/r.width*390,(e.clientY-r.top)/r.height*660]};
+  const hit=p=>{for(let k=o.HIT.length-1;k>=0;k--){const z=o.HIT[k];if(inPoly(p,z.poly))return z}return null};
+  el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);o.down=true;o.p=pt(e);const z=hit(o.p);o.press=z&&z.key;o.grp=z&&z.grp});
+  el.addEventListener('pointermove',e=>{o.p=pt(e);if(!o.down)return;const z=hit(o.p);if(z&&z.grp===o.grp&&z.grp!=='bt')o.press=z.key});
+  window.addEventListener('pointerup',()=>{if(!o.down)return;o.down=false;const z=o.press&&o.HIT.find(h=>h.key===o.press);if(z&&z.up)z.up();o.press=null});
+  return o}
+/* one row of bubbles that share walls; resting in a fixed bag so nothing jumps out */
+function row(o,key,items,x0,x1,y,th,sel,onUp,opt={}){const n=items.length,OV=opt.circ?.93:.95,g=o.G[key]||(o.G[key]={});
+  const w=items.map(t=>t.w||1),sw=w.reduce((a,b)=>a+b,0);let e=w.map(x=>x/sw*(x1-x0)/2);const tot=e[0]+e[n-1]+e.slice(1).reduce((a,x,i)=>a+OV*(e[i]+x),0);e=e.map(x=>x*(x1-x0)/tot);
+  const rest=[];let c=x0+e[0];for(let i=0;i<n;i++){if(i)c+=OV*(e[i-1]+e[i]);rest.push(c)}
+  if(!g.p){g.p=rest.map(S0);g.s=rest.map(()=>S0(1));g.l=rest.map((_,i)=>S0(i===sel?1:0))}
+  const pi=items.findIndex((_,i)=>o.press===key+i);
+  items.forEach((t,i)=>{st(g.s[i],i===pi?1.14:1,.2,.6);st(g.l[i],i===sel?1:0,.18,.62);g.p[i].v+=(rest[i]-g.p[i].x)*.12});
+  const ext=i=>e[i]*(opt.circ?g.s[i].x:1+(g.s[i].x-1)*.5);
+  for(let i=0;i<n-1;i++){const want=OV*(ext(i)+ext(i+1)),d=g.p[i+1].x-g.p[i].x;if(d<want){const ov=want-d;if(i!==pi)g.p[i].v-=ov*(i+1===pi?.6:.3);if(i+1!==pi)g.p[i+1].v+=ov*(i===pi?.6:.3)}}
+  items.forEach((t,i)=>{g.p[i].v*=.7;g.p[i].x=clamp(g.p[i].x+g.p[i].v,rest[i]-10,rest[i]+10)});
+  const C=items.map((t,i)=>{const s=g.s[i].x,hh=(t.t||th)*(opt.circ?1:1+(s-1)*.7);return opt.circ?{x:g.p[i].x,y,r:e[i]*s}:{x:g.p[i].x,y,pw:Math.max(2*ext(i),hh),ph:hh}});
+  let h='';if(opt.bag!==false){const pad=6,L=x0-pad,R=x1+pad,H=(opt.circ?2*Math.max(...e):th)+pad*2+4;h+=`<rect x="${L}" y="${y-H/2}" width="${R-L}" height="${H}" rx="${H/2}" fill="${o.m.name==='clay'?'#000':'#fff'}" fill-opacity="${o.m.name==='clay'?.05:.07}"/>`}
+  let cells='';C.forEach((cc,i)=>{const P=cell2(C,i,2.6),d=pth(P),t=items[i],sl=g.l[i].x,hero=!!t.hero;cells+=o.m.paint(d,cc,{sel:sl,hero},'c'+o.el.id+key+i);
+    const ink=hero?o.m.inkHero:sl>.5?o.m.inkSel:o.m.ink;cells+=(opt.draw?opt.draw(i,cc,ink):T(cc.x,y+(t.s?-1:4.5),t.l,opt.fs||14,{c:ink,w:sl>.5?600:400})+(t.s?T(cc.x,y+14,t.s,10.5,{c:ink,op:.65}):''));
+    o.HIT.push({poly:P,key:key+i,grp:key,up:()=>onUp(i)})});
+  return h+o.m.group(cells)}
+/* cup seen from above, foam in this material; touching pushes the foam */
+function cup(o,cx,cy,R0){const Rl=R0*.76,fR=Rl*.97,s=8.2,N=Math.round(1.15*fR*fR/(s*s));const F=o.F;
+  while(F.length<N){const a=rnd(0,TAU),d=Math.sqrt(Math.random())*fR*.9;F.push({x:cx+Math.cos(a)*d,y:cy+Math.sin(a)*d,r:s,tr:s*(Math.random()<.18?rnd(.4,.6):rnd(.75,1.35))})}
+  if(o.down&&o.p&&Math.hypot(o.p[0]-cx,o.p[1]-cy)<Rl)F.forEach(b=>{const dx=b.x-o.p[0],dy=b.y-o.p[1],d=Math.hypot(dx,dy);if(d<34&&d>.1){b.x+=dx/d*(34-d)*.14;b.y+=dy/d*(34-d)*.14}});
+  spring(F,.14,.7);relax(F,{cx,cy,R:fR,grav:.003,ov:.86,cin:.4,it:2});
+  const cells=cellsOf(F,1.1);let h=`<circle cx="${cx}" cy="${cy+10}" r="${R0+4}" fill="#000" opacity=".18" filter="url(#sh${o.el.id})"/><circle cx="${cx}" cy="${cy}" r="${R0}" fill="url(#cer${o.el.id})"/><circle cx="${cx}" cy="${cy}" r="${R0*.88}" fill="none" stroke="#000" stroke-opacity=".06" stroke-width="6"/><circle cx="${cx}" cy="${cy}" r="${Rl}" fill="url(#crm${o.el.id})"/>`;
+  h+=`<clipPath id="cc${o.el.id}"><circle cx="${cx}" cy="${cy}" r="${Rl}"/></clipPath><g clip-path="url(#cc${o.el.id})">`;if(o.m.name!=='liquid')h+=`<g fill="${o.m.name==='clay'?'#d9c6b1':'#e9dccb'}">`+F.map(b=>`<circle cx="${b.x.toFixed(1)}" cy="${b.y.toFixed(1)}" r="${(b.r*.98).toFixed(1)}"/>`).join('')+'</g>';F.forEach((b,i)=>{h+=o.m.foam(pth(cells[i]),b)});
+  h+=`<path d="${pth(cpoly(cx,cy,Rl,80))}" fill="none" stroke="#2a1508" stroke-opacity=".35" stroke-width="5" filter="url(#bl${o.el.id})"/></g>`;
+  h+=`<ellipse cx="${cx-R0*.38}" cy="${cy-R0*.55}" rx="${R0*.32}" ry="${R0*.1}" fill="#fff" opacity=".55" transform="rotate(-28 ${cx-R0*.38} ${cy-R0*.55})"/>`;return h}
+function draw(o){o.HIT=[];o.t+=1/60;const id=o.el.id;let h=`<defs>${o.m.defs}<radialGradient id="cer${id}" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#efe6dc"/><stop offset="1" stop-color="#cdbcab"/></radialGradient>
+  <radialGradient id="crm${id}" cx=".45" cy=".4" r=".62"><stop offset="0" stop-color="#b07843"/><stop offset=".65" stop-color="#5e341b"/><stop offset="1" stop-color="#2b160a"/></radialGradient><filter id="sh${id}"><feGaussianBlur stdDeviation="10"/></filter><filter id="bl${id}"><feGaussianBlur stdDeviation="4"/></filter>
+  <radialGradient id="aur${id}"><stop offset="0" stop-color="#ffd3a1" stop-opacity=".95"/><stop offset=".6" stop-color="#ffd3a1" stop-opacity=".35"/><stop offset="1" stop-color="#ffd3a1" stop-opacity="0"/></radialGradient></defs>`+o.m.bg;
+  const ink=o.m.name==='clay'?'#2a211d':'#fff6ec';
+  h+=cup(o,195,170,128);
+  h+=T(26,350,'Size',12.5,{c:ink,op:.55,a:'start'})+row(o,'sz',[{l:'12 oz'},{l:'16 oz',s:'+$0.50'},{l:'20 oz',s:'+$0.90'}],86,366,350,44,o.sel.sz,i=>o.sel.sz=i);
+  h+=T(26,420,'Shots',12.5,{c:ink,op:.55,a:'start'})+row(o,'sh',['1','2','3','4'].map(l=>({l})),96,356,420,0,o.sel.sh,i=>o.sel.sh=i,{circ:true,fs:15});
+  // hold to add: press fills the button with light; let go early and it drains back
+  const hp=o.press==='bt3'&&o.down;if(hp&&!o.done){o.hold.x=Math.min(1,o.hold.x+1/60/.8);if(o.hold.x>=1){o.done=1.6;o.qty=1}}else if(!o.done)st(o.hold,0,.08,.7);o.done=Math.max(0,o.done-1/60);if(o.done===0&&o.hold.x>=1)o.hold.x=.999;
+  h+=row(o,'bt',[{l:'−'},{l:String(o.qty)},{l:'+'},{l:'',w:4.6,hero:true,t:58}],22,368,560,48,-1,i=>{if(i===0)o.qty=Math.max(1,o.qty-1);if(i===2)o.qty=Math.min(9,o.qty+1)},{bag:false,
+    draw:(i,c,k)=>{if(i<3)return T(c.x,c.y+(i===1?5.5:6.5),i===1?String(o.qty):i?'+':'−',i===1?16:20,{c:k,w:i===1?600:300});
+      const a=o.done?1:o.hold.x;let s='';if(a>0){s=`<clipPath id="hb${id}"><rect x="${c.x-c.pw/2}" y="${c.y-c.ph/2}" width="${c.pw}" height="${c.ph}" rx="${c.ph/2}"/></clipPath><ellipse cx="${c.x}" cy="${c.y}" rx="${c.pw*.6*a+8}" ry="${c.ph*a+4}" fill="url(#aur${id})" clip-path="url(#hb${id})"/>`;
+        const L=c.pw+c.ph*1.2;s+=`<rect x="${c.x-c.pw/2+3}" y="${c.y-c.ph/2+3}" width="${c.pw-6}" height="${c.ph-6}" rx="${c.ph/2-3}" fill="none" stroke="#ffd3a1" stroke-width="2" stroke-dasharray="${(a*2*(c.pw+c.ph)).toFixed(1)} 2000" opacity=".9"/>`}
+      return s+T(c.x,c.y+5.5,o.done?'Added to order':a>0?'Keep holding':'Hold to add · $6.15',15,{c:a>.6?'#2a1a10':k,w:500})}});
+  o.el.innerHTML=h}
+const PS=[0,1,2].map(panel);(function fr(){PS.forEach(draw);requestAnimationFrame(fr)})();
+</script></body></html>

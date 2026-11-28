@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Soapwort — Calendar input</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#0c0c0b;color:#fff;font:400 15px/1.45 "Inter Tight",-apple-system,sans-serif;-webkit-font-smoothing:antialiased;padding:60px 30px}
+.wrap{max-width:1600px;margin:0 auto;display:flex;gap:32px;flex-wrap:wrap;justify-content:center}
+.cap{font-size:12px;color:rgba(255,255,255,.45);margin:0 0 10px 4px;max-width:360px;min-height:64px}
+.phone{width:360px;height:740px;border-radius:48px;position:relative;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.06)}
+.win{width:1280px;height:800px;border-radius:20px;position:relative;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.06)}
+.bgp{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(22px) saturate(1.1);transform:scale(1.1)}
+.bgp::after{content:"";position:absolute;inset:0;background:rgba(8,10,6,.5)}
+.sb{position:absolute;top:0;left:0;right:0;height:50px;display:flex;justify-content:space-between;align-items:flex-end;padding:0 30px 6px;font-size:14px;font-weight:500;z-index:5}
+.scr{position:absolute;inset:56px 0 0 0;display:flex;flex-direction:column;padding:0 20px 24px}
+.top{padding:14px 0 6px}.top h1{font-size:24px;font-weight:300;letter-spacing:-.4px}.top .sub{font-size:13px;color:rgba(255,255,255,.6)}
+.btn{all:unset;box-sizing:border-box;height:52px;border-radius:26px;background:#fff;color:#141413;font-weight:500;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:opacity .2s}
+.btn[disabled]{opacity:.35;cursor:not-allowed}
+
+/* calendar component */
+.brushes{display:flex;gap:6px;margin:10px 0 4px}
+.brushes div{height:34px;padding:0 13px;border-radius:17px;background:rgba(255,255,255,.12);display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;transition:background .2s}
+.brushes div:hover{background:rgba(255,255,255,.2)}
+.brushes div.on{background:#fff;color:#141413;font-weight:500}
+.brushes div i{font-style:normal;font-size:11px;opacity:.6}
+.dow{display:grid;grid-template-columns:repeat(7,1fr);font-size:11px;color:rgba(255,255,255,.5);text-align:center;margin:10px 0 2px}
+.cal{position:relative;display:grid;grid-template-columns:repeat(7,1fr);touch-action:none;user-select:none;outline:none}
+.c{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:color .2s}
+.c .n{line-height:1}
+.c.no{color:rgba(255,255,255,.22);cursor:default}
+.c.dec .n{color:rgba(255,255,255,.55)}
+.c.on{color:#141413;font-weight:500}
+.c.today .n::after{content:"";display:block;width:4px;height:4px;border-radius:50%;background:currentColor;margin:3px auto 0}
+.c .ds{position:absolute;bottom:5px;display:flex;gap:2px}
+.c .ds i{width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,.55)}
+.c.on .ds i{background:rgba(20,20,19,.45)}
+.run{position:absolute;z-index:1;border-radius:999px;background:#fff;transition:left .32s cubic-bezier(.25,.8,.3,1),top .32s cubic-bezier(.25,.8,.3,1),width .32s cubic-bezier(.25,.8,.3,1),opacity .25s,background .25s}
+.run.trip{background:rgba(255,255,255,.34)}
+.cal .c.trip.on{color:#fff}
+.focus{position:absolute;z-index:0;border-radius:999px;background:rgba(255,255,255,.14);pointer-events:none;opacity:0;transition:opacity .15s,left .12s,top .12s}
+.band{position:absolute;z-index:1;height:3px;border-radius:2px;background:rgba(255,255,255,.28);transition:left .2s,width .2s}
+.band.b2{background:rgba(255,255,255,.75)}
+.blab{position:absolute;z-index:3;font-size:10px;color:rgba(255,255,255,.7);white-space:nowrap;transform:translateY(-1px);pointer-events:none;transition:left .2s}
+.knob{position:absolute;z-index:4;width:14px;height:14px;border-radius:50%;background:#fff;cursor:ew-resize;transform:translate(-50%,-50%);transition:left .15s,top .15s}
+.knob:hover,.knob.drag{transform:translate(-50%,-50%) scale(1.3)}
+.peek{position:absolute;z-index:10;width:210px;padding:12px 14px;border-radius:20px;background:#fff;color:#141413;font-size:13px;line-height:1.4;pointer-events:none;opacity:0;transform:scale(.3);transition:opacity .18s,transform .3s cubic-bezier(.25,.8,.3,1)}
+.peek.on{opacity:1;transform:none}
+.peek b{font-weight:500;display:block;margin-bottom:2px}
+.peek .t{display:flex;gap:4px;margin-top:8px;flex-wrap:wrap}
+.peek .t span{font-size:11px;padding:3px 8px;border-radius:10px;background:rgba(20,20,19,.08)}
+.sum{font-size:14px;margin-top:12px;min-height:40px}
+.sum span{display:block;font-size:12px;color:rgba(255,255,255,.55)}
+.hint{font-size:11px;color:rgba(255,255,255,.4);margin-top:4px}
+
+/* web */
+.side{position:absolute;left:0;top:0;bottom:0;width:240px;padding:24px 20px}
+.wd{display:flex;gap:8px}.wd i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.25)}
+.brand{font-size:20px;margin:48px 12px 24px}
+.nv{height:44px;border-radius:22px;display:flex;align-items:center;padding:0 24px;font-size:15px;color:rgba(255,255,255,.75);margin-bottom:8px}
+.nv.on{background:#fff;color:#141413;font-weight:500}
+.wmain{position:absolute;left:280px;top:56px;width:600px}
+.wmain h1{font-size:40px;font-weight:300;letter-spacing:-.8px}
+.wpanel{position:absolute;left:920px;top:64px;width:336px;bottom:24px;border-radius:32px;background:rgba(255,255,255,.08);padding:28px;display:flex;flex-direction:column}
+.wpanel h2{font-size:22px;font-weight:300}
+.wpanel .sub{font-size:13px;color:rgba(255,255,255,.6)}
+.wpanel p{margin-top:14px;color:rgba(255,255,255,.88);font-size:14px}
+.wpanel .t{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap}
+.wpanel .t span{font-size:12px;padding:5px 11px;border-radius:13px;background:rgba(255,255,255,.12)}
+.keys{font-size:12px;color:rgba(255,255,255,.45);margin-top:auto;line-height:1.8}
+.keys kbd{font:inherit;padding:2px 7px;border-radius:6px;background:rgba(255,255,255,.12);color:#fff;margin-right:4px}
+</style></head><body><div class="wrap">
+
+<div><div class="cap">Phone · pick what to paint, then drag across nights. Switching brushes reshapes the stretches. Hold a night to read it. Drag the knob on the line under the weeks to fix when a bottle really started. Future nights take a Trip brush</div>
+<div class="phone"><div class="bgp" style="background-image:url(img/sw2_tide1.jpg)"></div><div class="sb"><span>9:41</span><span>●●●</span></div>
+<div class="scr"><div class="top"><h1>November</h1><div class="sub">Night 14 of No. 215</div></div><div id="calP"></div><div style="flex:1"></div><button class="btn" id="saveP" disabled>No changes</button></div></div></div>
+
+<div style="flex-basis:100%"></div>
+<div><div class="cap" style="max-width:1280px">Web · the same calendar with a keyboard. Hover a night to read it on the right; arrows move, Space marks, Shift + arrows paints a stretch, 1–4 switch brushes</div>
+<div class="win"><div class="bgp" style="background-image:url(img/sw2_bloom4.jpg)"></div>
+ <div class="side"><div class="wd"><i></i><i></i><i></i></div><div class="brand">Soapwort</div><div class="nv">Tonight</div><div class="nv">Blend</div><div class="nv">Bottle</div><div class="nv on">Skin notes</div></div>
+ <div class="wmain"><h1>November</h1><div class="sub" style="color:rgba(255,255,255,.6);font-size:14px">Night 14 of No. 215</div><div id="calW"></div></div>
+ <div class="wpanel" id="panel"><h2 id="pnT">Night 14</h2><div class="sub" id="pnS">Fri, Nov 27 · tonight</div><p id="pnP"></p><div class="t" id="pnTags"></div>
+  <div class="keys"><kbd>← → ↑ ↓</kbd>move<br><kbd>Space</kbd>mark this night<br><kbd>Shift</kbd>+ arrows paint a stretch<br><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd>brushes</div>
+  <button class="btn" id="saveW" disabled style="margin-top:20px">No changes</button></div>
+</div></div>
+
+</div>
+<script>
+const NOTES={2:'Fine',3:'Tight by the nose',5:'Tight after shower, a bit red',6:'Tight after washing',8:'Tight by morning',9:'Heater on, forehead flaky',10:'Tight, flaky',12:'Tight after shower',13:'Last night of No. 214',14:'Started No. 215. Calm',15:'Fine',16:'Tight after washing',18:'Nose a little red',19:'Fine',20:'Tight by morning',22:'Heater on, dry',23:'Calm',24:'Tight after shower',25:'Washed gently, nose a little red',26:'Showered hot, cheeks tight in 10 min',27:'Tonight'};
+const INIT={Dry:[9,10,22],Tight:[3,5,6,8,12,16,20,24,26],Red:[5,18,25],Trip:[]};
+const MON=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function Cal(host,o){
+ const S=o.size,FIRST=6,TODAY=27,TOTAL=36;// Nov 1 is Sunday -> 6 blanks; Nov 30 Mon; Dec 1..6 fill the row
+ host.innerHTML=`<div class="brushes">${['Dry','Tight','Red','Trip'].map((b,i)=>`<div data-b="${b}" class="${i==0?'on':''}">${b}${o.web?`<i>${i+1}</i>`:''}</div>`).join('')}</div>
+ <div class="dow">${'MTWTFSS'.split('').map(d=>`<span>${d}</span>`).join('')}</div><div class="cal" tabindex="0"><div class="focus"></div></div><div class="sum"></div>`;
+ const cal=host.querySelector('.cal'),sum=host.querySelector('.sum'),focusEl=host.querySelector('.focus');
+ cal.style.rowGap=(o.web?10:12)+'px';
+ const marks={};for(const k in INIT)marks[k]=new Set(INIT[k]);const orig=JSON.stringify(Object.fromEntries(Object.entries(marks).map(([k,v])=>[k,[...v].sort((a,b)=>a-b)])));
+ let brush='Dry',start215=14;const start215o=14;
+ const cells=[];for(let i=0;i<FIRST;i++){const d=document.createElement('div');d.className='c no';d.style.height=S+'px';cal.appendChild(d);cells.push(null)}
+ for(let n=1;n<=TOTAL;n++){const d=document.createElement('div'),dec=n>30;d.className='c'+(n==TODAY?' today':'')+(dec?' dec':'');d.style.height=S+'px';d.style.fontSize=o.web?'17px':'15px';d.dataset.n=n;d.innerHTML=`<span class="n">${dec?n-30:n}</span><span class="ds"></span>`;cal.appendChild(d);cells.push(d)}
+ const cellOf=n=>cells[FIRST+n-1],ok=n=>brush=='Trip'?n>TODAY:n<=TODAY;
+ const g=n=>{const e=cellOf(n);return {x:e.offsetLeft,y:e.offsetTop,w:e.offsetWidth,h:e.offsetHeight,row:Math.floor((FIRST+n-1)/7)}};
+ const runs=[];let bands=[];
+ const draw=()=>{const list=[...marks[brush]].sort((a,b)=>a-b),segs=[];list.forEach(n=>{const s=segs[segs.length-1];if(s&&n==s.b+1&&g(n).row==g(s.a).row)s.b=n;else segs.push({a:n,b:n})});
+  while(runs.length<Math.max(segs.length,1)){const r=document.createElement('div');r.className='run';r.style.height=S-8+'px';cal.appendChild(r);runs.push(r)}
+  const pad=Math.max(2,(g(1).w-(S-8))/2);
+  runs.forEach((r,i)=>{const s=segs[i];if(!s){r.style.opacity=0;r.style.width=Math.max(0,parseFloat(r.style.width||0)*.0)+'px';return}const A=g(s.a),B=g(s.b);r.style.opacity=1;r.classList.toggle('trip',brush=='Trip');r.style.left=A.x+pad+'px';r.style.top=A.y+4+'px';r.style.width=B.x+B.w-A.x-2*pad+'px'});
+  cells.forEach(c=>{if(!c)return;const n=+c.dataset.n;c.classList.toggle('on',marks[brush].has(n));c.classList.toggle('trip',brush=='Trip');c.classList.toggle('no',!ok(n));
+   const others=['Dry','Tight','Red','Trip'].filter(k=>k!=brush&&marks[k].has(n));c.querySelector('.ds').innerHTML=others.map(()=>'<i></i>').join('')});
+  drawBands();summary()};
+ // bottle line: No. 214 before start215, No. 215 from start215
+ const drawBands=()=>{bands.forEach(b=>b.remove());bands=[];const mk=(a,b,cls)=>{for(let n=a;n<=b;){const r=g(n).row;let e=n;while(e+1<=b&&g(e+1).row==r)e++;const A=g(n),B=g(e),el=document.createElement('div');el.className='band '+cls;Object.assign(el.style,{left:A.x+6+'px',top:A.y+A.h+(o.web?3:2)+'px',width:B.x+B.w-A.x-12+'px'});cal.appendChild(el);bands.push(el);n=e+1}};
+  mk(1,start215-1,'b1');mk(start215,30,'b2');
+  const A=g(start215),lab=document.createElement('div');lab.className='blab';lab.textContent='No. 215';Object.assign(lab.style,{left:A.x+14+'px',top:A.y+A.h+(o.web?6:5)+'px'});cal.appendChild(lab);bands.push(lab);
+  knob.style.left=A.x+6+'px';knob.style.top=A.y+A.h+(o.web?4.5:3.5)+'px';if(!knob.parentNode)cal.appendChild(knob)};
+ const knob=document.createElement('div');knob.className='knob';knob.title='When did No. 215 start?';
+ knob.addEventListener('pointerdown',e=>{e.stopPropagation();knob.setPointerCapture(e.pointerId);knob.classList.add('drag')});
+ knob.addEventListener('pointermove',e=>{if(!knob.classList.contains('drag'))return;const t=document.elementsFromPoint(e.clientX,e.clientY-S/2).find(x=>x.classList&&x.classList.contains('c')&&x.dataset.n);if(t){const n=+t.dataset.n;if(n>=2&&n<=TODAY&&n!=start215){start215=n;drawBands();summary()}}});
+ knob.addEventListener('pointerup',()=>knob.classList.remove('drag'));
+ const dirty=()=>JSON.stringify(Object.fromEntries(Object.entries(marks).map(([k,v])=>[k,[...v].sort((a,b)=>a-b)])))!=orig||start215!=start215o;
+ const summary=()=>{const L=[...marks[brush]].filter(n=>brush=='Trip'||n<=TODAY),in215=L.filter(n=>n>=start215&&n<=30).length;
+  const date=n=>n>30?`Dec ${n-30}`:`Nov ${n}`;
+  sum.innerHTML=brush=='Trip'?(L.length?`Away ${date(Math.min(...L))} – ${date(Math.max(...L))}<span>No. 216 will ship earlier and travel-size</span>`:`<span>Paint the nights you’ll be away</span>`):
+   (L.length?`${brush} on ${L.length} night${L.length>1?'s':''}<span>${in215} of them on No. 215${start215!=start215o?` · No. 215 now starts Nov ${start215}`:''}</span>`:`<span>No ${brush.toLowerCase()} nights</span>`);
+  if(o.onChange)o.onChange(dirty())};
+ // brushes
+ const setBrush=b=>{if(!o.web)peek.classList.remove('on');brush=b;host.querySelectorAll('.brushes div').forEach(d=>d.classList.toggle('on',d.dataset.b==b));draw()};
+ host.querySelectorAll('.brushes div').forEach(d=>d.onclick=()=>setBrush(d.dataset.b));
+ // paint + hold to peek
+ const peek=document.createElement('div');peek.className='peek';(o.peekHost||host).appendChild(peek);
+ const showPeek=n=>{if(o.onPeek){o.onPeek(n,marks);return}const P=o.peekHost.getBoundingClientRect(),c=cellOf(n).getBoundingClientRect();
+  const tags=['Dry','Tight','Red'].filter(k=>marks[k].has(n));peek.innerHTML=`<b>${n>30?'Dec '+(n-30):(n>=14?'Night '+(n-13)+' · ':'')+'Nov '+n}</b>${NOTES[n]||(n>TODAY?'Not yet':'No note this night')}${tags.length?`<div class="t">${tags.map(t=>`<span>${t}</span>`).join('')}</div>`:''}`;
+  const x=Math.max(12,Math.min(P.width-222,c.left-P.left+c.width/2-105));peek.style.left=x+'px';peek.style.top=c.top-P.top-peek.offsetHeight-10+'px';peek.style.transformOrigin=`${c.left-P.left+c.width/2-x}px 100%`;peek.classList.add('on')};
+ let paint=null,holdT=0,downN=null,moved=false;
+ const at=e=>{const t=document.elementFromPoint(e.clientX,e.clientY);const c=t&&t.closest&&t.closest('.c');return c&&c.dataset.n&&cal.contains(c)?+c.dataset.n:null};
+ cal.addEventListener('pointerdown',e=>{if(!o.web)peek.classList.remove('on');const n=at(e);if(!n)return;cal.setPointerCapture(e.pointerId);downN=n;moved=false;
+  if(!o.web)holdT=setTimeout(()=>{if(!moved){paint=null;showPeek(n)}},420);
+  if(!ok(n))return;paint=marks[brush].has(n)?'off':'on';});
+ cal.addEventListener('pointermove',e=>{const n=at(e);if(o.web&&n&&!paint){showPeek(n);setFocus(n)}if(!paint||!n)return;
+  if(n!=downN&&!moved){moved=true;clearTimeout(holdT);paint=='on'?marks[brush].add(downN):marks[brush].delete(downN)}
+  if(moved&&ok(n)){paint=='on'?marks[brush].add(n):marks[brush].delete(n);draw()}});
+ cal.addEventListener('pointerup',e=>{clearTimeout(holdT);if(peek.classList.contains('on')&&!o.web){setTimeout(()=>peek.classList.remove('on'),1600);paint=null;return}
+  if(paint&&!moved&&downN&&ok(downN)){paint=='on'?marks[brush].add(downN):marks[brush].delete(downN);draw()}paint=null;downN=null});
+ // keyboard (web)
+ let fN=TODAY;const setFocus=n=>{fN=n;const G=g(n),s=S-8;Object.assign(focusEl.style,{left:G.x+(G.w-s)/2+'px',top:G.y+4+'px',width:s+'px',height:s+'px',opacity:1});if(o.onPeek)o.onPeek(n,marks)};
+ if(o.web){cal.addEventListener('focus',()=>setFocus(fN));cal.addEventListener('blur',()=>focusEl.style.opacity=0);
+  host.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key];
+   if(d){e.preventDefault();const nn=Math.max(1,Math.min(TOTAL,fN+d));if(e.shiftKey&&ok(nn)){if(ok(fN))marks[brush].add(fN);marks[brush].add(nn);draw()}setFocus(nn);return}
+   if(e.key==' '||e.key=='Enter'){e.preventDefault();if(ok(fN)){marks[brush].has(fN)?marks[brush].delete(fN):marks[brush].add(fN);draw();setFocus(fN)}return}
+   const bi=['1','2','3','4'].indexOf(e.key);if(bi>=0)setBrush(['Dry','Tight','Red','Trip'][bi])});}
+ window.addEventListener('resize',draw);
+ draw();return {marks,setFocus};
+}
+// phone
+{const save=document.getElementById('saveP');Cal(document.getElementById('calP'),{size:40,peekHost:document.querySelector('.phone'),onChange:d=>{save.disabled=!d;save.textContent=d?'Save changes':'No changes'}});
+ save.onclick=()=>{save.textContent='Saved';setTimeout(()=>save.textContent='No changes',1200);save.disabled=true}}
+// web
+{const save=document.getElementById('saveW'),T=document.getElementById('pnT'),Su=document.getElementById('pnS'),Pp=document.getElementById('pnP'),Tg=document.getElementById('pnTags');
+ const C=Cal(document.getElementById('calW'),{size:60,web:true,onChange:d=>{save.disabled=!d;save.textContent=d?'Save changes':'No changes'},
+  onPeek:(n,m)=>{const dec=n>30,day=dec?n-30:n,wd=MON[(dec?(1+n-31):(n-1+0))%7];T.textContent=dec?`Dec ${day}`:n>=14?`Night ${n-13} of No. 215`:`Nov ${n}`;Su.textContent=`${MON[(n-1)%7]}, ${dec?'Dec':'Nov'} ${day}${n==27?' · tonight':''}`;Pp.textContent=NOTES[n]||(n>27?'Not yet. Paint it with Trip if you’ll be away.':'No note this night.');
+   Tg.innerHTML=['Dry','Tight','Red','Trip'].filter(k=>m[k].has(n)).map(k=>`<span>${k}</span>`).join('')}});
+ C.setFocus(27);document.querySelector('#calW .focus').style.opacity=0;
+ save.onclick=()=>{save.textContent='Saved';setTimeout(()=>save.textContent='No changes',1200);save.disabled=true}}
+</script></body></html>

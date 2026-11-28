@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Breath — big bubble gradient</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#141210;color:#ece4d8;font:400 14px "Inter Tight",Helvetica,Arial,sans-serif}
+main{padding:40px 40px 80px;max-width:1500px;margin:0 auto}
+h2{font-size:12px;letter-spacing:.12em;font-weight:500;opacity:.55;margin:0 0 14px;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:18px}
+.tile{position:relative;aspect-ratio:3/2;border-radius:14px;overflow:hidden;background:#000}
+.tile iframe{position:absolute;left:0;top:0;width:1260px;height:840px;border:0;transform-origin:0 0}
+.cap{display:flex;justify-content:space-between;align-items:center;margin:8px 4px 0;font-size:13px}.cap b{font-weight:500}
+.cur{font-size:11px;padding:2px 8px;border-radius:10px;background:#dce48c;color:#1d1912}
+</style></head><body><main><h2>Breath · gradient in the big bubble</h2><div class="grid" id="g"></div></main>
+<script>
+const X=['Now (inner circle)','Centre glow','Off-centre orb','Rising','Lime to peach','Rim light','Horizon','Ember core','Lime wash'];
+const g=document.getElementById('g');
+X.forEach((n,i)=>{const d=document.createElement('div');d.innerHTML=`<div class="tile"><iframe loading="lazy" src="breath.html#x${i}${i?'g5':''}"></iframe></div><div class="cap"><b>${n}</b>${i===0?'<span class="cur">current</span>':''}</div>`;g.appendChild(d)});
+document.querySelectorAll('.tile').forEach(t=>{const f=t.querySelector('iframe');new ResizeObserver(()=>f.style.transform=`scale(${t.clientWidth/1260})`).observe(t)});
+</script></body></html>

@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Soapwort — foam system</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE  calm, tactile, a little playful — a skincare brand you mix yourself
+IDEA   a bottle of foam: every piece of UI is one bubble of the same lather
+PICTURE live foam fields filled with real botanical photographs
+COLOUR soapwort cream ground, ink, one sharp soapwort pink; four ingredient worlds
+TYPE   Inter Tight 300 for display, 400 for text
+*/
+:root{--bg:#f1ece4;--ink:#1d1a16;--mute:#8a8176;--line:rgba(29,26,22,.12);--cell:#ddd3c6;--pink:#eaa3b0;--herb:#8c9f72;--tide:#7aa0aa;--clay:#c39579;--bloom:#d79eaa;--night:#15130f}
+*{box-sizing:border-box;min-width:0}
+
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 "Inter Tight",Helvetica,Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+svg.cv{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit}
+a{color:inherit}
+
+/* top bar */
+.top{position:fixed;inset:0 0 auto 0;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;z-index:40;pointer-events:none}
+.top>*{pointer-events:auto}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:500;font-size:17px}
+.brand svg{width:26px;height:26px}
+.sound{border:0;background:rgba(255,255,255,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);height:40px;padding:0 16px;border-radius:20px;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:14px;transition:background .3s}
+.sound:hover{background:rgba(255,255,255,.85)}
+.sound i{width:8px;height:8px;border-radius:50%;background:var(--mute);transition:background .3s,transform .3s}
+.sound[aria-pressed=true] i{background:var(--pink);transform:scale(1.4)}
+
+/* chapter rail */
+.rail{position:fixed;left:18px;top:50%;transform:translateY(-50%);width:170px;z-index:35}
+.rail svg{width:170px;height:auto;overflow:visible}
+
+.band{padding:clamp(56px,9vw,128px) max(5vw,20px) clamp(56px,9vw,128px) max(5vw,20px,min(190px,14vw))}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{font-weight:300;letter-spacing:-.02em;line-height:1.04;margin:0;text-wrap:balance}
+h1{font-size:clamp(44px,7vw,96px)}
+h2{font-size:clamp(34px,4.6vw,60px)}
+h3{font-size:19px;font-weight:400;letter-spacing:0}
+.lede{font-size:clamp(18px,1.6vw,21px);max-width:34em;color:var(--ink)}
+.mute{color:var(--mute)}
+.plus{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;border:0;background:rgba(29,26,22,.06);cursor:pointer;font-size:20px;line-height:1;margin-top:20px;transition:transform 1s cubic-bezier(.25,.1,.25,1),background .8s}
+.plus:hover{transform:scale(1.12);background:rgba(29,26,22,.1)}
+.head{text-align:center;margin-bottom:clamp(36px,5vw,64px)}
+.head p{margin:16px auto 0;max-width:30em}
+
+/* hero */
+.hero{min-height:100vh;padding-top:96px;display:grid;grid-template-rows:auto 1fr auto;gap:24px}
+.hero h1 span{display:block}
+.hero .field{position:relative;border-radius:36px;overflow:hidden;background:#e7e0d5}
+.meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;border-top:1px solid var(--line);padding-top:14px;font-size:14px}
+.meta b{display:block;font-weight:400;color:var(--mute)}
+
+/* cards: membrane hover */
+.card{background:#fbf8f3;border-radius:30px;overflow:hidden;position:relative;transition:border-radius 1.4s cubic-bezier(.25,.1,.25,1),transform 1.4s cubic-bezier(.25,.1,.25,1)}
+.card:hover{border-radius:40px 36px 42px 38px/38px 42px 36px 40px;transform:scale(1.006)}
+.card .lab{position:absolute;left:20px;bottom:16px;font-size:14px;pointer-events:none}
+.card .lab em{font-style:normal;color:var(--mute)}
+
+/* origin */
+.origin{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.photo{border-radius:30px;overflow:hidden;background:var(--cell) center/cover no-repeat;min-height:420px;position:relative}
+.photo span{position:absolute;left:18px;bottom:14px;font-size:13px;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.4)}
+
+/* terms */
+.terms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.terms .card{padding-bottom:64px}
+.terms .card .lab{bottom:20px}
+.terms .card .lab small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+
+/* components */
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.grid .card{padding-bottom:44px}
+
+/* motion */
+.motion{background:var(--night);color:#efe8dd}
+.motion .mute{color:#8d8579}
+.mgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.mtile{background:#1e1b16;border-radius:26px;overflow:hidden;position:relative;padding-bottom:70px}
+.mtile .lab{position:absolute;left:18px;right:18px;bottom:14px;font-size:14px}
+.mtile .lab small{display:block;color:#8d8579;font-size:12.5px;line-height:1.35;margin-top:3px}
+
+/* worlds */
+.world{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,4vw,64px);align-items:center;padding-block:clamp(48px,7vw,96px)}
+.world:nth-child(even) .wfoam{order:2}
+.world h2{font-size:clamp(48px,7vw,104px)}
+.world .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.world .chips span{padding:8px 14px;border-radius:20px;background:rgba(255,255,255,.5);font-size:14px}
+.wfoam{border-radius:40px;overflow:hidden}
+
+/* bottles */
+.bottles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.bottles .card{padding-bottom:58px}
+.bottles .lab small{display:block;color:var(--mute);font-size:13px}
+.mix{display:flex;justify-content:center;margin-top:28px}
+.btn{border:0;border-radius:28px;height:56px;padding:0 28px;background:var(--ink);color:var(--bg);cursor:pointer;font-size:16px;transition:transform 1s cubic-bezier(.25,.1,.25,1)}
+.btn:hover{transform:scale(1.05)}
+.btn:active{transform:scale(.95)}
+
+/* in use */
+.use{background:linear-gradient(180deg,#e9ddd0,#ead6d1 45%,#dfe2d6);position:relative;overflow:hidden}
+.phones{display:flex;justify-content:center;gap:clamp(16px,3vw,40px);flex-wrap:wrap}
+.phone{width:300px;border-radius:46px;background:#fbf8f3;padding:14px;box-shadow:0 40px 80px -30px rgba(60,40,30,.35)}
+.phone:nth-child(2){transform:translateY(-36px)}
+.screen{border-radius:34px;overflow:hidden;background:var(--bg);height:600px;display:flex;flex-direction:column}
+.sbar{display:flex;justify-content:space-between;padding:14px 22px 0;font-size:12px;font-weight:500}
+.stitle{padding:14px 22px 4px}
+.stitle h3{font-size:24px;font-weight:300;letter-spacing:-.01em}
+.stitle p{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.screen .slot{flex:none;overflow:hidden}.screen .slot svg.cv{height:100%}
+
+/* overview */
+.over{text-align:center}
+.modal{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;background:rgba(241,236,228,.4);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);opacity:0;pointer-events:none;transition:opacity .45s}
+.modal.on{opacity:1;pointer-events:auto}
+.modal article{max-width:560px;background:#fbf8f3;border-radius:34px;padding:34px 36px;transform:scale(.92);transition:transform 1s cubic-bezier(.25,.1,.25,1)}
+.modal.on article{transform:none}
+.modal article p{margin:0 0 14px}
+.modal .x{float:right;border:0;background:rgba(29,26,22,.06);width:40px;height:40px;border-radius:50%;cursor:pointer;margin:-10px -12px 0 10px}
+
+footer{padding:48px max(5vw,20px) 64px;font-size:14px;color:var(--mute);border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px 40px;justify-content:space-between}
+
+/* intro */
+.intro{position:fixed;inset:0;z-index:100;background:var(--bg);transition:opacity .8s .1s}
+.intro.gone{opacity:0;pointer-events:none}
+.intro svg{width:100%;height:100%}
+.intro .count{position:absolute;left:28px;bottom:22px;font-size:clamp(48px,8vw,110px);font-weight:300;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+input.ghost{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+
+
+/* ===== themes (chosen by #dark #photo #color #white) ===== */
+:root[data-th=dark]{--bg:#0d0f0b;--ink:#ece6da;--mute:#8f897d;--line:rgba(236,230,218,.12)}
+:root[data-th=dark] body{background:radial-gradient(90% 60% at 70% 0%,#25301f 0%,#12160f 45%,#0b0c09 100%) fixed}
+:root[data-th=dark] body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:200;opacity:.14;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+:root[data-th=dark] .card,:root[data-th=dark] .hero .field{background:rgba(255,255,255,.045)}
+:root[data-th=dark] .photo{filter:brightness(.8)}
+:root[data-th=dark] .world .chips span{background:rgba(255,255,255,.08)}
+:root[data-th=dark] .wfoam{background:rgba(255,255,255,.04)!important}
+:root[data-th=dark] .btn{background:#ece6da;color:#12140f}
+:root[data-th=dark] .sound{background:rgba(255,255,255,.1)}
+:root[data-th=dark] .use{background:radial-gradient(80% 70% at 50% 30%,#2a2a1f,#0d0f0b)}
+:root[data-th=dark] .phone,:root[data-th=dark] .screen,:root[data-th=dark] .modal article{background:#1a1c16}
+:root[data-th=dark] .plus{background:rgba(255,255,255,.08)}
+:root[data-th=dark] .intro{background:#0d0f0b}
+
+:root[data-th=photo]{--bg:#0f0f0c;--ink:#fff;--mute:rgba(255,255,255,.7);--line:rgba(255,255,255,.2)}
+:root[data-th=photo] .band{background-size:cover;background-position:center;position:relative;isolation:isolate}
+:root[data-th=photo] .band::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,.55));z-index:-1}
+:root[data-th=photo] .card,:root[data-th=photo] .hero .field,:root[data-th=photo] .wfoam{background:rgba(255,255,255,.12)!important;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+:root[data-th=photo] .world .chips span{background:rgba(255,255,255,.16)}
+:root[data-th=photo] .btn{background:#fff;color:#111}
+:root[data-th=photo] .sound,:root[data-th=photo] .plus{background:rgba(255,255,255,.18)}
+:root[data-th=photo] .motion{background-color:#0f0f0c}
+:root[data-th=photo] .phone,:root[data-th=photo] .modal article{background:#1a1a17}:root[data-th=photo] .screen{background:#f1ece4;color:#1d1a16}
+:root[data-th=photo] .intro{background:#0f0f0c}
+
+:root[data-th=color]{--bg:#2f4a2a;--ink:#f6efe3;--mute:rgba(246,239,227,.7);--line:rgba(246,239,227,.25)}
+:root[data-th=color] #s-hero{background:#2f4a2a}:root[data-th=color] #s-origin{background:#c9616f}:root[data-th=color] #s-terms{background:#1f5d6b}:root[data-th=color] #s-parts{background:#b2623c}:root[data-th=color] #s-worlds{background:#2f4a2a}:root[data-th=color] #s-bottles{background:#c9616f}:root[data-th=color] #s-use{background:#1f5d6b}:root[data-th=color] #s-over{background:#b2623c}
+:root[data-th=color] .card,:root[data-th=color] .hero .field,:root[data-th=color] .wfoam{background:rgba(255,255,255,.12)!important}
+:root[data-th=color] .world .chips span{background:rgba(255,255,255,.16)}
+:root[data-th=color] .btn{background:#f6efe3;color:#1d1a16}
+:root[data-th=color] .sound,:root[data-th=color] .plus{background:rgba(255,255,255,.18)}
+:root[data-th=color] .phone{background:#f6efe3}
+:root[data-th=color] .intro{background:#2f4a2a}
+
+:root[data-th=white]{--bg:#ffffff;--ink:#121212;--mute:#8d8d8a;--line:#e7e7e3}
+:root[data-th=white] .card,:root[data-th=white] .hero .field,:root[data-th=white] .wfoam{background:#fafaf8!important;box-shadow:inset 0 0 0 1px #ececE8}
+:root[data-th=white] .card:hover{border-radius:30px;transform:none;box-shadow:inset 0 0 0 1px #d8d8d3}
+:root[data-th=white] .band{background-image:linear-gradient(#f1f1ee 1px,transparent 1px),linear-gradient(90deg,#f1f1ee 1px,transparent 1px);background-size:64px 64px}
+:root[data-th=white] .motion{background:#121212;background-image:none}
+:root[data-th=white] .use{background:#f4f4f1}
+:root[data-th=white] .world .chips span{background:#fff;box-shadow:inset 0 0 0 1px #e4e4e0}
+:root[data-th=white] .intro{background:#fff}
+
+@media(max-width:1000px){.grid,.terms{grid-template-columns:repeat(2,minmax(0,1fr))}.mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.bottles{grid-template-columns:repeat(2,minmax(0,1fr))}.rail{display:none}.band{padding-left:max(5vw,20px)}}
+@media(max-width:720px){.origin,.world{grid-template-columns:minmax(0,1fr)}.world:nth-child(even) .wfoam{order:0}.meta{grid-template-columns:minmax(0,1fr)}.phone:nth-child(2){transform:none}.top{padding:0 16px}}
+@media(max-width:560px){.grid,.terms,.mgrid{grid-template-columns:minmax(0,1fr)}.hero .field{border-radius:24px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<script>{const h=location.hash.slice(1);if(["dark","photo","color","white"].includes(h))document.documentElement.dataset.th=h}</script>
+
+<div class="intro" id="intro"><svg id="introSvg" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice"></svg><div class="count" id="count">000</div></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
+
+<header class="top">
+  <a class="brand" href="#top"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="5.5" r="4.6" fill="#8c9f72"/><circle cx="20.1" cy="10.7" r="4.6" fill="#7aa0aa"/><circle cx="17.4" cy="19.1" r="4.6" fill="#c39579"/><circle cx="8.6" cy="19.1" r="4.6" fill="#d79eaa"/><circle cx="5.9" cy="10.7" r="4.6" fill="#eaa3b0"/></svg>Soapwort</a>
+  <button class="sound" id="sound" aria-pressed="false"><i></i><span>Sound off</span></button>
+</header>
+
+<nav class="rail" id="rail" aria-label="Chapters"></nav>
+
+<main id="top">
+
+<section class="band hero" id="s-hero">
+  <h1><span>Soapwort,</span><span class="mute">skincare you mix, foam you keep.</span></h1>
+  <div class="field" id="heroField"></div>
+  <div class="meta"><div><b>Client</b>Soapwort (fictional)</div><div><b>Year</b>2026</div><div><b>Role</b>Interaction design, motion, sound</div></div>
+</section>
+
+<section class="band" id="s-origin">
+  <div class="wrap">
+    <div class="head"><h2>One shape, from one plant.</h2><p class="mute lede">Rub a soapwort leaf in water and it lathers. The mark is its five-petal flower, drawn in bubbles.</p></div>
+    <div class="origin">
+      <div class="card" id="originMark"></div>
+      <div class="photo" data-img="wort" id="originPhoto"><span>Saponaria officinalis</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="s-terms">
+  <div class="wrap">
+    <div class="head"><h2>Six words for one material.</h2></div>
+    <div class="terms" id="terms"></div>
+  </div>
+</section>
+
+<section class="band" id="s-parts">
+  <div class="wrap">
+    <div class="head"><h2>Thirteen pieces, one lather.</h2><p class="mute">Everything here is live. Hover, press, hold, drag, type.</p></div>
+    <div class="grid" id="parts"></div>
+  </div>
+</section>
+
+<section class="band motion" id="s-motion">
+  <div class="wrap">
+    <div class="head"><h2>Motion borrowed from real foam.</h2></div>
+    <div class="mgrid" id="mgrid"></div>
+  </div>
+</section>
+
+<section class="band" id="s-worlds">
+  <div class="wrap" id="worlds"></div>
+</section>
+
+<section class="band" id="s-bottles">
+  <div class="wrap">
+    <div class="head"><h2>No two bottles alike.</h2><p class="mute">One rule set, mixed at random.</p></div>
+    <div class="bottles" id="bottles"></div>
+    <div class="mix"><button class="btn" id="mixAll">Mix another round</button></div>
+  </div>
+</section>
+
+<section class="band use" id="s-use">
+  <div class="wrap">
+    <div class="head"><h2>In use.</h2><p class="mute">Before the bottle, with the bottle, around the bottle.</p></div>
+    <div class="phones">
+      <div class="phone"><div class="screen"><div class="sbar"><span>9:41</span><span>●●●</span></div><div class="stitle"><h3>Your bottle</h3><p>Mix it, name it, hold to make it.</p></div><div class="slot" data-c="Bottle" style="height:224px"></div><div class="slot" data-c="Dose" style="height:160px"></div><div class="slot" data-c="Hold" style="height:116px"></div></div></div>
+      <div class="phone"><div class="screen"><div class="sbar"><span>21:10</span><span>●●●</span></div><div class="stitle"><h3>Tonight</h3><p>Four steps. You are on the mask.</p></div><div class="slot" data-c="Timer" style="height:196px"></div><div class="slot" data-c="Steps" style="height:196px"></div><div class="slot" data-c="Streak" style="height:108px"></div></div></div>
+      <div class="phone"><div class="screen"><div class="sbar"><span>12:02</span><span>●●●</span></div><div class="stitle"><h3>Tide</h3><p>Kelp, sea salt, spirulina.</p></div><div class="slot" data-c="Lines" style="height:230px"></div><div class="slot" data-c="Menu" style="height:270px"></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band over" id="s-over">
+  <div class="wrap">
+    <h2>Skincare that starts<br>with your hands in it.</h2>
+    <button class="plus" id="openOver" aria-label="Read the overview">+</button>
+  </div>
+</section>
+
+</main>
+
+<footer><span>Soapwort is a fictional brand. Concept, interaction, motion and sound by Dakota Shao · IXD-404 Final · ArtCenter, Fall 2026</span><span>Placeholder photography from Unsplash and Cosmos, to be replaced. · <a href="phones.html">App UI options A / B →</a></span></footer>
+
+<div class="modal" id="over" role="dialog" aria-modal="true" aria-label="Overview"><article>
+<button class="x" id="closeOver" aria-label="Close">×</button>
+<p><b>Overview</b></p>
+<p>Soapwort lets people mix their own cleanser from plant, sea, clay and flower ingredients, then walks them through using it every day.</p>
+<p>The whole interface is built from one material: a bubble. Bubbles push each other, make room, settle by size and breathe. A slider is a bubble getting bigger inside a bottle. A timer is a bubble going down. A menu is a bubble opening.</p>
+<p>The system has thirteen live components, four motion rules, four ingredient worlds and a sound layer, all running on the same small physics.</p>
+</article></div>
+
+<input class="ghost" id="ghost" autocomplete="off" aria-label="Formula name">
+
+<script src="foam.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

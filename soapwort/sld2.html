@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Soapwort — Sliders, round 2</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#0c0c0b;color:#fff;font:400 15px/1.35 "Inter Tight",-apple-system,sans-serif;-webkit-font-smoothing:antialiased;padding:60px 30px}
+.wrap{max-width:1600px;margin:0 auto;display:flex;gap:32px;flex-wrap:wrap;justify-content:center}
+.cap{font-size:12px;color:rgba(255,255,255,.45);margin:0 0 10px 4px;max-width:360px;min-height:32px}
+.phone{width:360px;height:740px;border-radius:48px;position:relative;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.06)}
+.bgp{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(22px) saturate(1.1);transform:scale(1.1)}
+.bgp::after{content:"";position:absolute;inset:0;background:rgba(8,10,6,.44)}
+.sb{position:absolute;top:0;left:0;right:0;height:50px;display:flex;justify-content:space-between;align-items:flex-end;padding:0 30px 6px;font-size:14px;font-weight:500;z-index:5;pointer-events:none}
+svg{position:absolute;left:0;top:0;width:360px;height:740px;font-family:"Inter Tight",-apple-system,sans-serif;touch-action:none;user-select:none}
+</style></head><body><div class="wrap">
+<div><div class="cap">A · Blend. The thumb is the wall between two bubbles. The bigger bubble pushes the wall into a curve, the way real foam does</div><div class="phone"><div class="bgp" style="background-image:url(img/sw2_tide1.jpg)"></div><div class="sb"><span>9:41</span><span>●●●</span></div><svg id="s1" viewBox="0 0 360 740"></svg></div></div>
+<div><div class="cap">B · Steps. Each step is its own bubble. Sliding up pops the walls and the bubbles merge into one; sliding back grows the walls again</div><div class="phone"><div class="bgp" style="background-image:url(img/sw2_herb9.jpg)"></div><div class="sb"><span>9:41</span><span>●●●</span></div><svg id="s2" viewBox="0 0 360 740"></svg></div></div>
+<div><div class="cap">C · Range. Push the two ends together and they share a wall, then fuse into one exact time. Tap the fused bubble to split it back into a window</div><div class="phone"><div class="bgp" style="background-image:url(img/sw2_bloom4.jpg)"></div><div class="sb"><span>9:41</span><span>●●●</span></div><svg id="s3" viewBox="0 0 360 740"></svg></div></div>
+</div>
+<script>
+const NS='http://www.w3.org/2000/svg',W=a=>`rgba(255,255,255,${a})`,INK='#141413';
+const lerp=(a,b,t)=>a+(b-a)*t,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const SP=x=>({x,v:0}),ST=(s,t,k=.18,d=.58)=>{s.v=(s.v+(t-s.x)*k)*d;s.x+=s.v;return s.x};
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e};
+const pt=(sv,e)=>{const b=sv.getBoundingClientRect();return [(e.clientX-b.left)*360/b.width,(e.clientY-b.top)*740/b.height]};
+const loop=f=>{let l=performance.now();(function g(t){f(Math.min(.05,(t-l)/1000),t);l=t;requestAnimationFrame(g)})(l)};
+function rr(x,y,w,h,rl,rr_){rl=Math.min(rl,h/2,w/2);rr_=Math.min(rr_,h/2,w/2);return `M${x+rl},${y}H${x+w-rr_}A${rr_},${rr_} 0 0 1 ${x+w},${y+rr_}V${y+h-rr_}A${rr_},${rr_} 0 0 1 ${x+w-rr_},${y+h}H${x+rl}A${rl},${rl} 0 0 1 ${x},${y+h-rl}V${y+rl}A${rl},${rl} 0 0 1 ${x+rl},${y}Z`}
+const cap=(x,y,w,h)=>rr(x,y,w,h,h/2,h/2);
+function header(sv,t,s){el('text',{x:20,y:100,'font-size':32,'font-weight':300,fill:'#fff','letter-spacing':'-.6'},sv).textContent=t;el('text',{x:20,y:126,'font-size':13,fill:W(.6)},sv).textContent=s}
+let uid=0;
+
+/* ---------- A · walls between bubbles ---------- */
+function ratio(sv,o){
+  const {x0,x1,cy,h,names,vals,fills,inks}=o,n=names.length,id='r'+(uid++),min=o.min||42;
+  const defs=el('defs',{},sv),cps=[];for(let i=0;i<n;i++){const c=el('clipPath',{id:id+i},defs);cps.push(el('path',{},c))}
+  const lab=el('text',{x:x0,y:cy-h/2-18,'font-size':13,fill:W(.6)},sv);lab.textContent=o.label;
+  const hint=el('text',{x:x1,y:cy-h/2-18,'font-size':13,fill:W(.6),'text-anchor':'end'},sv);
+  const g=el('g',{},sv);
+  let ws=[],acc=0;for(let i=0;i<n-1;i++){acc+=vals[i];ws.push(SP(x0+(x1-x0)*acc))}
+  const wt=ws.map(w=>w.x),bs=ws.map(()=>SP(0)),press=SP(0);let drag=-1,lastX=0,vel=0;
+  sv.addEventListener('pointerdown',e=>{const [x,y]=pt(sv,e);if(Math.abs(y-cy)>h/2+12||x<x0-6||x>x1+6)return;
+    let best=0,bd=1e9;ws.forEach((w,i)=>{const d=Math.abs(w.x-x);if(d<bd){bd=d;best=i}});drag=best;lastX=x;sv.setPointerCapture(e.pointerId);move(x)});
+  function move(x){const i=drag;wt[i]=cl(x,x0+min*(i+1),x1-min*(n-1-i));
+    for(let j=i+1;j<n-1;j++)wt[j]=Math.max(wt[j],wt[j-1]+min);for(let j=i-1;j>=0;j--)wt[j]=Math.min(wt[j],wt[j+1]-min)}
+  sv.addEventListener('pointermove',e=>{if(drag<0)return;const [x]=pt(sv,e);vel=lerp(vel,x-lastX,.5);lastX=x;move(x)});
+  sv.addEventListener('pointerup',()=>{drag=-1});
+  const bounds=()=>[x0,...ws.map(w=>w.x),x1];
+  loop(()=>{
+    ws.forEach((w,i)=>ST(w,wt[i],drag==i?.5:.2,drag==i?.5:.6));vel*=.85;ST(press,drag>=0?1:0,.2,.6);
+    const B=bounds(),yt=cy-h/2,yb=cy+h/2,gp=3+press.x*2;
+    bs.forEach((b,i)=>{const a=B[i+1]-B[i],c=B[i+2]-B[i+1];let t=h*.32*(c-a)/(c+a);if(drag==i)t-=vel*1.6;ST(b,cl(t,-h*.42,h*.42),.14,.62)});
+    let o='';
+    for(let i=0;i<n;i++){
+      const L=i?B[i]+gp/2:-20,R=i<n-1?B[i+1]-gp/2:380,bL=i?bs[i-1].x:0,bR=i<n-1?bs[i].x:0;
+      cps[i].setAttribute('d',`M${L},${yt-30}L${R},${yt-30}L${R},${yt}Q${R+2*bR},${cy} ${R},${yb}L${R},${yb+30}L${L},${yb+30}L${L},${yb}Q${L+2*bL},${cy} ${L},${yt}Z`);
+      const pct=Math.round((B[i+1]-B[i])/(x1-x0)*100),cw=B[i+1]-B[i],sm=cw<96;
+      o+=`<g clip-path="url(#${id+i})"><path d="${cap(x0,yt+press.x*2,x1-x0,h-press.x*4)}" fill="${fills[i]}"/>`;
+      const tx=sm?(B[i]+B[i+1])/2+(i==0?-bL:0):B[i]+(i?18+Math.max(0,bL):22);
+      o+=sm?`<text x="${tx}" y="${cy+6}" font-size="14" fill="${inks[i]}" text-anchor="middle">${pct}%</text>`
+            :`<text x="${tx}" y="${cy-8}" font-size="12" fill="${inks[i]}" fill-opacity=".65">${names[i]}</text><text x="${tx}" y="${cy+18}" font-size="${h>80?26:21}" font-weight="300" fill="${inks[i]}" letter-spacing="-.4">${pct}%</text>`;
+      o+='</g>'}
+    g.innerHTML=o;
+  });
+  return {get B(){return bounds()}};
+}
+{const sv=document.getElementById('s1');header(sv,'Blend','No. 216 · your next bottle');
+ const feel=el('text',{x:20,y:330,'font-size':17,fill:'#fff','font-weight':300},sv),fs=el('text',{x:20,y:352,'font-size':13,fill:W(.6)},sv);
+ const A=ratio(sv,{x0:20,x1:340,cy:250,h:88,label:'Oil to water',names:['Oil','Water'],vals:[.32],fills:[W(.92),W(.14)],inks:[INK,'#fff'],min:44});
+ ratio(sv,{x0:20,x1:340,cy:470,h:72,label:'Calendula · Oat · Rose',names:['Calendula','Oat','Rose'],vals:[.45,.35],fills:[W(.92),W(.42),W(.14)],inks:[INK,INK,'#fff'],min:40});
+ el('text',{x:340,y:416,'font-size':13,fill:W(.6),'text-anchor':'end'},sv).textContent='100%';
+ const btn=el('g',{},sv);btn.innerHTML=`<path d="${cap(20,640,320,56)}" fill="#fff"/><text x="180" y="673" font-size="15" font-weight="500" fill="${INK}" text-anchor="middle">Bottle it · $38</text>`;
+ const F=[[.22,'Water-light','Gone in a minute'],[.42,'Light','Sinks in before the pillow'],[.62,'Even','A soft finish by morning'],[1,'Rich','For the tight nights']];
+ loop(()=>{const B=A.B,p=(B[1]-B[0])/320,f=F.find(z=>p<=z[0]);feel.textContent=f[1];fs.textContent=f[2]});
+}
+
+/* ---------- B · steps that merge ---------- */
+function steps(sv,o){
+  const {x0,x1,cy,h,labels,title}=o,n=labels.length,p=(x1-x0)/n,gap=4,r=h/2;
+  el('text',{x:x0,y:cy-h/2-18,'font-size':13,fill:W(.6)},sv).textContent=title;
+  const hint=el('text',{x:x1,y:cy-h/2-18,'font-size':13,fill:W(.6),'text-anchor':'end'},sv);
+  const g=el('g',{},sv),gd=el('g',{},sv);let k=o.k,drag=false,fx=0;
+  const m=[...Array(n-1)].map((_,i)=>SP(i<k?1:0)),f=[...Array(n)].map((_,i)=>SP(i<=k?1:0)),pull=SP(0),drops=[];
+  const at=x=>cl(Math.floor((x-x0)/p),0,n-1);
+  sv.addEventListener('pointerdown',e=>{const [x,y]=pt(sv,e);if(Math.abs(y-cy)>h/2+10||x<x0||x>x1)return;drag=true;fx=x;k=at(x);sv.setPointerCapture(e.pointerId)});
+  sv.addEventListener('pointermove',e=>{if(!drag)return;const [x]=pt(sv,e);fx=x;k=at(x)});
+  sv.addEventListener('pointerup',()=>{drag=false});
+  loop(dt=>{
+    m.forEach((s,i)=>{const was=s.x,tg=i<k?1:0;ST(s,tg,tg?.24:.12,tg?.55:.7);if(was<.5&&s.x>=.5)for(let j=0;j<3;j++)drops.push({x:x0+(i+1)*p,y:cy+(j-1)*h*.32,vx:(j-1)*22+(Math.random()-.5)*10,vy:(j-1)*30-18,a:1,r:3+Math.random()*1.5})});
+    f.forEach((s,i)=>ST(s,i<=k?1:0,.25,.55));
+    ST(pull,drag?cl((fx-(x0+(k+.5)*p))*.35,-8,12):0,.25,.55);
+    let a='',b='';
+    for(let i=0;i<n;i++){
+      const ml=i?m[i-1].x:0,mr=i<n-1?m[i].x:0;
+      const L=x0+i*p+(i?gap/2*(1-ml)-(ml>.98?.5:0):0),R=x0+(i+1)*p-(i<n-1?gap/2*(1-mr)-(mr>.98?.5:0):0)+(i==k?pull.x:0);
+      const rl=i?r*(1-ml):r,rr2=i<n-1?r*(1-mr):r;
+      if(f[i].x<.99)b+=`<path d="${rr(L,cy-r,R-L,h,rl,rr2)}" fill="${W(.14*(1-f[i].x))}"/>`;
+      if(f[i].x>.01)a+=`<path d="${rr(L,cy-r,R-L,h,rl,rr2)}" fill="#fff" fill-opacity="${f[i].x}"/>`;
+    }
+    const ex=x0+(k+1)*p-gap/2+pull.x-18;
+    g.innerHTML=b+`<g opacity=".92">${a}</g><text x="${ex}" y="${cy+5}" font-size="14" font-weight="500" fill="${INK}" text-anchor="end">${labels[k][0]}</text>`;
+    let d='';for(let i=drops.length-1;i>=0;i--){const q=drops[i];q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy-=20*dt;q.a-=dt*1.6;if(q.a<=0){drops.splice(i,1);continue}d+=`<circle cx="${q.x}" cy="${q.y}" r="${q.r*q.a}" fill="${W(.9*q.a)}"/>`}
+    gd.innerHTML=d;hint.textContent=labels[k][1];
+  });
+  return {get k(){return k}};
+}
+{const sv=document.getElementById('s2');header(sv,'Night 14','Tonight’s pour');
+ const S=steps(sv,{x0:20,x1:340,cy:240,h:56,k:2,title:'Scent',labels:[['None','Nothing at all'],['Whisper','Only up close'],['Soft','Gone in ten minutes'],['Present','Stays till you sleep'],['Full','Fills the room']]});
+ const T=steps(sv,{x0:20,x1:340,cy:380,h:56,k:1,title:'Texture',labels:[['Gel','Cool, no film'],['Lotion','Light, sinks in'],['Cream','Soft, stays put'],['Balm','Seals for the night']]});
+ const D=steps(sv,{x0:20,x1:340,cy:520,h:56,k:2,title:'Drops',labels:[['1',''],['2',''],['3','Usual'],['4',''],['5',''],['6','']].map(([a,b])=>[a,b||'']) });
+ const btn=el('g',{},sv);btn.innerHTML=`<path d="${cap(20,640,320,56)}" fill="#fff"/><text x="180" y="673" font-size="15" font-weight="500" fill="${INK}" text-anchor="middle">Pour</text>`;
+}
+
+/* ---------- C · range that fuses ---------- */
+{const sv=document.getElementById('s3');header(sv,'Remind me','Before the last step of the night');
+ const x0=44,x1=316,cy=330,R=22,M0=20*60,M1=24*60,st=15;
+ const big=el('text',{x:20,y:220,'font-size':26,'font-weight':300,fill:'#fff','letter-spacing':'-.4'},sv),sub=el('text',{x:20,y:246,'font-size':13,fill:W(.6)},sv);
+ [['20:00',x0],['24:00',x1]].forEach(([t,x])=>el('text',{x,y:cy+48,'font-size':12,fill:W(.5),'text-anchor':'middle'},sv).textContent=t);
+ const defs=el('defs',{},sv),ca=el('path',{},el('clipPath',{id:'ca'},defs)),cb=el('path',{},el('clipPath',{id:'cb'},defs));
+ const g=el('g',{},sv);
+ const px=m=>x0+(m-M0)/(M1-M0)*(x1-x0),mx=x=>Math.round((M0+(x-x0)/(x1-x0)*(M1-M0))/st)*st,fmt=m=>`${Math.floor(m/60)%24}:${String(m%60).padStart(2,'0')}`.replace(/^0:/,'0:');
+ let a=21*60+30,b=23*60,fused=false,drag=null,off=0,push=0,dn=0,dnx=0;
+ const A=SP(px(a)),Bp=SP(px(b)),fu=SP(0),rad=SP(R);
+ sv.addEventListener('pointerdown',e=>{const [x,y]=pt(sv,e);if(Math.abs(y-cy)>36)return;dn=performance.now();dnx=x;sv.setPointerCapture(e.pointerId);
+   if(fused){drag='f';off=x-px(a);return}
+   drag=Math.abs(x-A.x)<Math.abs(x-Bp.x)?'a':'b';if(Math.abs(A.x-Bp.x)<2&&x>A.x)drag='b';off=x-(drag=='a'?A.x:Bp.x)});
+ sv.addEventListener('pointermove',e=>{if(!drag)return;const [x]=pt(sv,e),X=x-off;
+   if(drag=='f'){a=b=cl(mx(X),M0,M1);return}
+   if(drag=='a'){const lim=px(b)-2*R+2;push=Math.max(0,X-lim);a=cl(mx(Math.min(X,lim)),M0,b)}
+   else{const lim=px(a)+2*R-2;push=Math.max(0,lim-X);b=cl(mx(Math.max(X,lim)),a,M1)}
+   if(push>26){fused=true;const c=Math.round((a+b)/2/st)*st;a=b=c;drag='f';off=x-px(c);push=0}});
+ sv.addEventListener('pointerup',e=>{const [x]=pt(sv,e);if(drag=='f'&&performance.now()-dn<250&&Math.abs(x-dnx)<6){fused=false;a=Math.max(M0,a-30);b=Math.min(M1,b+30)}drag=null;push=0});
+ loop(()=>{
+   ST(A,px(a)+(drag=='a'?Math.min(push,26)*.4:0),.3,.5);ST(Bp,px(b)-(drag=='b'?Math.min(push,26)*.4:0),.3,.5);ST(fu,fused?1:0,.2,.6);ST(rad,fused?R*1.41:R,.2,.62);
+   const d=Bp.x-A.x,touch=d<2*R,mid=(A.x+Bp.x)/2;let o='';
+   o+=`<path d="${cap(x0-R,cy-5,x1-x0+2*R,10)}" fill="${W(.16)}"/>`;
+   if(!fused&&fu.x<.05){o+=`<path d="${cap(A.x,cy-5,Math.max(0,d),10)}" fill="${W(.55)}"/>`;
+     const lA=touch?mid-1.5:999,lB=touch?mid+1.5:-999;
+     ca.setAttribute('d',`M-10,0H${lA}V740H-10Z`);cb.setAttribute('d',`M${lB},0H370V740H${lB}Z`);
+     const tA=touch?(A.x-R+mid)/2:A.x,tB=touch?(Bp.x+R+mid)/2:Bp.x;
+     o+=`<g clip-path="url(#ca)"><circle cx="${A.x}" cy="${cy}" r="${R+(drag=='a'?2:0)}" fill="#fff"/><text x="${tA}" y="${cy+4}" font-size="11" font-weight="500" fill="${INK}" text-anchor="middle">${fmt(a)}</text></g>`;
+     o+=`<g clip-path="url(#cb)"><circle cx="${Bp.x}" cy="${cy}" r="${R+(drag=='b'?2:0)}" fill="#fff"/><text x="${tB}" y="${cy+4}" font-size="11" font-weight="500" fill="${INK}" text-anchor="middle">${fmt(b)}</text></g>`;
+   }else{const r=rad.x+(drag=='f'?2:0);
+     if(fu.x<.98)o+=`<circle cx="${A.x}" cy="${cy}" r="${R*(1-fu.x*.3)}" fill="#fff"/><circle cx="${Bp.x}" cy="${cy}" r="${R*(1-fu.x*.3)}" fill="#fff"/>`;
+     o+=`<circle cx="${mid}" cy="${cy}" r="${r}" fill="#fff"/><text x="${mid}" y="${cy+5}" font-size="13" font-weight="500" fill="${INK}" text-anchor="middle" opacity="${fu.x}">${fmt(a)}</text>`}
+   g.innerHTML=o;
+   big.textContent=fused?`At ${fmt(a)}`:`Between ${fmt(a)} and ${fmt(b)}`;
+   sub.textContent=fused?'One nudge, right on time':`A quiet nudge any time in ${(b-a)>=60?((b-a)/60)+' h':(b-a)+' min'}`.replace('.5 h',' h 30');
+ });
+ // days row
+ const days='MTWTFSS',on=[1,1,1,1,1,0,0];const dg=el('g',{},sv);
+ el('text',{x:20,y:450,'font-size':13,fill:W(.6)},sv).textContent='Nights';
+ const dr=()=>{let o='';for(let i=0;i<7;i++){const x=20+i*46.6+20;o+=`<circle cx="${x}" cy="492" r="20" fill="${on[i]?'#fff':W(.14)}"/><text x="${x}" y="497" font-size="13" font-weight="500" fill="${on[i]?INK:'#fff'}" text-anchor="middle">${days[i]}</text>`}dg.innerHTML=o};dr();
+ sv.addEventListener('click',e=>{const [x,y]=pt(sv,e);if(Math.abs(y-492)<22){const i=Math.floor((x-20)/46.6);if(i>=0&&i<7){on[i]^=1;dr()}}});
+ const btn=el('g',{},sv);btn.innerHTML=`<path d="${cap(20,640,320,56)}" fill="#fff"/><text x="180" y="673" font-size="15" font-weight="500" fill="${INK}" text-anchor="middle">Save</text>`;
+}
+</script></body></html>

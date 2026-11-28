@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Soapwort — Loader, badges, sliders, radio</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#0c0c0b;color:#fff;font:400 15px/1.35 "Inter Tight",-apple-system,sans-serif;-webkit-font-smoothing:antialiased;padding:60px 30px}
+.wrap{max-width:1600px;margin:0 auto;display:flex;gap:32px;flex-wrap:wrap;justify-content:center}
+.cap{font-size:12px;color:rgba(255,255,255,.45);margin:0 0 10px 4px;max-width:360px}
+.phone{width:360px;height:740px;border-radius:48px;position:relative;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.06)}
+.bgp{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(22px) saturate(1.1);transform:scale(1.1)}
+.bgp::after{content:"";position:absolute;inset:0;background:rgba(8,10,6,.44)}
+.sb{position:absolute;top:0;left:0;right:0;height:50px;display:flex;justify-content:space-between;align-items:flex-end;padding:0 30px 6px;font-size:14px;font-weight:500;z-index:5;pointer-events:none}
+svg{position:absolute;left:0;top:0;width:360px;height:740px;font-family:"Inter Tight",-apple-system,sans-serif;touch-action:none;user-select:none}
+</style></head><body><div class="wrap">
+<div><div class="cap">Loaders · a plain bar whose fill is bubbles merging; when it's full the last one floats off as “Done”. Tap to replay</div><div class="phone"><div class="bgp" style="background-image:url(img/cos_t19.jpg)"></div><div class="sb"><span>9:41</span><span>●●●</span></div><svg id="s1" viewBox="0 0 360 740"></svg></div></div>
+<div><div class="cap">Badge · open the notes and the “3” splits into three drops, each landing on a new note as its unread dot</div><div class="phone"><div class="bgp" style="background-image:url(img/sw2_herb9.jpg)"></div><div class="sb"><span>9:41</span><span>●●●</span></div><svg id="s2" viewBox="0 0 360 740"></svg></div></div>
+<div><div class="cap">Sliders · the stepped thumb swallows each step it passes; the continuous one stretches into a drop when you drag fast and flattens at the end</div><div class="phone"><div class="bgp" style="background-image:url(img/sw2_tide1.jpg)"></div><div class="sb"><span>9:41</span><span>●●●</span></div><svg id="s3" viewBox="0 0 360 740"></svg></div></div>
+<div><div class="cap">Radio & tooltip · the chosen dot travels as a drop; hold “3%” and the explanation buds out of the number</div><div class="phone"><div class="bgp" style="background-image:url(img/sw2_bloom4.jpg)"></div><div class="sb"><span>9:41</span><span>●●●</span></div><svg id="s4" viewBox="0 0 360 740"></svg></div></div>
+</div>
+<script src="foam.js"></script>
+<script>
+const NS='http://www.w3.org/2000/svg',W=a=>`rgba(255,255,255,${a})`,INK='#141413';
+const lerp=(a,b,t)=>a+(b-a)*t,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),ease=t=>1-Math.pow(1-t,3);
+const SP=x=>({x,v:0}),ST=(s,t,k=.12,d=.62)=>{s.v=(s.v+(t-s.x)*k)*d;s.x+=s.v;return s.x};
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e};
+const pt=(sv,e)=>{const b=sv.getBoundingClientRect();return [(e.clientX-b.left)*360/b.width,(e.clientY-b.top)*740/b.height]};
+const loop=f=>{let l=performance.now();(function g(t){f(Math.min(.05,(t-l)/1000),t);l=t;requestAnimationFrame(g)})(l)};
+const title=(sv,t,s)=>{el('text',{x:20,y:100,'font-size':32,'font-weight':300,fill:'#fff','letter-spacing':'-.6'},sv).textContent=t;if(s){const e=el('text',{x:20,y:126,'font-size':13,fill:W(.6)},sv);e.textContent=s;return e}};
+const cap=(x,y,w,h)=>{const r=Math.min(h,w)/2;return `M${x+r},${y}H${x+w-r}A${r},${r} 0 0 1 ${x+w-r},${y+h}H${x+r}A${r},${r} 0 0 1 ${x+r},${y}Z`};
+
+/* ============ LOADERS ============ */
+{const sv=document.getElementById('s1');title(sv,'Mixing','No. 215');const g=el('g',{},sv);let t0=performance.now(),done=0;
+ sv.addEventListener('click',()=>{t0=performance.now();done=0});
+ loop((dt,now)=>{const T=(now-t0)/1000,p=cl(T/4.2,0,1);let o='';
+  /* determinate: a plain capsule track; the fill is a row of bubbles that merge into one surface as they arrive */
+  const X=30,Y=200,Wd=300,H=16;o+=`<text x="${X}" y="${Y-16}" font-size="13" fill="#fff" fill-opacity=".7">${p<1?'Finding your balance':'Ready'}</text><text x="${X+Wd}" y="${Y-16}" font-size="13" fill="#fff" fill-opacity=".5" text-anchor="end">${Math.round(p*100)}%</text>`;
+  o+=`<path d="${cap(X,Y,Wd,H)}" fill="${W(.12)}"/>`;
+  const fw=Wd*p,n=Math.max(1,Math.ceil(fw/12));const B=[];for(let i=0;i<n;i++){const x=X+H/2+i*12;if(x>X+fw-H/2+2)break;const age=cl((fw-(x-X))/40,0,1);B.push({x,y:Y+H/2,r:H/2*(.55+.45*age)})}
+  if(fw>H){/* merged body behind, bubbles at the leading edge still separate */const solid=Math.max(0,fw-40);if(solid>H)o+=`<path d="${cap(X,Y,solid,H)}" fill="#fff"/>`;const C=cellsOf(B,1.2);o+=C.map((c,i)=>B[i].x>X+solid-H/2?`<path d="${pth(c)}" fill="#fff"/>`:'').join('')}
+  if(p>=1){if(!done)done=now;const k=cl((now-done)/900,0,1);o+=`<circle cx="${X+Wd-H/2}" cy="${Y+H/2-50*ease(k)}" r="${H/2*(1+k*.6)}" fill="${W(1-k)}"/>`}
+  /* indeterminate: three small bubbles pass a pocket of air between them, sharing walls as they meet */
+  const Y2=330;o+=`<text x="${X}" y="${Y2-16}" font-size="13" fill="#fff" fill-opacity=".7">Reading your notes</text>`;const ph=(now/1000*.6)%1,BB=[0,1,2].map(i=>{const d=((ph*3-i)%3+3)%3,r=6+3*Math.max(0,1-Math.abs(d-1));return {x:X+12+i*15,y:Y2+4,r}});
+  o+=cellsOf(BB,1.2).map((c,i)=>`<path d="${pth(c)}" fill="${W(.5+.5*((BB[i].r-6)/3))}"/>`).join('');
+  o+=`<text x="${X}" y="${Y2+50}" font-size="12" fill="#fff" fill-opacity=".4">Tap anywhere to replay</text>`;g.innerHTML=o});}
+
+/* ============ BADGE SPLITS INTO UNREAD DOTS ============ */
+{const sv=document.getElementById('s2');const ttl=el('text',{x:20,y:100,'font-size':32,'font-weight':300,fill:'#fff','letter-spacing':'-.6'},sv);const tsub=el('text',{x:20,y:126,'font-size':13,fill:W(.6)},sv);const g=el('g',{},sv);let open=0,t0=0,read=[0,0,0];
+ const NOTES=[['Night 13','Tight · Red'],['Night 12','Comfortable'],['Night 11','Tight · Dry'],['Night 10','Soft']];
+ sv.addEventListener('click',e=>{const [x,y]=pt(sv,e);if(!open&&y>150&&y<206){open=1;t0=performance.now();return}if(open&&y<120&&x>240){open=0;read=[0,0,0];return}if(open){const i=Math.floor((y-230)/64);if(i>=0&&i<3)read[i]=1}});
+ loop((dt,now)=>{const T=(now-t0)/1000;let o='';const k=open?ease(cl(T/.4,0,1)):0;ttl.textContent=open?'Skin notes':'Bottle';tsub.textContent=open?'3 new since you last looked':'No. 215';
+  /* the row with the badge, collapses up as the notes page opens */
+  if(!open||T<.3)o+=`<g opacity="${open?1-T/.3:1}"><path d="${cap(20,150,320,56)}" fill="${W(.14)}"/><text x="40" y="183" font-size="15" fill="#fff">Skin notes</text></g>`;
+  const bx=290,by=178;if(!open){o+=`<circle cx="${bx}" cy="${by}" r="11" fill="#fff"/><text x="${bx}" y="${by+4}" font-size="11" font-weight="600" fill="${INK}" text-anchor="middle">3</text><path d="M313,172l6,6-6,6" stroke="#fff" stroke-opacity=".5" stroke-width="1.6" fill="none" stroke-linecap="round"/>`}
+  if(open){o+=NOTES.map((n,i)=>{const a=cl(T*2.4-i*.15,0,1),y=230+i*64;return `<g opacity="${a}"><path d="${cap(20,y,320,56)}" fill="${W(.14)}"/><text x="40" y="${y+26}" font-size="15" fill="#fff">${n[0]}</text><text x="40" y="${y+44}" font-size="12" fill="#fff" fill-opacity=".6">${n[1]}</text></g>`}).join('');
+   /* the badge splits: one drop per unread note */
+   [0,1,2].forEach(i=>{const s=cl((T-.15-i*.08)/.55,0,1),e2=ease(s),tx=316,ty=230+i*64+28,x=lerp(bx+(i-1)*2,tx,e2),y=lerp(by,ty,e2)-Math.sin(s*Math.PI)*16,r=lerp(5,4,e2);if(read[i])return;o+=`<circle cx="${x}" cy="${y}" r="${s<.01?0:r}" fill="#fff"/>`});
+   if(T<.25){const s=cl(T/.25,0,1);o+=`<circle cx="${bx}" cy="${by}" r="${11*(1-s)}" fill="#fff"/>`}
+   o+=`<text x="300" y="100" font-size="13" fill="#fff" fill-opacity=".7" text-anchor="end">Done</text>`}
+  o+=`<text x="20" y="${open?560:250}" font-size="12" fill="#fff" fill-opacity=".4">${open?'Tap a note to read it · Done to reset':'Tap Skin notes'}</text>`;g.innerHTML=o});}
+
+/* ============ SLIDERS ============ */
+{const sv=document.getElementById('s3');title(sv,'Scent','No. 216');const g=el('g',{},sv);
+ const L=['None','Light','Medium','Strong'],SX=i=>50+i*86.6;let v=1,pv=SP(1),drag=0,sw=[0,0,0,0];
+ let vol=.55,vx=0,stretch=SP(0),dragV=0,lastX=0,flat=SP(0);
+ sv.addEventListener('pointerdown',e=>{const [x,y]=pt(sv,e);if(Math.abs(y-210)<30){drag=1;sv.setPointerCapture(e.pointerId);mv(x)}if(Math.abs(y-420)<30){dragV=1;lastX=x;sv.setPointerCapture(e.pointerId);mvV(x)}});
+ sv.addEventListener('pointermove',e=>{const [x]=pt(sv,e);if(drag)mv(x);if(dragV)mvV(x)});sv.addEventListener('pointerup',()=>{drag=0;dragV=0});
+ const mv=x=>{pv.x=cl((x-50)/86.6,0,3);const nv=Math.round(pv.x);if(nv!==v)v=nv};
+ const mvV=x=>{const raw=(x-40)/280;vx=(x-lastX);lastX=x;vol=cl(raw,0,1);flat.x=raw>1?cl((raw-1)*8,0,1):(raw<0?cl(-raw*8,0,1):0)};
+ loop((dt)=>{if(!drag)ST(pv,v,.16,.6);let o='';
+  /* stepped: a plain track with step dots; the thumb swallows each dot it reaches, which comes back as it leaves */
+  const y=210,tx=SX(pv.x);o+=`<path d="${cap(44,y-3,272,6)}" fill="${W(.12)}"/><path d="${cap(44,y-3,Math.max(6,tx-44+3),6)}" fill="${W(.7)}"/>`;
+  const C=[{x:tx,y,r:drag?17:15}];[0,1,2,3].forEach(i=>{const d=Math.abs(SX(i)-tx),r=cl((d-8)/14,0,1)*5;C.push({x:SX(i),y,r:Math.max(.4,r)})});
+  const cells=cellsOf(C,1.2);o+=cells.map((c,i)=>i===0?`<path d="${pth(c)}" fill="#fff"/>`:(C[i].r>.6?`<path d="${pth(c)}" fill="${SX(i-1)<=tx?W(.9):W(.35)}"/>`:'')).join('');
+  L.forEach((l,i)=>{o+=`<text x="${SX(i)}" y="${y+36}" font-size="12" fill="#fff" fill-opacity="${i===v?.95:.45}" text-anchor="middle">${l}</text>`});
+  /* continuous: plain track; fast drags stretch the thumb into a drop that trails the motion, at the end it presses flat */
+  const y2=420,x2=40+vol*280;ST(stretch,dragV?cl(vx*1.4,-14,14):0,.25,.5);if(!dragV)ST(flat,0,.15,.6);vx*=.6;
+  o+=`<text x="20" y="${y2-34}" font-size="13" fill="#fff" fill-opacity=".7">Sound level</text><text x="340" y="${y2-34}" font-size="13" fill="#fff" fill-opacity=".5" text-anchor="end">${Math.round(vol*100)}</text>`;
+  o+=`<path d="${cap(34,y2-3,292,6)}" fill="${W(.12)}"/><path d="${cap(34,y2-3,Math.max(6,x2-34+3),6)}" fill="${W(.7)}"/>`;
+  const s=stretch.x,r=dragV?16:14,fl=flat.x,rx=r+Math.abs(s)*.5-fl*4,ry=r-Math.abs(s)*.25+fl*2,cx=x2-s*.35;
+  o+=`<path d="M${cx+rx},${y2}A${rx},${ry} 0 1 1 ${cx-rx},${y2}A${rx},${ry} 0 1 1 ${cx+rx},${y2}Z" fill="#fff"/>`;if(Math.abs(s)>3)o+=`<ellipse cx="${cx-Math.sign(s)*(rx+4)}" cy="${y2}" rx="${Math.abs(s)*.25}" ry="${Math.abs(s)*.18}" fill="#fff" fill-opacity=".6"/>`;
+  o+=`<text x="20" y="${y2+50}" font-size="12" fill="#fff" fill-opacity=".4">Kelp · water moving</text>`;g.innerHTML=o});}
+
+/* ============ RADIO + TOOLTIP ============ */
+{const sv=document.getElementById('s4');title(sv,'Size','No. 216');const g=el('g',{},sv);const R=[['30 ml','$24'],['60 ml','$38'],['90 ml','$52']];let sel=1,from=1,tt=-9,hold=null,tip=SP(0);
+ sv.addEventListener('pointerdown',e=>{const [x,y]=pt(sv,e);const i=Math.floor((y-150)/64);if(i>=0&&i<3&&i!==sel){from=sel;sel=i;tt=performance.now()}if(y>395&&y<455)hold=performance.now()});
+ sv.addEventListener('pointerup',()=>{hold=null});sv.addEventListener('pointerleave',()=>{hold=null});
+ loop((dt,now)=>{let o='';R.forEach((r,i)=>{const y=150+i*64;o+=`<path d="${cap(20,y,320,56)}" fill="${W(.14)}"/><circle cx="48" cy="${y+28}" r="11" fill="${W(.16)}"/><text x="72" y="${y+33}" font-size="15" fill="#fff">${r[0]}</text><text x="320" y="${y+33}" font-size="13" fill="#fff" fill-opacity=".55" text-anchor="end">${r[1]}</text>`});
+  const k=cl((now-tt)/420,0,1),ya=150+from*64+28,yb=150+sel*64+28;if(k<1){const e2=ease(k),y=lerp(ya,yb,e2),s=Math.sin(k*Math.PI);o+=`<ellipse cx="48" cy="${y}" rx="${6-1.5*s}" ry="${6+5*s}" fill="#fff"/>`}else o+=`<circle cx="48" cy="${yb}" r="6" fill="#fff"/>`;
+  /* tooltip: hold the percentage and the explanation buds out of the number */
+  const y3=410;o+=`<path d="${cap(20,y3,320,56)}" fill="${W(.14)}"/><text x="40" y="${y3+33}" font-size="15" fill="#fff">Calendula</text>`;const on=hold&&now-hold>200;ST(tip,on?1:0,.16,.6);const kk=cl(tip.x,0,1);
+  o+=`<path d="${cap(286-kk*4,y3+14,40+kk*8,28)}" fill="${W(.16+.6*kk)}"/><text x="306" y="${y3+33}" font-size="13" fill="${kk>.5?INK:'#fff'}" text-anchor="middle">3%</text>`;
+  if(kk>.02){const e3=ease(kk),w=230*(.35+.65*e3),h=58*e3,x=306-w+30,y=y3-14-h;o+=`<circle cx="306" cy="${y3+6-10*e3}" r="${4*e3}" fill="${W(.92)}"/><path d="${cap(x,y,w,h)}" fill="${W(.92)}"/>`;if(kk>.6){const a=(kk-.6)/.4;o+=`<text x="${x+20}" y="${y+24}" font-size="13" font-weight="500" fill="${INK}" opacity="${a}">Up from 2% in No. 215</text><text x="${x+20}" y="${y+42}" font-size="12" fill="${INK}" fill-opacity=".6" opacity="${a}">Because 8 of 13 nights felt tight</text>`}}
+  o+=`<text x="20" y="${y3+90}" font-size="12" fill="#fff" fill-opacity=".4">Hold Calendula to see why</text>`;g.innerHTML=o});}
+</script></body></html>

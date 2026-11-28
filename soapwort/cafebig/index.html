@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Foam café — big bubbles, calm</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#d9d1c8;font:400 14px "Inter Tight",Helvetica,Arial,sans-serif;color:#1f1916;-webkit-font-smoothing:antialiased}
+.wrap{padding:36px 28px 60px;overflow-x:auto}.row{display:flex;gap:40px;width:max-content;margin:0 auto}
+.col h2{font-weight:500;font-size:20px;margin:0 0 14px 8px}
+.phone{position:relative;width:390px;height:844px;border-radius:52px;overflow:hidden;box-shadow:0 40px 80px -30px rgba(60,40,25,.45),0 0 0 10px #1b1614;
+  background:radial-gradient(34% 26% at 84% 76%,rgba(255,211,161,.55) 0%,rgba(255,211,161,0) 100%),radial-gradient(40% 30% at 10% 30%,rgba(255,236,214,.35) 0%,rgba(255,236,214,0) 100%),linear-gradient(180deg,#a3938f 0%,#b8a59c 30%,#cab3a4 58%,#bca28e 80%,#8c7364 100%)}
+.phone>*{position:absolute;inset:0}
+.grain{pointer-events:none;opacity:.25;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>")}
+svg{display:block;width:100%;height:100%;touch-action:none;user-select:none}
+text{font-family:"Inter Tight",sans-serif;pointer-events:none;font-variant-numeric:tabular-nums}
+.col{display:none}.col.n{display:none}.col.n[data-k='4'],.col.n[data-k='5']{display:block}body.one .col.n{display:none}body.one .col.n.on{display:block}body.one .col h2{display:none}</style></head><body><div class="wrap"><div class="row">
+<div class="col n" data-k="4"><h2>A · Options bloom around the cup</h2><div class="phone"><div class="grain"></div><svg id="p4" viewBox="0 0 390 844"></svg></div></div>
+<div class="col n" data-k="5"><h2>B · The open row becomes big bubbles</h2><div class="phone"><div class="grain"></div><svg id="p5" viewBox="0 0 390 844"></svg></div></div>
+<div class="col n" data-k="1"><h2>1 · Rows stay put, touch makes it dramatic</h2><div class="phone"><div class="grain"></div><svg id="p1" viewBox="0 0 390 844"></svg></div></div>
+<div class="col n" data-k="2"><h2>2 · One question per screen</h2><div class="phone"><div class="grain"></div><svg id="p2" viewBox="0 0 390 844"></svg></div></div>
+<div class="col n" data-k="3"><h2>3 · Summary list, each opens a foam sheet</h2><div class="phone"><div class="grain"></div><svg id="p3" viewBox="0 0 390 844"></svg></div></div>
+<div class="col"><h2>A · Classic order page</h2><div class="phone"><div class="grain"></div><svg id="a" viewBox="0 0 390 844"></svg></div></div>
+<div class="col"><h2>B · Cup on top, options below</h2><div class="phone"><div class="grain"></div><svg id="b" viewBox="0 0 390 844"></svg></div></div>
+<div class="col"><h2>D · Foam field</h2><div class="phone"><div class="grain"></div><svg id="d" viewBox="0 0 390 844"></svg></div></div>
+<div class="col"><h2>C · Builder with tabs</h2><div class="phone"><div class="grain"></div><svg id="c" viewBox="0 0 390 844"></svg></div></div>
+</div></div>
+<script>
+/* shared foam geometry */
+const TAU=Math.PI*2;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a);
+function cpoly(x,y,r,n){const P=[];for(let a=0;a<n;a++){const t=a/n*TAU;P.push([x+r*Math.cos(t),y+r*Math.sin(t)])}return P}
+function clip(P,nx,ny,ox,oy,q){const o=[];for(let a=0;a<P.length;a++){const A=P[a],B=P[(a+1)%P.length],fa=(A[0]-ox)*nx+(A[1]-oy)*ny-q,fb=(B[0]-ox)*nx+(B[1]-oy)*ny-q;if(fa<=0)o.push(A);if((fa<=0)!==(fb<=0)){const s=fa/(fa-fb);o.push([A[0]+(B[0]-A[0])*s,A[1]+(B[1]-A[1])*s])}}return o}
+function cellsOf(B,g=2){return B.map((b,i)=>{let P=cpoly(b.x,b.y,Math.max(.4,b.r),b.r>26?60:b.r>10?32:18);
+  for(let j=0;j<B.length;j++){if(j===i)continue;const o=B[j],dx=o.x-b.x,dy=o.y-b.y;if(Math.abs(dx)>b.r+o.r||Math.abs(dy)>b.r+o.r)continue;const d=Math.hypot(dx,dy);if(d>=b.r+o.r||d<.01)continue;P=clip(P,dx/d,dy/d,b.x,b.y,(d*d+b.r*b.r-o.r*o.r)/(2*d)-g/2)}return P})}
+function shapePoly(c){if(!c.pw)return cpoly(c.x,c.y,c.r,56);if(c.rr&&c.ph>2*c.rr+2){const r=c.rr,x0=c.x-c.pw/2,x1=c.x+c.pw/2,y0=c.y-c.ph/2,y1=c.y+c.ph/2,P=[],arc=(cx,cy,a0)=>{for(let k=0;k<=8;k++){const a=a0+k/8*Math.PI/2;P.push([cx+r*Math.cos(a),cy+r*Math.sin(a)])}};arc(x1-r,y1-r,0);arc(x0+r,y1-r,Math.PI/2);arc(x0+r,y0+r,Math.PI);arc(x1-r,y0+r,Math.PI*1.5);return P}const W=c.pw,H=c.ph,r=H/2,cx1=c.x-W/2+r,cx2=c.x+W/2-r,P=[];
+  for(let a=0;a<=18;a++){const t=Math.PI/2+a/18*Math.PI;P.push([cx1+r*Math.cos(t),c.y+r*Math.sin(t)])}
+  for(let a=0;a<=18;a++){const t=-Math.PI/2+a/18*Math.PI;P.push([cx2+r*Math.cos(t),c.y+r*Math.sin(t)])}return P}
+const ext=(c,ux,uy)=>c.pw?Math.abs(ux)*(c.pw/2-c.ph/2)+c.ph/2:(c.ph&&!c.pw?c.ph/2:c.r);
+function cell2(C,i,g=2){const c=C[i];let P=shapePoly(c);C.forEach((o,j)=>{if(j===i)return;const dx=o.x-c.x,dy=o.y-c.y,d=Math.hypot(dx,dy);if(d<.01)return;const ux=dx/d,uy=dy/d,e1=ext(c,ux,uy),e2=ext(o,ux,uy);if(d>=e1+e2)return;P=clip(P,ux,uy,c.x,c.y,(d*d+e1*e1-e2*e2)/(2*d)-g/2)});return P}
+const pth=P=>P.length?'M'+P.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L')+'Z':'';
+function inPoly(p,P){let k=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])k=!k}return k}
+function relax(B,o){const n=B.length;
+  B.forEach(b=>{const g=o.grav;b.x+=((b.ax??o.cx)-b.x)*g;b.y+=((b.ay??o.cy)-b.y)*g});
+  for(let it=0;it<(o.it||2);it++){
+    for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const a=B[i],c=B[j];let dx=c.x-a.x,dy=c.y-a.y;const tg=(a.r+c.r)*(o.ov||.9);if(Math.abs(dx)>tg||Math.abs(dy)>tg)continue;let d=Math.hypot(dx,dy);if(d>=tg)continue;
+      if(d<.01){dx=rnd(-.5,.5);dy=rnd(-.5,.5);d=Math.hypot(dx,dy)}const m=(tg-d)/d*.5,wa=c.r*c.r/(a.r*a.r+c.r*c.r+.01)*2,wc=2-wa;a.x-=dx*m*wa;a.y-=dy*m*wa;c.x+=dx*m*wc;c.y+=dy*m*wc}
+    if(o.R!=null)B.forEach(b=>{const dx=b.x-o.cx,dy=b.y-o.cy,d=Math.hypot(dx,dy),lim=Math.max(0,o.R-b.r*(o.cin??.9));if(d>lim&&d>0){b.x=o.cx+dx/d*lim;b.y=o.cy+dy/d*lim}})}}
+function spring(B,k=.16,d=.72){B.forEach(b=>{b.vr=((b.vr||0)+(b.tr-b.r)*k)*d;b.r+=b.vr})}
+function sp(o,key,target,k=.2,d=.7){const v=key+'_v';o[v]=((o[v]||0)+(target-o[key])*k)*d;o[key]+=o[v];return o[key]}
+const T=(x,y,s,fs,o={})=>`<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}" font-size="${fs}" fill="${o.c}" fill-opacity="${o.op??1}" text-anchor="${o.a||'middle'}" font-weight="${o.w||400}" ${o.ls?`letter-spacing="${o.ls}"`:''} ${o.f?`font-family="${o.f}"`:''}>${s}</text>`;
+
+/* the W9 foam palette, warmed for coffee: matte bubbles, no strokes */
+const P={ink:'#f7f3ef',dim:'rgba(247,243,239,.62)',cell:'#8f7c73',bag:'#a6918a',hover:'#f3efe9',hoverInk:'#1f1916',acc:'#ffd3a1',accInk:'#1f1916',hero:'#1f1916',heroInk:'#f7f3ef'};
+const SIZE=[['Small','12 oz',0],['Medium','16 oz',.5],['Large','20 oz',.9]];
+const MILK=[['Whole',0,8.6,'#fffdf7'],['2%',0,10,'#ffffff'],['Oat',.7,7.2,'#fbf1df'],['Almond',.7,11,'#fcf6ec']];
+const FOAM=[['Light',.12],['Regular',.22],['Extra',.34]],TEMP=['Warm','Hot','Extra hot'],SWEET=['None','1 pump','2 pumps','3 pumps'];
+const total=s=>(4.45+SIZE[s.size][2]+MILK[s.milk][1]+Math.max(0,s.shots-2)*.9+(s.sweet?.6:0))*s.qty;
+const mk=()=>({size:1,milk:2,shots:2,foam:2,temp:1,sweet:0,qty:1,open:'foam',tab:3,hold:0,added:0,badge:1});
+const K={k:.12,d:.64};
+function view(el){const o={el,m:null,down:false,hov:null,HIT:[],G:{},S:mk(),aura:0};
+  const pt=e=>{const r=el.getBoundingClientRect();return[(e.clientX-r.left)/r.width*390,(e.clientY-r.top)/r.height*844]};
+  const hit=p=>{for(let i=o.HIT.length-1;i>=0;i--){const z=o.HIT[i];if(z.poly&&inPoly(p,z.poly))return z;if(z.rect&&p[0]>z.rect[0]&&p[0]<z.rect[2]&&p[1]>z.rect[1]&&p[1]<z.rect[3])return z}return null};
+  el.addEventListener('pointermove',e=>{o.m=pt(e);const z=hit(o.m);o.hov=z&&z.key;el.style.cursor=z&&z.down?'pointer':'default'});
+  el.addEventListener('pointerleave',()=>{o.m=null;o.hov=null});
+  el.addEventListener('pointerdown',e=>{o.m=pt(e);o.down=true;o.touch=e.pointerType!=='mouse';const z=hit(o.m);o.dk=z&&z.key;o.hov=z&&z.key;if(z&&z.down){el.setPointerCapture(e.pointerId);z.down()}});
+  window.addEventListener('pointerup',()=>{o.down=false;o.dk=null;if(o.touch){o.hov=null;o.m=null}});return o}
+const CALM=true;const st=(s,t,k=K.k,d=K.d)=>{if(CALM){k=k*.55;d=Math.min(.8,d+.16)}s.v=(s.v+(t-s.x)*k)*d;s.x+=s.v;return s.x};const S0=x=>({x,v:0});
+function hull(pts){pts=pts.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[],up=[];
+  for(const p of pts){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}for(const p of pts.slice().reverse()){while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}return lo.slice(0,-1).concat(up.slice(0,-1))}
+const DEFS=`<defs><radialGradient id="aura"><stop offset="0" stop-color="${P.acc}" stop-opacity=".95"/><stop offset=".6" stop-color="${P.acc}" stop-opacity=".35"/><stop offset="1" stop-color="${P.acc}" stop-opacity="0"/></radialGradient>
+<radialGradient id="fb" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".8" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="1"/></radialGradient>
+<radialGradient id="cr" cx=".45" cy=".42" r=".6"><stop offset="0" stop-color="#a8703f"/><stop offset=".7" stop-color="#5a331b"/><stop offset="1" stop-color="#2f1a0e"/></radialGradient>
+<linearGradient id="esp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b3f20"/><stop offset="1" stop-color="#2c170b"/></linearGradient>
+<linearGradient id="mlk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ead6b8"/><stop offset="1" stop-color="#c69a6c"/></linearGradient>
+<linearGradient id="gls" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".18" stop-color="#fff" stop-opacity=".06"/><stop offset=".82" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".22"/></linearGradient>
+<linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8a59c" stop-opacity="0"/><stop offset="1" stop-color="#b8a59c" stop-opacity="1"/></linearGradient></defs>`;
+
+/* ---------- a foam group: bubbles or petals in a row/column, sharing walls, sitting in a bag ----------
+   hover: the bubble swells and turns cream; its neighbours are shoved and spring back.
+   press: shrinks. selected: accent. */
+function foam(o,key,items,opt){const n=items.length,ax=opt.axis||'x',OV=opt.ov||.97,g=o.G[key]||(o.G[key]={});
+  const len=ax==='x'?opt.x1-opt.x0:opt.y1-opt.y0,shape=opt.shape||'pill';
+  // resting layout along the axis
+  const w=items.map(it=>it.w||1),sw=w.reduce((a,b)=>a+b,0);let e=w.map(x=>x/sw*len/(2*OV));const tot=e[0]+e[n-1]+e.slice(1).reduce((a,x,i)=>a+OV*(e[i]+x),0);e=e.map(x=>x*len/tot);
+  let start=(ax==='x'?opt.x0:opt.y0);if(opt.r){e=items.map(()=>opt.r);const L=2*opt.r+(n-1)*OV*2*opt.r;}
+  const rest=[];let c=start+e[0];for(let i=0;i<n;i++){if(i)c+=OV*(e[i-1]+e[i]);rest.push(c)}
+  if(!g.p){g.p=rest.map(x=>S0(x));g.q=rest.map(()=>S0(0));g.s=rest.map(()=>S0(1));g.h=rest.map(()=>S0(0));g.l=rest.map((x,i)=>S0(i===opt.sel?1:0))}
+  const hi=items.findIndex((_,i)=>o.hov===key+i);
+  items.forEach((it,i)=>{const hv=i===hi,pr=hv&&o.down&&o.dk===key+i;st(g.s[i],(pr?.96:hv?1+((opt.hs||1.12)-1)*.6:1)*(it.scale||1));st(g.h[i],hv&&i!==opt.sel?1:0,K.k+.04,K.d);st(g.l[i],i===opt.sel?1:0,K.k+.04,K.d)});
+  // springs to rest, then neighbours shove (the hovered one holds its place)
+  items.forEach((it,i)=>{const k=i===hi?.12:.035;g.p[i].v+=(rest[i]-g.p[i].x)*k;g.q[i].v+=(0-g.q[i].x)*k});
+  const ext=i=>shape==='circ'?e[i]*g.s[i].x:(e[i]*(1+(g.s[i].x-1)*.6));
+  for(let i=0;i<n-1;i++){const a=i,b=i+1,want=OV*(ext(a)+ext(b)),d=g.p[b].x-g.p[a].x;if(d>=want)continue;const ov=(want-d)*.45,side=0;
+    if(a!==hi){g.p[a].v-=ov*(b===hi?1:.5);g.q[a].v-=side*ov*.3}if(b!==hi){g.p[b].v+=ov*(a===hi?1:.5);g.q[b].v+=side*ov*.3}}
+  items.forEach((it,i)=>{[g.p[i],g.q[i]].forEach(s=>{s.v*=.74;s.x+=s.v});g.q[i].x=clamp(g.q[i].x,-9,9)});
+  const TT=opt.t||40,C=items.map((it,i)=>{const L=g.p[i].x,X=opt.c+(ax==='x'?g.q[i].x:g.q[i].x*.3),s=g.s[i].x,th=(it.t||TT)*(ax==='x'?s:1+(s-1)*.15);
+    if(shape==='circ')return ax==='x'?{x:L,y:X,r:e[i]*s}:{x:X,y:L,r:e[i]*s};const pw=2*ext(i);return ax==='x'?{x:L,y:X,pw:Math.max(pw,th),ph:th}:{x:X,y:L,pw:Math.max(th,pw),ph:Math.min(pw,th),rr:opt.rr}});
+  const polys=C.map((c,i)=>cell2(C,i,opt.gap??2.4));
+  let h='';
+  if(opt.bag!==false){const pad=5,lo=rest[0]-e[0],hi=rest[n-1]+e[n-1],th=shape==='circ'?2*Math.max(...e):Math.max(...items.map(it=>it.t||TT)),H=th+pad*2;
+    h+=ax==='x'?`<rect x="${lo-pad}" y="${opt.c-H/2}" width="${hi-lo+pad*2}" height="${H}" rx="${H/2}" fill="${opt.bagFill||P.bag}"/>`:`<rect x="${opt.c-H/2}" y="${lo-pad}" width="${H}" height="${hi-lo+pad*2}" rx="31" fill="${opt.bagFill||P.bag}"/>`}
+  C.forEach((c,i)=>{const d=pth(polys[i]),it=items[i],sel=g.l[i].x,hv=g.h[i].x;
+    h+=`<path d="${d}" fill="${it.fill||opt.fill||P.cell}"/>`+(hv>.01&&!it.nohv?`<path d="${d}" fill="${P.hover}" opacity="${hv.toFixed(3)}"/>`:'')+(sel>.01?`<path d="${d}" fill="${P.acc}" opacity="${sel.toFixed(3)}"/>`:'');
+    const ink=sel>.5?P.accInk:(hv>.5&&!it.nohv)?P.hoverInk:(it.ink||opt.ink||P.ink);h+=opt.draw?opt.draw(i,c,ink,sel,hv):T(c.x,c.y+4.5,it.l,opt.fs||13.5,{c:ink,w:sel>.5?500:400})+(it.s?T(c.x,c.y+17,it.s,10.5,{c:ink,op:.6}):'');
+    if(opt.pick)o.HIT.push({poly:polys[i],key:key+i,down:()=>opt.pick(i)})});
+  g.C=C;g.polys=polys;return h}
+const lbl=(o,y,s)=>T(26,y+4.5,s,12.5,{c:P.dim,a:'start'});
+const head=(x,y,s)=>T(x,y,s.toUpperCase(),10.5,{c:P.ink,op:.5,w:500,a:'start',ls:.9});
+function icon(k,x,y,c){const s=`fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"`;
+  if(k==='back')return`<path d="M${x+3},${y-7}l-7,7l7,7" ${s}/>`;if(k==='bag')return`<path d="M${x-8},${y-4}h16l-1.5,12h-13z M${x-4},${y-4}v-2a4,4 0 0 1 8,0v2" ${s}/>`;
+  if(k==='pin')return`<path d="M${x},${y+7}c-5-5-7-8-7-11a7,7 0 0 1 14,0c0,3-2,6-7,11z" ${s}/><circle cx="${x}" cy="${y-4}" r="2.2" ${s}/>`;if(k==='chev')return`<path d="M${x-4},${y-2}l4,4l4,-4" ${s}/>`}
+const status=()=>T(34,26,'9:41',15,{c:P.ink,w:600,a:'start'})+`<rect x="330" y="15" width="24" height="12" rx="3.5" fill="none" stroke="${P.ink}" stroke-opacity=".6"/><rect x="332" y="17" width="16" height="8" rx="2" fill="${P.ink}"/>`;
+function topbar(o){const S=o.S;let h='';
+  h+=foam(o,'tbA',[{l:''}],{x0:18,x1:62,c:74,shape:'circ',bag:false,hs:1.1,pick:()=>{},draw:(i,c,ink)=>icon('back',c.x,c.y,ink)});
+  h+=foam(o,'tbB',[{l:''}],{x0:86,x1:304,c:74,t:44,bag:false,hs:1.05,pick:()=>{},draw:(i,c,ink)=>icon('pin',c.x-86,c.y,ink)+T(c.x-72,c.y-3,'Pickup · Lake Ave',13,{c:ink,w:500,a:'start'})+T(c.x-72,c.y+11,'Ready in ~8 min',10.5,{c:ink,op:.6,a:'start'})+icon('chev',c.x+84,c.y,ink)});
+  h+=foam(o,'tbC',[{l:''}],{x0:328,x1:372,c:74,shape:'circ',bag:false,hs:1.1,pick:()=>{},draw:(i,c,ink)=>icon('bag',c.x,c.y,ink)});
+  const b=o.G.tbC.C[0];o.bb=(o.bb||1)+(1-(o.bb||1))*.15;h+=`<g transform="translate(${b.x+15} ${b.y-15}) scale(${o.bb.toFixed(3)})"><circle r="9" fill="${P.acc}"/>${T(0,4,S.badge,11,{c:P.accInk,w:600})}</g>`;return h}
+// cup drawings
+function foamDraw(B,col){const cells=cellsOf(B,1.2);let h=`<g fill="${col}">`+B.map(b=>b.r>.8?`<circle cx="${b.x.toFixed(1)}" cy="${b.y.toFixed(1)}" r="${(b.r*.97).toFixed(1)}"/>`:'').join('')+'</g>';
+  B.forEach((b,i)=>{if(b.r<.8)return;const d=pth(cells[i]);h+=`<path d="${d}" fill="url(#fb)" opacity=".6"/><path d="${d}" fill="none" stroke="#b8946c" stroke-opacity=".3" stroke-width=".6"/>`});return h}
+function feed(F,N,spawn,s){let al=F.filter(b=>!b.die);for(let k=0;k<6&&al.length<N;k++){const b=spawn();b.r=0;b.f=rnd(.7,1.3);F.push(b);al.push(b)}for(let k=0;k<6&&al.length>N;k++){const i=Math.floor(Math.random()*al.length);al[i].die=true;al.splice(i,1)}F.forEach(b=>b.tr=b.die?0:s*b.f);for(let i=F.length-1;i>=0;i--)if(F[i].die&&F[i].r<.5)F.splice(i,1);spring(F,.14,.7)}
+function sideCup(o,cx,bot,sc,id){const S=o.S,wT=150*sc,wB=108*sc,top=bot-200*sc,H=bot-top,ft=FOAM[S.foam][1],e=.18+.05*S.shots,s=MILK[S.milk][2]*.65,fy1=top+H*ft;o.F=o.F||[];
+  feed(o.F,Math.round(1.1*wT*(H*ft)/(s*s*2.6)),()=>({x:rnd(cx-wT/2,cx+wT/2),y:rnd(top,fy1)}),s);relax(o.F,{cx,cy:(top+fy1)/2,grav:.004,ov:.86,rect:[cx-wT/2,top-4,cx+wT/2,fy1+6]});
+  const L=cx-wT/2,R=cx+wT/2,l=cx-wB/2,r=cx+wB/2,yAt=f=>bot-H*f,xl=y=>l+(L-l)*(bot-y)/H,xr=y=>r+(R-r)*(bot-y)/H,band=(f0,f1,fill)=>{const a=yAt(f0),b=yAt(f1);return`<path d="M${xl(a)},${a}L${xr(a)},${a}L${xr(b)},${b}L${xl(b)},${b}Z" fill="${fill}"/>`};
+  return`<clipPath id="${id}"><path d="M${L+2},${top}L${R-2},${top}L${r-2},${bot-2}L${l+2},${bot-2}Z"/></clipPath><g clip-path="url(#${id})">`+band(0,e,'url(#esp)')+band(e,1-ft,'url(#mlk)')+`<rect x="${L}" y="${top}" width="${wT}" height="${H*ft+3}" fill="${MILK[S.milk][3]}"/>`+foamDraw(o.F.filter(b=>b.r>.6),MILK[S.milk][3])+'</g>'+
+    `<path d="M${L},${top}L${R},${top}L${r},${bot}L${l},${bot}Z" fill="url(#gls)" stroke="rgba(255,255,255,.7)" stroke-width="1.4"/>`}
+// bottom: − qty + and Hold to add share walls; holding fills the hero bubble with light (W9 "pressure")
+function bottom(o,y,t){const S=o.S,hk='bt3';
+  if(o.hov===hk&&o.down&&!S.added){S.hold+=1/60/.7;if(S.hold>=1){S.hold=0;S.added=1.6;S.badge++;o.bb=1.5;o.toast=2.6}}else S.hold=Math.max(0,S.hold-.06);S.added=Math.max(0,S.added-1/60);
+  return foam(o,'bt',[{l:'−',w:1},{l:String(S.qty),w:1,fill:P.bag},{l:'+',w:1},{l:'',w:5.2,fill:P.hero,t:58}],{x0:18,x1:372,c:y,t:46,shape:'pill',bag:false,hs:1.1,ov:.97,
+    draw:(i,c,ink,sel,hv)=>{if(i<3)return T(c.x,c.y+(i===1?5:6),i===1?String(S.qty):i?'+':'−',i===1?15:19,{c:ink,w:i===1?600:300});
+      const a=S.added?1:S.hold;let s=a>0?`<clipPath id="hc${o.el.id}"><path d="${pth(o.G.bt.polys[3])}"/></clipPath><ellipse cx="${c.x}" cy="${c.y}" rx="${c.pw*.55*a+10}" ry="${c.ph*.9*a+6}" fill="url(#aura)" opacity="${Math.min(1,a*1.2)}" clip-path="url(#hc${o.el.id})"/>`:'';
+      const dark=a>.55||hv>.5;return s+T(c.x,c.y+5.5,S.added?'Added to order':S.hold>0?'Keep holding':'Hold to add · $'+total(S).toFixed(2),15,{c:dark?P.hoverInk:P.heroInk,w:500})},
+    pick:i=>{if(i===0)S.qty=Math.max(1,S.qty-1);if(i===2)S.qty=Math.min(9,S.qty+1)},sel:-1})}
+
+/* ================= A ================= */
+const A=view(document.getElementById('a'));
+function drawA(t){const o=A,S=o.S;o.HIT=[];let h=DEFS+status()+topbar(o);
+  // hero bubble holding the cup, with price & calories as satellites sharing its wall
+  h+=foam(o,'hero',[{l:'',w:1}],{x0:76,x1:314,c:232,shape:'circ',bag:false,fill:P.hero,hs:1.03,pick:()=>{},draw:()=>''});
+  {const c=o.G.hero.C[0];h+=`<clipPath id="hA"><circle cx="${c.x}" cy="${c.y}" r="${c.r-1}"/></clipPath><g clip-path="url(#hA)">${sideCup(o,c.x,c.y+86,[.7,.78,.86][S.size],'cupA')}</g>`;
+    const sat=[{a:-28,r:40,l:'$'+total(S).toFixed(2),s:'total'},{a:22,r:32,l:'140',s:'cal'}];sat.forEach((q,i)=>{const R=c.r+q.r*.72,x=c.x+Math.cos(q.a*Math.PI/180)*R,y=c.y+Math.sin(q.a*Math.PI/180)*R;
+      h+=foam(o,'sat'+i,[{l:q.l,s:q.s}],{x0:x-q.r,x1:x+q.r,c:y,shape:'circ',bag:false,fs:i?14:15,pick:()=>{}})})}
+  h+=T(24,374,'Cappuccino',34,{c:P.ink,w:300,a:'start'})+T(24,394,'Espresso, steamed milk, a deep cap of foam',12.5,{c:P.dim,a:'start'});
+  h+=foam(o,'sz',SIZE.map(s=>({l:s[1],s:s[2]?'+$'+s[2].toFixed(2):s[0]})),{x0:18,x1:372,c:430,t:44,sel:S.size,pick:i=>S.size=i});
+  h+=head(26,474,'Customize');
+  // customise column: petals stacked like the W9 sidebar; the open one grows and shows its own foam row
+  const rows=[['milk','Milk',MILK[S.milk][0]+(MILK[S.milk][1]?' · +$0.70':'')],['shots','Espresso',S.shots+' shots'],['foam','Foam',FOAM[S.foam][0]],['temp','Temperature',TEMP[S.temp]],['sweet','Vanilla',SWEET[S.sweet]]];
+  o.op=o.op||{};rows.forEach(r=>{o.op[r[0]]=o.op[r[0]]||S0(0);st(o.op[r[0]],S.open===r[0]?1:0,.14,.66)});
+  const items=rows.map(r=>({l:r[1],v:r[2],w:1+1.15*o.op[r[0]].x,t:354}));
+  h+=foam(o,'cu',items,{axis:'y',y0:484,y1:756,c:195,shape:'pill',sel:-1,hs:1.03,pick:i=>S.open=S.open===rows[i][0]?'':rows[i][0],
+    draw:(i,c,ink)=>{const k=rows[i][0],a=o.op[k].x,top=c.y-c.ph/2;let s=T(40,top+25,rows[i][1],14,{c:ink,w:500,a:'start'})+T(350,top+25,rows[i][2],13,{c:ink,op:.65,a:'end'});return s}});
+  rows.forEach(([k],i)=>{const a=o.op[k].x;if(a<.35)return;const c=o.G.cu.C[i],yy=c.y-c.ph/2+66;let opts,sel,pick,hs=34;
+    if(k==='milk'){opts=MILK.map(m=>({l:m[0]}));sel=S.milk;pick=j=>S.milk=j}if(k==='shots'){opts=['1','2','3','4'].map(l=>({l}));sel=S.shots-1;pick=j=>S.shots=j+1}
+    if(k==='foam'){opts=FOAM.map((f,j)=>({l:f[0],t:[28,36,44][j]}));sel=S.foam;pick=j=>S.foam=j}if(k==='temp'){opts=TEMP.map(l=>({l}));sel=S.temp;pick=j=>S.temp=j}if(k==='sweet'){opts=SWEET.map(l=>({l}));sel=S.sweet;pick=j=>S.sweet=j}
+    h+=`<g opacity="${clamp((a-.35)/.65,0,1).toFixed(3)}">`+foam(o,'op'+k,opts,{x0:36,x1:354,c:yy,t:hs,sel,pick,bag:false,fill:P.bag,fs:13})+'</g>'});
+  h+=bottom(o,804,t);o.el.innerHTML=h}
+
+/* ================= B ================= */
+const B=view(document.getElementById('b'));B.F2=[];
+function rowsB(o,y0){const S=o.S;let h='';const R=(y,l)=>lbl(o,y,l);
+  h+=T(26,y0,'Cappuccino',30,{c:P.ink,w:300,a:'start'})+T(364,y0,'$'+total(S).toFixed(2),24,{c:P.ink,w:300,a:'end'})+T(26,y0+22,`${SIZE[S.size][1]} · ${MILK[S.milk][0]} · ${S.shots} shots · ${TEMP[S.temp]}`,12,{c:P.dim,a:'start'});
+  let y=y0+60;
+  h+=R(y,'Size')+foam(o,'sz',SIZE.map(s=>({l:s[1],s:s[2]?'+$'+s[2].toFixed(2):''})),{x0:92,x1:368,c:y,t:42,sel:S.size,pick:i=>S.size=i});y+=60;
+  h+=R(y,'Milk')+foam(o,'mk',MILK.map(m=>({l:m[0]})),{x0:92,x1:368,c:y,t:38,sel:S.milk,pick:i=>S.milk=i});y+=60;
+  h+=R(y,'Foam')+foam(o,'fm',FOAM.map((f,i)=>({l:f[0],t:[34,38,42][i]})),{x0:92,x1:368,c:y,t:38,sel:S.foam,pick:i=>S.foam=i});y+=60;
+  h+=R(y,'Shots')+foam(o,'st',['1','2','3','4'].map(l=>({l})),{x0:92,x1:368,c:y,shape:'circ',r:20,ov:.97,sel:S.shots-1,pick:i=>S.shots=i+1});y+=60;
+  h+=R(y,'Temp')+foam(o,'tp',TEMP.map(l=>({l})),{x0:92,x1:368,c:y,t:36,sel:S.temp,pick:i=>S.temp=i,fs:12.5});return h}
+function drawB(t){const o=B,S=o.S;o.HIT=[];let h=DEFS+status()+topbar(o);
+  o.cs=o.cs||S0(1);const cs=st(o.cs,[.88,1,1.1][S.size],.12,.7),cx=195,cy=236,R0=112*cs,Rl=R0*.74,fR=Rl*[.62,.85,.99][S.foam],s=MILK[S.milk][2];
+  feed(o.F2,Math.min(200,Math.round(1.2*fR*fR/(s*s))),()=>{const a=rnd(0,TAU),d=Math.sqrt(Math.random())*fR*.85;return{x:cx+Math.cos(a)*d,y:cy+Math.sin(a)*d}},s);
+  if(o.m&&Math.hypot(o.m[0]-cx,o.m[1]-cy)<Rl)o.F2.forEach(b=>{const dx=b.x-o.m[0],dy=b.y-o.m[1],d=Math.hypot(dx,dy);if(d<28&&d>.1){b.x+=dx/d*(28-d)*.12;b.y+=dy/d*(28-d)*.12}});
+  relax(o.F2,{cx,cy,R:fR,grav:.004,ov:.86,cin:.35,it:2});
+  h+=`<circle cx="${cx}" cy="${cy}" r="${R0+14}" fill="${P.bag}"/><circle cx="${cx}" cy="${cy}" r="${R0}" fill="#f3ebe2"/><circle cx="${cx}" cy="${cy}" r="${R0*.86}" fill="#fbf6ef"/><circle cx="${cx}" cy="${cy}" r="${Rl}" fill="url(#cr)"/>`+foamDraw(o.F2.filter(b=>b.r>.6),MILK[S.milk][3]);
+  h+=rowsB(o,410)+bottom(o,800,t);o.el.innerHTML=h}
+
+/* ================= D ================= */
+const D4=view(document.getElementById('d'));D4.FF=[];
+function drawD(t){const o=D4,S=o.S;o.HIT=[];const s=MILK[S.milk][2]*2.3,dens=[.55,.8,1.05][S.foam];
+  feed(o.FF,Math.round(dens*390*380/(s*s*2.9)),()=>({x:rnd(0,390),y:rnd(0,370)}),s);
+  if(o.m&&o.m[1]<380)o.FF.forEach(b=>{const dx=b.x-o.m[0],dy=b.y-o.m[1],d=Math.hypot(dx,dy);if(d<50&&d>.1){b.x+=dx/d*(50-d)*.1;b.y+=dy/d*(50-d)*.1}});
+  relax(o.FF,{cx:195,cy:190,grav:.0008,ov:.86,rect:[-30,-30,420,390],it:2});
+  let h=DEFS+`<clipPath id="ffc"><rect width="390" height="400"/></clipPath><g clip-path="url(#ffc)"><rect width="390" height="400" fill="url(#cr)"/>`+foamDraw(o.FF.filter(b=>b.r>.6),MILK[S.milk][3])+'</g>'+`<rect y="300" width="390" height="100" fill="url(#fade)"/><linearGradient id="scD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a160c" stop-opacity=".7"/><stop offset="1" stop-color="#2a160c" stop-opacity="0"/></linearGradient><rect width="390" height="150" fill="url(#scD)"/>`+status()+topbar(o);
+  h+=rowsB(o,410)+bottom(o,800,t);o.el.innerHTML=h}
+
+/* ================= C ================= */
+const C3=view(document.getElementById('c'));C3.O=[];C3.lastTab=-1;const TABS=['Size','Milk','Shots','Foam','Sweet'];
+function opts(S,tab){if(tab===0)return{sel:S.size,set:i=>S.size=i,items:SIZE.map((s,i)=>({l:s[1],s:s[2]?'+$'+s[2].toFixed(2):'',r:44+i*10}))};
+  if(tab===1)return{sel:S.milk,set:i=>S.milk=i,items:MILK.map(m=>({l:m[0],s:m[1]?'+$0.70':'',r:50}))};
+  if(tab===2)return{sel:S.shots-1,set:i=>S.shots=i+1,items:['1','2','3','4'].map((l,i)=>({l:l+(i?' shots':' shot'),s:i>1?'+$'+((i-1)*.9).toFixed(2):'',r:38+i*6}))};
+  if(tab===3)return{sel:S.foam,set:i=>S.foam=i,items:FOAM.map((f,i)=>({l:f[0],s:'',r:40+i*14}))};
+  return{sel:S.sweet,set:i=>S.sweet=i,items:SWEET.map((l,i)=>({l,s:i?'+$0.60':'',r:40+i*5}))}}
+function drawC(t){const o=C3,S=o.S;o.HIT=[];let h=DEFS+status()+topbar(o);
+  h+=T(195,138,'Cappuccino',30,{c:P.ink,w:300})+T(195,160,`${SIZE[S.size][1]} · ${MILK[S.milk][0]} · ${S.shots} shots · ${FOAM[S.foam][0]} foam`,12.5,{c:P.dim});
+  h+=`<ellipse cx="195" cy="${388}" rx="80" ry="8" fill="#5a3d2e" opacity=".18"/>`+sideCup(o,195,384,[.92,1,1.07][S.size],'cupC');
+  h+=foam(o,'tab',TABS.map(l=>({l})),{x0:30,x1:360,c:448,shape:'circ',ov:.94,sel:S.tab,pick:i=>S.tab=i,fs:12.5});
+  const O=opts(S,S.tab);if(o.lastTab!==S.tab){o.lastTab=S.tab;o.O=O.items.map((it,i)=>({x:195+Math.cos(i*2.1)*40,y:620+Math.sin(i*2.1)*40,r:2,tr:it.r,h:S0(0),l:S0(0)}))}
+  O.items.forEach((it,i)=>{const b=o.O[i],hv=o.hov==='ans'+i;b.tr=it.r*(hv?(o.down?.92:1.12):1);st(b.h,hv&&i!==O.sel?1:0,.16,.64);st(b.l,i===O.sel?1:0,.16,.64)});spring(o.O,.16,.7);relax(o.O,{cx:195,cy:622,grav:.03,ov:.9});
+  // bag around the answers
+  {const pts=[];o.O.forEach(b=>{for(let k=0;k<24;k++){const a=k/24*TAU;pts.push([b.x+(b.r+6)*Math.cos(a),b.y+(b.r+6)*Math.sin(a)])}});h+=`<path d="${pth(hull(pts))}" fill="${P.bag}" stroke="${P.bag}" stroke-width="10" stroke-linejoin="round"/>`}
+  const cells=o.O.map((b,i)=>cell2(o.O,i,2.6));o.O.forEach((b,i)=>{const it=O.items[i],d=pth(cells[i]),sel=b.l.x,hv=b.h.x;h+=`<path d="${d}" fill="${P.cell}"/>`+(hv>.01?`<path d="${d}" fill="${P.hover}" opacity="${hv.toFixed(3)}"/>`:'')+(sel>.01?`<path d="${d}" fill="${P.acc}" opacity="${sel.toFixed(3)}"/>`:'');
+    const ink=sel>.5?P.accInk:hv>.5?P.hoverInk:P.ink;h+=T(b.x,b.y+(it.s?0:5),it.l,clamp(b.r*.28,12,16),{c:ink,w:sel>.5?500:400})+(it.s?T(b.x,b.y+16,it.s,11,{c:ink,op:.6}):'');o.HIT.push({poly:cells[i],key:'ans'+i,down:()=>O.set(i)})});
+  if(S.tab<4)h+=foam(o,'nx',[{l:'−',w:1},{l:String(S.qty),w:1,fill:P.bag},{l:'+',w:1},{l:'Next: '+TABS[S.tab+1]+'  →',w:5.2,fill:P.hero,ink:P.heroInk,t:58}],{x0:18,x1:372,c:804,t:46,bag:false,hs:1.1,sel:-1,ov:.97,
+    pick:i=>{if(i===0)S.qty=Math.max(1,S.qty-1);if(i===2)S.qty=Math.min(9,S.qty+1);if(i===3)S.tab++},fs:15});
+  else h+=bottom(o,804,t);
+  o.el.innerHTML=h}
+function heroLit(o,cx,cy,R0,Rl,fR,s,t){const V=1;return heroLitRaw(o,cx,cy,R0,Rl,fR,s,t).replace(/id="(\w+)"/g,(m,k)=>`id="${k}_${o.el.id}"`).replace(/url\(#(\w+)\)/g,(m,k)=>['cr','fb','esp','mlk','gls','aura','fade'].includes(k)?m:`url(#${k}_${o.el.id})`)}
+function heroLitRaw(o,cx,cy,R0,Rl,fR,s,t){const V=1;const F=o.F2.filter(b=>b.r>.6),id='hv';
+  if(false)return`<circle cx="${cx}" cy="${cy}" r="${R0+14}" fill="${P.bag}"/><circle cx="${cx}" cy="${cy}" r="${R0}" fill="#f3ebe2"/><circle cx="${cx}" cy="${cy}" r="${R0*.86}" fill="#fbf6ef"/><circle cx="${cx}" cy="${cy}" r="${Rl}" fill="url(#cr)"/>`+foamDraw(F,MILK[o.S.milk][3]);
+  let h=`<defs><radialGradient id="cer2" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#fffdf9"/><stop offset=".7" stop-color="#f1e7dc"/><stop offset="1" stop-color="#cdb9a7"/></radialGradient>
+   <radialGradient id="wall" cx=".5" cy=".5" r=".5"><stop offset=".82" stop-color="#fbf5ee"/><stop offset="1" stop-color="#d9c7b5"/></radialGradient>
+   <radialGradient id="crm2" cx=".46" cy=".42" r=".6"><stop offset="0" stop-color="#c08a52"/><stop offset=".55" stop-color="#7a4624"/><stop offset="1" stop-color="#2e170a"/></radialGradient>
+   <filter id="b1"><feGaussianBlur stdDeviation="1"/></filter><filter id="b3"><feGaussianBlur stdDeviation="3"/></filter><filter id="b8"><feGaussianBlur stdDeviation="8"/></filter><filter id="b16"><feGaussianBlur stdDeviation="16"/></filter>
+   <radialGradient id="lt" cx=".3" cy=".25" r=".8"><stop offset="0" stop-color="#ffe7c8" stop-opacity=".55"/><stop offset="1" stop-color="#ffe7c8" stop-opacity="0"/></radialGradient>
+   <radialGradient id="sf" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".72"/><stop offset=".75" stop-color="#fff" stop-opacity=".88"/><stop offset="1" stop-color="#fff" stop-opacity="1"/></radialGradient>
+   <radialGradient id="gw" cx=".45" cy=".4" r=".55"><stop offset="0" stop-color="#fffaf2" stop-opacity=".95"/><stop offset=".7" stop-color="#fff3e2" stop-opacity=".55"/><stop offset="1" stop-color="#fff3e2" stop-opacity=".1"/></radialGradient>
+   <radialGradient id="mk" cx=".5" cy=".5" r=".5"><stop offset=".45" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient><mask id="dof"><circle cx="${cx-10}" cy="${cy-6}" r="${Rl}" fill="url(#mk)"/></mask>
+   <clipPath id="lq"><circle cx="${cx}" cy="${cy}" r="${Rl}"/></clipPath></defs>`;
+  // saucer + cup with real light: soft shadow, rim highlight, inner wall falloff
+  h+=`<ellipse cx="${cx+8}" cy="${cy+26}" rx="${R0+24}" ry="${R0+12}" fill="#3b2416" opacity=".28" filter="url(#b16)"/><circle cx="${cx}" cy="${cy}" r="${R0+16}" fill="url(#cer2)"/><circle cx="${cx}" cy="${cy}" r="${R0+16}" fill="url(#lt)"/>`;
+  h+=`<ellipse cx="${cx+4}" cy="${cy+8}" rx="${R0+2}" ry="${R0}" fill="#5a3a24" opacity=".25" filter="url(#b8)"/><rect x="${cx+R0*.86}" y="${cy-11}" width="${R0*.34}" height="22" rx="11" fill="url(#cer2)"/><circle cx="${cx}" cy="${cy}" r="${R0}" fill="url(#cer2)"/><circle cx="${cx}" cy="${cy}" r="${R0*.9}" fill="url(#wall)"/>`;
+  h+=`<circle cx="${cx}" cy="${cy}" r="${Rl}" fill="url(#crm2)"/>`;
+  const cells=cellsOf(F,1),mc=MILK[o.S.milk][3];let fm='';
+  if(V===1){// membrane: thin bright walls, crema glowing through the cells
+    fm+=`<g fill="${mc}" opacity=".42">`+F.map(b=>`<circle cx="${b.x.toFixed(1)}" cy="${b.y.toFixed(1)}" r="${(b.r).toFixed(1)}"/>`).join('')+'</g>';
+    let walls='';F.forEach((b,i)=>walls+=`<path d="${pth(cells[i])}"/>`);fm+=`<g fill="none" stroke="#fffaf2" stroke-width="3" opacity=".45" filter="url(#b3)">${walls}</g><g fill="none" stroke="#fffdf8" stroke-width="1.3" opacity=".95">${walls}</g>`;
+    F.forEach(b=>{if(b.r>5)fm+=`<ellipse cx="${(b.x-b.r*.35).toFixed(1)}" cy="${(b.y-b.r*.4).toFixed(1)}" rx="${(b.r*.28).toFixed(1)}" ry="${(b.r*.14).toFixed(1)}" fill="#fff" opacity=".7" transform="rotate(-25 ${(b.x-b.r*.35).toFixed(1)} ${(b.y-b.r*.4).toFixed(1)})"/>`})}
+  if(V===2){// soft focus: sharp in the middle, melting at the edge, warm light from the top left
+    let cs='';F.forEach((b,i)=>cs+=`<path d="${pth(cells[i])}" fill="url(#sf)"/>`);const base=`<g fill="${mc}">`+F.map(b=>`<circle cx="${b.x.toFixed(1)}" cy="${b.y.toFixed(1)}" r="${(b.r*.98).toFixed(1)}"/>`).join('')+'</g>'+`<g>${cs}</g><g fill="none" stroke="#c9a57f" stroke-opacity=".28" stroke-width=".7">${F.map((b,i)=>`<path d="${pth(cells[i])}"/>`).join('')}</g>`;
+    fm+=`<g filter="url(#b3)">${base}</g><g mask="url(#dof)">${base}</g><circle cx="${cx}" cy="${cy}" r="${Rl}" fill="url(#lt)"/>`}
+  if(V===3){// glow: each bubble is a small light, the whole cap blooms
+    let gl='';F.forEach(b=>gl+=`<circle cx="${b.x.toFixed(1)}" cy="${b.y.toFixed(1)}" r="${(b.r*1.02).toFixed(1)}" fill="url(#gw)"/>`);
+    fm+=`<g filter="url(#b8)" opacity=".7">${gl}</g><g filter="url(#b1)">${gl}</g>`}
+  h+=`<g clip-path="url(#lq)">${fm}<circle cx="${cx}" cy="${cy}" r="${Rl}" fill="none" stroke="#2a1508" stroke-opacity=".4" stroke-width="7" filter="url(#b3)"/></g>`;
+  h+=`<path d="M${cx-R0*.78},${cy-R0*.42} A${R0*.9},${R0*.9} 0 0 1 ${cx-R0*.2},${cy-R0*.86}" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".75" filter="url(#b1)"/>`;
+  return h}
+
+/* ===================== keeping the foam: new pieces ===================== */
+{const k=new URLSearchParams(location.hash.slice(1)).get('only');if(k){document.body.classList.add('one');document.querySelector(`.col.n[data-k="${k}"]`).classList.add('on')}}
+const smoothHull=(pts,k=2)=>{let H=hull(pts);for(let it=0;it<k;it++){const q=[];H.forEach((p,j)=>{const nx=H[(j+1)%H.length];q.push([p[0]*.75+nx[0]*.25,p[1]*.75+nx[1]*.25],[p[0]*.25+nx[0]*.75,p[1]*.25+nx[1]*.75])});H=q}return H};
+function paintCell(d,hv,sl,fill){return`<path d="${d}" fill="${fill||P.cell}"/>`+(hv>.01?`<path d="${d}" fill="${P.hover}" opacity="${hv.toFixed(3)}"/>`:'')+(sl>.01?`<path d="${d}" fill="${P.acc}" opacity="${sl.toFixed(3)}"/>`:'')}
+const inkOf=(hv,sl)=>sl>.5?P.accInk:hv>.5?P.hoverInk:P.ink;
+/* Make room (W9 expanded bar): the touched petal takes width from its neighbours; the bag never changes length */
+function makeRoom(o,key,items,x0,x1,y,h,sel,pick){const n=items.length,g=o.G[key]||(o.G[key]={w:items.map(()=>S0(1)),h:items.map(()=>S0(0)),l:items.map((_,i)=>S0(i===sel?1:0))});
+  const hi=items.findIndex((_,i)=>o.hov===key+i),pr=hi>=0&&o.down&&o.dk===key+hi;
+  items.forEach((_,i)=>{st(g.w[i],i===hi?(pr?1.38:1.22):(i===sel?1.08:1),.16,.6);st(g.h[i],i===hi&&i!==sel?1:0,.18,.62);st(g.l[i],i===sel?1:0,.18,.62)});
+  const W=g.w.reduce((a,q)=>a+q.x,0),L=x1-x0;let x=x0;const C=items.map((_,i)=>{const wd=L*g.w[i].x/W,c={x:x+wd/2,y,pw:wd+6,ph:h*(i===hi?(pr?.98:1.04):1)};x+=wd;return c});
+  let out=`<rect x="${x0-5}" y="${y-h/2-5}" width="${L+10}" height="${h+10}" rx="${h/2+5}" fill="${P.bag}"/>`;
+  C.forEach((c,i)=>{const P0=cell2(C,i,2.4),d=pth(P0),it=items[i],ink=inkOf(g.h[i].x,g.l[i].x),grow=clamp((g.w[i].x-1)/.6,0,1);out+=paintCell(d,g.h[i].x,g.l[i].x);
+    out+=T(c.x,y+(it.s?-1:4.5),it.l,13.5+grow*2,{c:ink,w:g.l[i].x>.5?500:400})+(it.s?T(c.x,y+14,it.s,10.5,{c:ink,op:.6}):'');o.HIT.push({poly:P0,key:key+i,down:()=>pick(i)})});return out}
+/* Inflate (W9 collapsed rail): little dots; the touched one blows up, shoves its neighbours, the bag stretches round them */
+function dots(o,key,labels,x0,y,sel,pick,opt={}){const n=labels.length,r0=opt.r0||11,sp=opt.sp||31,g=o.G[key]||(o.G[key]={p:labels.map((_,i)=>S0(x0+r0+i*sp)),r:labels.map(()=>S0(r0)),h:labels.map(()=>S0(0)),l:labels.map((_,i)=>S0(i===sel?1:0))});
+  const hi=labels.findIndex((_,i)=>o.hov===key+i),pr=hi>=0&&o.down&&o.dk===key+hi,R=opt.big||22;
+  labels.forEach((_,i)=>{const d=hi<0?9:Math.abs(i-hi);st(g.r[i],i===hi?(pr?R*.94:R):(i===sel?(opt.selBig||r0+4):(d===1?r0+2:r0)),.14,.58);st(g.h[i],i===hi&&i!==sel?1:0,.18,.62);st(g.l[i],i===sel?1:0,.18,.62);
+    g.p[i].v+=(x0+r0+i*sp-g.p[i].x)*(i===hi?.12:.04)});
+  for(let i=0;i<n-1;i++){const want=(g.r[i].x+g.r[i+1].x)*.9,dd=g.p[i+1].x-g.p[i].x;if(dd<want){const ov=(want-dd)*.5;if(i!==hi)g.p[i].v-=ov*(i+1===hi?1:.5);if(i+1!==hi)g.p[i+1].v+=ov*(i===hi?1:.5)}}
+  labels.forEach((_,i)=>{g.p[i].v*=.72;g.p[i].x+=g.p[i].v});
+  const C=labels.map((_,i)=>({x:g.p[i].x,y,r:g.r[i].x}));const pts=[];C.forEach(c=>{for(let k=0;k<20;k++){const a=k/20*TAU;pts.push([c.x+(c.r+6)*Math.cos(a),c.y+(c.r+6)*Math.sin(a)])}});
+  let out=`<path d="${pth(smoothHull(pts))}" fill="${P.bag}"/>`;
+  C.forEach((c,i)=>{const P0=cell2(C,i,2.4),d=pth(P0),ink=inkOf(g.h[i].x,g.l[i].x),show=clamp((c.r-r0-1)/8,0,1);out+=paintCell(d,g.h[i].x,g.l[i].x);
+    if(show>.02)out+=`<g opacity="${show.toFixed(2)}">`+T(c.x,c.y+c.r*.28,labels[i],Math.max(9,c.r*.62),{c:ink,w:500})+'</g>';
+    o.HIT.push({poly:cpoly(c.x,c.y,Math.max(c.r+6,16),20),key:key+i,down:()=>pick(i)})});
+  return out}
+function cupTop(o,cx,cy,base){const S=o.S;o.F2=o.F2||[];o.cs=o.cs||S0(1);const cs=st(o.cs,[.88,1,1.1][S.size],.12,.7),R0=base*cs,Rl=R0*.74,fR=Rl*[.62,.85,.99][S.foam],s=MILK[S.milk][2];
+  feed(o.F2,Math.min(230,Math.round(1.35*fR*fR/(s*s))),()=>{const a=rnd(0,TAU),d=Math.sqrt(Math.random())*fR*.85;return{x:cx+Math.cos(a)*d,y:cy+Math.sin(a)*d}},s);
+  if(o.m&&Math.hypot(o.m[0]-cx,o.m[1]-cy)<Rl)o.F2.forEach(b=>{const dx=b.x-o.m[0],dy=b.y-o.m[1],d=Math.hypot(dx,dy);if(d<28&&d>.1){b.x+=dx/d*(28-d)*.12;b.y+=dy/d*(28-d)*.12}});
+  relax(o.F2,{cx,cy,R:fR,grav:.004,ov:.86,cin:.35,it:2});
+  return heroLit(o,cx,cy,R0,Rl,fR,s,0)}
+
+function toastSvg(o){o.toast=Math.max(0,(o.toast||0)-1/60);o.ts=o.ts||S0(0);st(o.ts,o.toast>0?1:0,.14,.62);const a=o.ts.x;if(a<.01)return'';const S=o.S,y=-40+92*a;
+  return`<g opacity="${Math.min(1,a*1.4).toFixed(2)}"><rect x="40" y="${y-24}" width="310" height="48" rx="24" fill="${P.hero}"/><circle cx="66" cy="${y}" r="12" fill="${P.acc}"/><path d="M60,${y}l4,4l8,-8" fill="none" stroke="${P.accInk}" stroke-width="2" stroke-linecap="round"/>`+T(88,y-3,'Added to your order',13.5,{c:P.heroInk,w:500,a:'start'})+T(88,y+13,`Cappuccino · ${SIZE[S.size][1]} · ${MILK[S.milk][0]}`,11.5,{c:P.heroInk,op:.6,a:'start'})+T(334,y+4.5,'View',13,{c:P.acc,w:500,a:'end'})+'</g>'}
+/* ---- 1 · rows stay aligned; touching a row is where it gets dramatic ---- */
+const N1=view(document.getElementById('p1'));
+function drawN1(t){const o=N1,S=o.S;o.HIT=[];let h=DEFS+status()+topbar(o)+cupTop(o,195,236,112);const y0=410;
+  h+=T(26,y0,'Cappuccino',30,{c:P.ink,w:300,a:'start'})+T(364,y0,'$'+total(S).toFixed(2),24,{c:P.ink,w:300,a:'end'})+T(26,y0+22,`${SIZE[S.size][1]} · ${MILK[S.milk][0]} · ${S.shots} shots · ${TEMP[S.temp]}`,12,{c:P.dim,a:'start'});
+  let y=y0+62;const R=(l)=>lbl(o,y,l);
+  h+=R('Size')+makeRoom(o,'sz',SIZE.map(s=>({l:s[1],s:s[2]?'+$'+s[2].toFixed(2):''})),96,364,y,42,S.size,i=>S.size=i);y+=60;
+  h+=R('Milk')+makeRoom(o,'mk',MILK.map(m=>({l:m[0]})),96,364,y,38,S.milk,i=>S.milk=i);y+=58;
+  h+=R('Foam')+makeRoom(o,'fm',FOAM.map(f=>({l:f[0]})),96,364,y,38,S.foam,i=>S.foam=i);y+=60;
+  h+=R('Shots')+dots(o,'st',['1','2','3','4'],100,y,S.shots-1,i=>S.shots=i+1,{r0:11,sp:30})+T(364,y+4.5,S.shots+' shots',13,{c:P.ink,a:'end'});y+=60;
+  h+=R('Temp')+dots(o,'tp',['Warm','Hot','X-hot'],100,y,S.temp,i=>S.temp=i,{r0:11,sp:30,big:30})+T(364,y+4.5,TEMP[S.temp],13,{c:P.ink,a:'end'});
+  h+=bottom(o,800,t)+toastSvg(o);o.el.innerHTML=h}
+
+/* ---- 2 · one question per screen: the progress rail is the W9 collapsed rail ---- */
+const N2=view(document.getElementById('p2'));N2.O=[];N2.last=-1;const Q=['What size?','Which milk?','How many shots?','How much foam?','Any vanilla?'];
+function drawN2(t){const o=N2,S=o.S;o.HIT=[];let h=DEFS+status()+topbar(o);
+  h+=dots(o,'stp',TABS,30,140,S.tab,i=>S.tab=i,{r0:7,sp:22,big:30,selBig:24});
+  h+=T(364,144,(S.tab+1)+' / 5',12.5,{c:P.dim,a:'end'});
+  h+=`<ellipse cx="195" cy="352" rx="70" ry="7" fill="#5a3d2e" opacity=".18"/>`+sideCup(o,195,348,[.82,.9,.97][S.size],'cupN2');
+  h+=T(195,412,Q[S.tab],30,{c:P.ink,w:300})+T(195,436,`${SIZE[S.size][1]} · ${MILK[S.milk][0]} · ${S.shots} shots · ${FOAM[S.foam][0]} foam`,12.5,{c:P.dim});
+  const O=opts(S,S.tab);if(o.last!==S.tab){o.last=S.tab;o.O=O.items.map((it,i)=>({x:195+Math.cos(i*2.1)*40,y:600+Math.sin(i*2.1)*40,r:2,tr:it.r,h:S0(0),l:S0(0)}))}
+  O.items.forEach((it,i)=>{const b=o.O[i],hv=o.hov==='ans'+i,pr=hv&&o.down;b.tr=it.r*(pr?1.32:hv?1.2:i===O.sel?1.08:1);st(b.h,hv&&i!==O.sel?1:0,.16,.64);st(b.l,i===O.sel?1:0,.16,.64)});
+  spring(o.O,.16,.62);relax(o.O,{cx:195,cy:600,grav:.03,ov:.9});
+  const pts=[];o.O.forEach(b=>{for(let k=0;k<24;k++){const a=k/24*TAU;pts.push([b.x+(b.r+6)*Math.cos(a),b.y+(b.r+6)*Math.sin(a)])}});h+=`<path d="${pth(smoothHull(pts))}" fill="${P.bag}"/>`;
+  const cells=o.O.map((b,i)=>cell2(o.O,i,2.6));o.O.forEach((b,i)=>{const it=O.items[i];h+=paintCell(pth(cells[i]),b.h.x,b.l.x);const ink=inkOf(b.h.x,b.l.x);
+    h+=T(b.x,b.y+(it.s?0:5),it.l,clamp(b.r*.28,12,17),{c:ink,w:b.l.x>.5?500:400})+(it.s?T(b.x,b.y+16,it.s,11,{c:ink,op:.6}):'');o.HIT.push({poly:cells[i],key:'ans'+i,down:()=>O.set(i)})});
+  if(S.tab<4)h+=foam(o,'nx',[{l:'−',w:1},{l:String(S.qty),w:1,fill:P.bag},{l:'+',w:1},{l:'Next  →',w:5.2,fill:P.hero,ink:P.heroInk,t:58}],{x0:18,x1:372,c:800,t:46,bag:false,hs:1.1,sel:-1,ov:.97,
+    pick:i=>{if(i===0)S.qty=Math.max(1,S.qty-1);if(i===2)S.qty=Math.min(9,S.qty+1);if(i===3)S.tab++},fs:15});
+  else h+=bottom(o,800,t);h+=toastSvg(o);o.el.innerHTML=h}
+
+/* ---- 3 · quiet summary list; a row opens downward in place, so the cup above answers live ---- */
+const N3=view(document.getElementById('p3'));N3.open='foam';
+const CATS=[['size','Size'],['milk','Milk'],['shots','Espresso'],['foam','Foam'],['sweet','Vanilla']];
+function drawN3(t){const o=N3,S=o.S;o.HIT=[];let h=DEFS+status()+topbar(o)+cupTop(o,195,206,90);
+  h+=T(26,352,'Cappuccino',30,{c:P.ink,w:300,a:'start'})+T(364,352,'$'+total(S).toFixed(2),24,{c:P.ink,w:300,a:'end'});
+  const val={size:SIZE[S.size][1],milk:MILK[S.milk][0]+(MILK[S.milk][1]?' · +$0.70':''),shots:S.shots+' shots',foam:FOAM[S.foam][0],sweet:SWEET[S.sweet]};
+  o.op=o.op||{};CATS.forEach(([k])=>{o.op[k]=o.op[k]||S0(k===o.open?1:0);st(o.op[k],o.open===k?1:0,.1,.74)});
+  const items=CATS.map(([k,l])=>({l,w:1+.88*o.op[k].x,t:342,nohv:o.op[k].x>.25}));
+  h+=foam(o,'sum',items,{axis:'y',y0:376,y1:736,c:195,shape:'pill',sel:-1,hs:1.02,ov:.97,rr:26,
+    pick:i=>{const k=CATS[i][0];o.open=o.open===k?'':k},
+    draw:(i,c,ink)=>{const k=CATS[i][0],a=o.op[k].x,top=c.y-c.ph/2,yy=a>.05?top+27:c.y+5;
+      return T(44,yy,CATS[i][1],14,{c:ink,w:500,a:'start'})+T(326,yy,val[k],13.5,{c:ink,op:.7,a:'end'})+`<g transform="rotate(${(a*90).toFixed(1)} 344 ${yy-5})"><path d="M341,${yy-10}l5,5l-5,5" fill="none" stroke="${ink}" stroke-width="1.5" stroke-linecap="round" opacity=".6"/></g>`}});
+  CATS.forEach(([k],i)=>{const a=o.op[k].x;if(a<.4)return;const c=o.G.sum.C[i],yy=c.y-c.ph/2+70,op=clamp((a-.4)/.6,0,1);let row='';
+    if(k==='size')row=makeRoom(o,'o'+k,SIZE.map(x=>({l:x[1],s:x[2]?'+$'+x[2].toFixed(2):''})),40,350,yy,40,S.size,j=>S.size=j);
+    if(k==='milk')row=makeRoom(o,'o'+k,MILK.map(m=>({l:m[0]})),40,350,yy,36,S.milk,j=>S.milk=j);
+    if(k==='foam')row=makeRoom(o,'o'+k,FOAM.map(f=>({l:f[0]})),40,350,yy,36,S.foam,j=>S.foam=j);
+    if(k==='sweet')row=makeRoom(o,'o'+k,SWEET.map(l=>({l})),40,350,yy,36,S.sweet,j=>S.sweet=j);
+    if(k==='shots')row=dots(o,'o'+k,['1','2','3','4'],46,yy,S.shots-1,j=>S.shots=j+1,{r0:12,sp:32,big:21});
+    h+=`<g opacity="${op.toFixed(3)}">${row}</g>`});
+  h+=bottom(o,800,t)+toastSvg(o);o.el.innerHTML=h}
+/* ---- A · the cup is the hero bubble; the open choice blooms around it as satellites sharing its wall ---- */
+const OPTS={size:S=>({sel:S.size,set:i=>S.size=i,items:SIZE.map((x,i)=>({l:x[1],s:x[2]?'+$'+x[2].toFixed(2):'',r:30+i*6}))}),
+  milk:S=>({sel:S.milk,set:i=>S.milk=i,items:MILK.map(m=>({l:m[0],s:m[1]?'+$0.70':'',r:33}))}),
+  shots:S=>({sel:S.shots-1,set:i=>S.shots=i+1,items:['1','2','3','4'].map((l,i)=>({l,s:'',r:22+i*4}))}),
+  foam:S=>({sel:S.foam,set:i=>S.foam=i,items:FOAM.map((f,i)=>({l:f[0],s:'',r:27+i*9}))}),
+  sweet:S=>({sel:S.sweet,set:i=>S.sweet=i,items:SWEET.map((l,i)=>({l:i?l.replace(' pumps','').replace(' pump',''):'None',s:i?'pump'+(i>1?'s':''):'',r:24+i*4}))})};
+const N4=view(document.getElementById('p4'));N4.open='foam';N4.sat=[];N4.cur='';
+function drawN4(t){const o=N4,S=o.S;o.HIT=[];const cx=195,cy=232;let h=DEFS+status()+topbar(o)+cupTop(o,cx,cy,96);
+  const Rs=(96*(o.cs?o.cs.x:1))+16;// saucer radius
+  if(o.cur!==o.open){o.cur=o.open;o.sat.forEach(b=>b.die=true);if(o.open){const O=OPTS[o.open](S),n=O.items.length,span=n<4?118:150;
+      O.items.forEach((it,i)=>{const a=(180+span/2-span*(n===1?.5:i/(n-1)))*Math.PI/180;o.sat.push({a,r:0,base:it.r,i,h:S0(0),l:S0(0),dl:i*.06})})}}
+  const O=o.open?OPTS[o.open](S):null;const C=[{x:cx,y:cy,r:Rs}];
+  o.sat.forEach(b=>{b.dl-=1/60;const tg=b.die||b.dl>0?0:b.base*(o.hov==='sat'+b.i&&!b.die?(o.down?1.08:1.12):b.i===O?.sel?1.06:1);b.r+=(tg-b.r)*.12;
+    if(!b.die){st(b.h,o.hov==='sat'+b.i&&b.i!==O.sel?1:0,.16,.64);st(b.l,b.i===O.sel?1:0,.16,.64)}const R=Rs+b.r*.72;b.x=cx+Math.cos(b.a+Math.PI/2)*R*-1;b.y=cy+Math.sin(b.a+Math.PI/2)*R*-1});
+  o.sat=o.sat.filter(b=>!(b.die&&b.r<.6));
+  // satellites sit on the left, bottom and right of the saucer (angles measured from the top)
+  o.sat.forEach(b=>{const ang=b.a,R=Rs+b.r*.72;b.x=cx+Math.sin(ang)*R;b.y=cy-Math.cos(ang)*R;C.push(b)});
+  o.sat.forEach((b,k)=>{if(b.r<1)return;const P0=cell2(C,k+1,2.4),d=pth(P0),it=O&&!b.die?O.items[b.i]:null;h+=paintCell(d,b.h.x,b.l.x);
+    if(it&&b.r>12){const ink=inkOf(b.h.x,b.l.x);h+=T(b.x,b.y+(it.s?0:4.5),it.l,clamp(b.r*.36,11,15),{c:ink,w:b.l.x>.5?500:400})+(it.s?T(b.x,b.y+13,it.s,9.5,{c:ink,op:.6}):'');o.HIT.push({poly:P0,key:'sat'+b.i,down:()=>O.set(b.i)})}});
+  h+=T(26,488,'Cappuccino',30,{c:P.ink,w:300,a:'start'})+T(364,488,'$'+total(S).toFixed(2),24,{c:P.ink,w:300,a:'end'});
+  const val={size:SIZE[S.size][1],milk:MILK[S.milk][0],shots:S.shots+' shots',foam:FOAM[S.foam][0],sweet:SWEET[S.sweet]};
+  h+=foam(o,'sum',CATS.map(([k,l])=>({l,t:342})),{axis:'y',y0:506,y1:762,c:195,shape:'pill',sel:CATS.findIndex(c=>c[0]===o.open),hs:1.02,ov:.97,
+    pick:i=>{const k=CATS[i][0];o.open=o.open===k?'':k},draw:(i,c,ink)=>T(44,c.y+5,CATS[i][1],14,{c:ink,w:500,a:'start'})+T(344,c.y+5,val[CATS[i][0]],13.5,{c:ink,op:.75,a:'end'})});
+  h+=bottom(o,800,t)+toastSvg(o);o.el.innerHTML=h}
+
+/* ---- B · the open row grows tall and its choices become a little foam of big bubbles; the cup shrinks a bit to make room ---- */
+const N5=view(document.getElementById('p5'));N5.open='foam';N5.cl=[];N5.cur='';
+function drawN5(t){const o=N5,S=o.S;o.HIT=[];o.cz=o.cz||S0(1);const z=st(o.cz,o.open?.78:1,.08,.78);
+  let h=DEFS+status()+topbar(o)+cupTop(o,195,206-28*(1-z)/.22,90*z);const ty=352-92*(1-z)/.22*.6;
+  h+=T(26,ty,'Cappuccino',30,{c:P.ink,w:300,a:'start'})+T(364,ty,'$'+total(S).toFixed(2),24,{c:P.ink,w:300,a:'end'});
+  const val={size:SIZE[S.size][1],milk:MILK[S.milk][0],shots:S.shots+' shots',foam:FOAM[S.foam][0],sweet:SWEET[S.sweet]};
+  o.op=o.op||{};CATS.forEach(([k])=>{o.op[k]=o.op[k]||S0(k===o.open?1:0);st(o.op[k],o.open===k?1:0,.1,.74)});
+  const y0=ty+24,items=CATS.map(([k,l])=>({l,w:1+2.6*o.op[k].x,t:342,nohv:o.op[k].x>.25}));
+  h+=foam(o,'sum',items,{axis:'y',y0,y1:y0+(o.open?390:360),c:195,shape:'pill',sel:-1,hs:1.02,ov:.97,rr:26,pick:i=>{const k=CATS[i][0];o.open=o.open===k?'':k},
+    draw:(i,c,ink)=>{const k=CATS[i][0],a=o.op[k].x,yy=a>.05?c.y-c.ph/2+27:c.y+5;return T(44,yy,CATS[i][1],14,{c:ink,w:500,a:'start'})+T(334,yy,val[k],13.5,{c:ink,op:.7,a:'end'})}});
+  // the open row holds a little foam: bubble size says how much
+  const oi=CATS.findIndex(c=>c[0]===o.open);
+  if(o.cur!==o.open){o.cur=o.open;o.cl=[]}
+  if(oi>=0){const c=o.G.sum.C[oi],a=o.op[o.open].x,O=OPTS[o.open](S),box=[40,c.y-c.ph/2+44,350,c.y+c.ph/2-8],ccx=195,ccy=(box[1]+box[3])/2;
+    if(!o.cl.length)o.cl=O.items.map((it,i)=>({x:ccx+(i-(O.items.length-1)/2)*40,y:ccy,r:1,tr:it.r,h:S0(0),l:S0(0)}));
+    O.items.forEach((it,i)=>{const b=o.cl[i],hv=o.hov==='cl'+i;b.tr=it.r*1.05*(hv?(o.down?1.1:1.14):i===O.sel?1.06:1)*clamp((a-.3)/.7,0,1)+.5;st(b.h,hv&&i!==O.sel?1:0,.16,.64);st(b.l,i===O.sel?1:0,.16,.64)});
+    spring(o.cl,.1,.74);o.cl.forEach((b,i)=>{b.x+=((ccx+(i-(O.items.length-1)/2)*(O.items.length>3?64:78))-b.x)*.05;b.y+=(ccy-b.y)*.08});relax(o.cl,{cx:ccx,cy:ccy,grav:0,ov:.9,rect:box,it:2});
+    const cells=o.cl.map((b,i)=>cell2(o.cl,i,2.6));o.cl.forEach((b,i)=>{if(b.r<3)return;const it=O.items[i];h+=paintCell(pth(cells[i]),b.h.x,b.l.x,P.bag);const ink=inkOf(b.h.x,b.l.x);
+      if(b.r>12)h+=T(b.x,b.y+(it.s?0:5),it.l,clamp(b.r*.34,11,16),{c:ink,w:b.l.x>.5?500:400})+(it.s?T(b.x,b.y+14,it.s,10,{c:ink,op:.6}):'');o.HIT.push({poly:cells[i],key:'cl'+i,down:()=>O.set(i)})})}
+  h+=bottom(o,800,t)+toastSvg(o);o.el.innerHTML=h}
+let last=performance.now(),t=0;(function fr(now){const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;drawN4(t);drawN5(t);requestAnimationFrame(fr)})(last);
+</script></body></html>
