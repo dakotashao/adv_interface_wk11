@@ -3263,9 +3263,9 @@ const KbStyle={EDGE:'fray',
     row.forEach((q,i)=>{const a=pr(q),d=this.EDGE?edgeMod(P[i],q.x,q.y,a,this.EDGE,s.t,(s.kp&&s.kp[q.k]||0)*7.3+ri*5.3+i*2.1):P[i];kb+=`<path d="${d}" fill="${fillOf(q,a)}"/>`+(this.EDGE==='ring'&&a>.05?`<circle cx="${q.x}" cy="${q.y}" r="${(B[i].r+3+(1-a)*9).toFixed(1)}" fill="none" stroke="${FT.ink}" stroke-width="${(1.6*a).toFixed(2)}" opacity="${a.toFixed(2)}"/>`:'')+label(q,q.x,q.y,a,15+a*4)});return}
    // walls: one strip per row, split by thin walls; the pressed key takes the room from its neighbours
    const L=row[0].x-row[0].w/2,Rr=row[row.length-1].x+row[row.length-1].w/2,W=Rr-L,gap=1.6,A=row.map(pr);
-   const ws=row.map((q,i)=>q.w*(1+.7*A[i])),sum=ws.reduce((a,b)=>a+b,0),k=(W-gap*(row.length-1))/sum;let x=L;
+   const ws=row.map((q,i)=>q.w*(1+.3*A[i])),sum=ws.reduce((a,b)=>a+b,0),k=(W-gap*(row.length-1))/sum;let x=L;
    row.forEach((q,i)=>{const w=ws[i]*k,a=A[i],y=q.y-q.h/2-a*3,h=q.h+a*3,first=i===0,last=i===row.length-1,rO=10,rI=3,r1=first?rO:rI,r2=last?rO:rI;
-    const d=a>.03&&this.EDGE?edgeMod(rectPts(x,y,w,h,Math.max(r1,r2)),x+w/2,y+h/2,a,this.EDGE,s.t,(s.kp&&s.kp[q.k]||0)*7.3+ri*5.3+i*2.1):a>.03?wcap(x+a*1.2,y+a*1.5,w-a*2.4,h-a*3,a*1.8,ri*11+i*3.7):`M${x+r1} ${y}H${x+w-r2}Q${x+w} ${y} ${x+w} ${y+r2}V${y+h-r2}Q${x+w} ${y+h} ${x+w-r2} ${y+h}H${x+r1}Q${x} ${y+h} ${x} ${y+h-r1}V${y+r1}Q${x} ${y} ${x+r1} ${y}Z`;
+    const d=a>.03&&this.EDGE?edgeMod(rectPts(x+a*1.5,y+a*1.5,w-a*3,h-a*1.5,10),x+w/2,y+h/2,a,this.EDGE,s.t,(s.kp&&s.kp[q.k]||0)*7.3+ri*5.3+i*2.1):a>.03?wcap(x+a*1.2,y+a*1.5,w-a*2.4,h-a*3,a*1.8,ri*11+i*3.7):`M${x+r1} ${y}H${x+w-r2}Q${x+w} ${y} ${x+w} ${y+r2}V${y+h-r2}Q${x+w} ${y+h} ${x+w-r2} ${y+h}H${x+r1}Q${x} ${y+h} ${x} ${y+h-r1}V${y+r1}Q${x} ${y} ${x+r1} ${y}Z`;
     kb+=`<path d="${d}" fill="${fillOf(q,a)}"/>`+label(q,x+w/2,q.y-a*1.5,a,16+a*5);x+=w+gap})});
   return kb}};
 window.withKbStyle=M=>Object.assign({},M,KbStyle);
