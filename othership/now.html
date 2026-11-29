@@ -3515,5 +3515,8 @@ Object.assign(SMASH,{"h1": "<rect x=\"2\" y=\"5.5\" width=\"14\" height=\"5\" rx
    let g=`<rect x="112" y="27" width="276" height="546" fill="#0d0907" opacity="${(L.e*.5).toFixed(2)}"/><path d="${rr(112,L.top,276,300,22)}" fill="#1b130e"/><rect x="232" y="${L.top+8}" width="36" height="4" rx="2" fill="#3a2f28"/>`+T(128,L.top+30,'Recents',14,{a:'start',w:500});
    const P=cells(L.B,3,72);L.B.forEach((b,i)=>{if(!P[i])return;const pts=P[i].slice(1,-1).split('L').map(q=>q.split(',').map(Number));g+=tile(s,i,roundC(pts,7),b.x,b.y,b.r,'f'+i)});return g}});
 }
+/* photo foam, picked: mixed sizes, + a little off center, each photo breathing on its own beat */
+{const hv=(s,i)=>hovS(s,'ph'+i).h,SPEC=[[-1.75,70,58,0],[-.35,74,44,1.3],[.72,66,50,2.6],[1.9,72,40,3.9],[2.9,76,46,5.1],[.6,10,26,.7]];
+ COMP.TxNow2.LAY=(s,flat)=>{const e=ease(s.pk),top=lerp(590,292,e),cx=250,cy=top+160;return{top,e,B:SPEC.map(([a,d,r,ph],i)=>{const br=flat?0:.05*Math.sin(s.t*(1.05+.17*i)+ph),dd=d*(.55+.45*e);return{x:cx+Math.cos(a)*dd,y:cy+Math.sin(a)*dd,r:r*(1+br)*(flat?1:1+(i===5?.2:.14)*hv(s,i))}})}}}
 document.querySelectorAll('[data-c]').forEach(el=>{const M=COMP[el.dataset.c];if(M)mount(el,M)});requestAnimationFrame(loop);
 }</script></body></html>
