@@ -19,9 +19,46 @@ h1{font-size:26px;font-weight:300;margin:0 0 26px}
 .note .wip{display:inline-block;font-size:12px;letter-spacing:.04em;padding:5px 12px;border-radius:99px;background:rgba(255,244,230,.08);color:rgba(236,228,216,.7);margin-bottom:22px}
 .note p{margin:0 0 16px}.note h3{font-weight:400;font-size:13px;color:rgba(236,228,216,.45);margin:28px 0 8px}.note{padding-bottom:40px}
 .note ol{padding-left:20px;margin:0}.note li{margin:0 0 10px;padding-left:4px}.note i{color:rgba(236,228,216,.6)}.note b{font-weight:500;color:rgba(236,228,216,.95)}
+.note table{border-collapse:collapse;width:100%;font-size:14px;margin:4px 0 8px}.note th,.note td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid rgba(236,228,216,.08);vertical-align:top}.note th{font-weight:400;color:rgba(236,228,216,.45);font-size:12px}.note a{color:rgba(236,228,216,.9)}.note .tag{font-size:12px;color:rgba(236,228,216,.5)}
 </style></head><body>
-<nav><div class="brand">Soapwort</div><div class="sub">IXD-404 · work in progress</div><button id="nb"><span>·</span>To Dan</button><div style="height:14px"></div><button data-i="0"><span>W1</span>Progress indicators<i>4</i></button><button data-i="1"><span>W3</span>Selectors<i>6</i></button><button data-i="2"><span>W4</span>Sliders<i>2</i></button><button data-i="3"><span>W5</span>List<i>1</i></button><button data-i="4"><span>W6</span>Menu<i>4</i></button><button data-i="5"><span>W7</span>Toolbar<i>1</i></button><button data-i="6"><span>W9</span>Navigation<i>2</i></button><button data-i="7"><span>W10</span>Text input<i>6</i></button><div style="height:14px"></div><button data-i="8"><span></span>Other explorations<i>4</i></button></nav>
-<main><div class="note" id="note" hidden><div class="wip">Work in progress</div>
+<nav><div class="brand">Soapwort</div><div class="sub">IXD-404 · work in progress</div><button id="nb"><span>·</span>To Dan</button><button id="pb"><span>·</span>Proposal</button><button id="lb"><span>·</span>Last week</button><div style="height:14px"></div><button data-i="0"><span>W1</span>Progress indicators<i>4</i></button><button data-i="1"><span>W3</span>Selectors<i>6</i></button><button data-i="2"><span>W4</span>Sliders<i>2</i></button><button data-i="3"><span>W5</span>List<i>1</i></button><button data-i="4"><span>W6</span>Menu<i>4</i></button><button data-i="5"><span>W7</span>Toolbar<i>1</i></button><button data-i="6"><span>W9</span>Navigation<i>2</i></button><button data-i="7"><span>W10</span>Text input<i>6</i></button><div style="height:14px"></div><button data-i="8"><span></span>Other explorations<i>4</i></button></nav>
+<main><div id="lastwk" hidden style="height:calc(100vh - 60px);border-radius:18px;overflow:hidden;background:#000"><iframe data-src="https://dakotashao.github.io/adv_interface_wk10/" style="width:100%;height:100%;border:0"></iframe></div><div class="note" id="prop" hidden><div class="wip">Final project proposal · draft</div>
+<h3>1 · Title and description</h3>
+<p><b>Foam</b> — a family of interactive UI components that all follow the physical rules of foam, shown through Soapwort, a fictional skincare brand.</p>
+<p>Format: a collection of components, brought together in one interactive Soapwort site where every component is in use, plus a component index like this page.</p>
+<h3>2 · Concept statement</h3>
+<p>When Google introduced Material Design in 2014, its first principle was "Material is the metaphor." I'm applying the same method with foam. Foam's physical behavior, swelling, making room, sharing walls, merging and popping, becomes one set of rules every component follows. That's what holds the collection together: each piece works on its own, and each one reads as part of the same family.</p>
+<p>Soapwort, named after a plant that lathers in water, gives the components real content and a reason for the material.</p>
+<h3>4 · Component inventory</h3>
+<table><tr><th>Week</th><th>Component</th><th>Status</th></tr>
+<tr><td>W1</td><td>Progress indicators: bubble loader, progress bar, upload</td><td>Done</td></tr>
+<tr><td>W2</td><td>Badges &amp; tooltips: plain and rich tooltip</td><td>Planned</td></tr>
+<tr><td>W3</td><td>Selectors: toggle, checkbox, radio in a list</td><td>Done</td></tr>
+<tr><td>W4</td><td>Sliders: stepped and continuous</td><td>Done</td></tr>
+<tr><td>W5</td><td>List: leading slot, one or two lines, trailing slot</td><td>Done</td></tr>
+<tr><td>W6</td><td>Menu: icon chain, foam stack</td><td>Done</td></tr>
+<tr><td>W7</td><td>Toolbar: ritual player</td><td>Done</td></tr>
+<tr><td>W8</td><td>Buttons: three emphasis levels, icon and text</td><td>Planned</td></tr>
+<tr><td>W9</td><td>Navigation: sidebar, expanded and collapsed</td><td>Done</td></tr>
+<tr><td>W10</td><td>Text input: Ask our garden, with search, attachments, link and suggestions</td><td>Done</td></tr></table>
+<p class="tag">Next for every component: full states (default, hover, pressed, selected, disabled) and a spec shown inside the prototype.</p>
+<h3>5 · Visual and interaction language</h3>
+<p>Every component follows the same foam rules, each checked against an established UI principle:</p>
+<table><tr><th>Foam property</th><th>UI rule</th><th>Principle</th></tr>
+<tr><td>Swells and shrinks</td><td>Scale shows priority</td><td>Visual hierarchy</td></tr>
+<tr><td>Neighbors make room</td><td>Others reflow but stay visible</td><td>Focus with context</td></tr>
+<tr><td>Shared wall</td><td>Touching bubbles are one group</td><td>Gestalt, common region</td></tr>
+<tr><td>Cells merge</td><td>A merged shape marks a selected range</td><td>Gestalt, connectedness</td></tr>
+<tr><td>Size</td><td>Bigger means more</td><td>Size as a visual variable</td></tr>
+<tr><td>Pops</td><td>A pop confirms the end of an action</td><td>Visibility of system status</td></tr></table>
+<p><b>Motion.</b> Every motion has a purpose: informative, focused or expressive (Material). Frequent actions get a quiet, productive mode; rare moments get the full expressive mode (IBM Carbon).</p>
+<p><b>Look.</b> Warm, tinted dark and soft plant photography; white glass surfaces; Inter Tight; one shape family, the bubble, paired with plain capsules where text needs room.</p>
+<p><b>Past work.</b> The language started in my W9 navigation sidebar, <a href="https://dakotashao.github.io/adv_interface_wk10/" target="_blank">Breath</a>, and was first proposed in <a href="https://dakotashao.github.io/adv_interface_wk10/foam-vision/" target="_blank">Foam vision</a>. This week's <a href="https://dakotashao.github.io/adv_interface_wk11/garden/" target="_blank">Ask our garden</a> shows it working as a full text input.</p>
+<h3>7 · Tools and technical plan</h3>
+<p><b>Build.</b> HTML, SVG and JavaScript, prototyped with AI-assisted coding. One shared foam engine and component kit, so every piece uses the same shapes, sizes and motion settings.</p>
+<p><b>Publish.</b> GitHub Pages: each week in its own repo, and the final collected at one link.</p>
+<p><b>Depends on.</b> Inter Tight (Google Fonts), the Web Audio API for sound, and plant and texture photography. No framework; a few core components may also be rebuilt in React.</p>
+</div><div class="note" id="note" hidden><div class="wip">Work in progress</div>
 <h3>1 · Which direction</h3><p>Last week I showed you two directions. After thinking about it, I decided to go with the bubble one, the foam system.</p>
 <h3>2 · The brand</h3><p>I'm putting the system inside a fictional skincare brand called Soapwort. Every customer mixes their own formula, so no two bottles are quite the same. You mix a bottle on the website, use it every night with the app, notice how your skin feels, and the next bottle shifts a little.</p>
 <h3>3 · How I'll present it</h3><p>I'm designing the elements this brand might use, and presenting them the way a studio would present work for a client.</p>
@@ -45,14 +82,17 @@ function fit(t){const [x,y,w,h]=t.dataset.r.split(',').map(Number),box=t.querySe
  const BW=box.clientWidth,maxH=innerHeight-150,s=Math.min(BW/w,maxH/h,1.6);box.style.height=h*s+'px';cl.style.width=w*s+'px';cl.style.height=h*s+'px';cl.style.left=(BW-w*s)/2+'px';
  f.style.width='1280px';f.style.height=Math.max(h+60,900)+'px';let sy=0;try{f.contentWindow.scrollTo(0,y);sy=f.contentWindow.scrollY}catch(e){}
  f.style.transform=`scale(${s}) translate(${-x}px,${-(y-sy)}px)`}
-const NB=document.getElementById('nb'),NT=document.getElementById('note');
-function showNote(){B.forEach(b=>b.classList.remove('on'));NB.classList.add('on');NT.hidden=false;document.getElementById('h').textContent='';g.innerHTML='';history.replaceState(null,'',location.pathname)}
-function show(i){NB.classList.remove('on');NT.hidden=true;B.forEach((b,j)=>b.classList.toggle('on',j===i));document.getElementById('h').textContent=G[i][0];g.innerHTML='';
+const NB=document.getElementById('nb'),NT=document.getElementById('note'),PB=document.getElementById('pb'),PT=document.getElementById('prop'),LB=document.getElementById('lb'),LT=document.getElementById('lastwk');
+function hideTop(){[NB,PB,LB].forEach(b=>b.classList.remove('on'));[NT,PT,LT].forEach(d=>d.hidden=true)}
+function showLast(){B.forEach(b=>b.classList.remove('on'));hideTop();LB.classList.add('on');LT.hidden=false;const f=LT.querySelector('iframe');if(!f.src)f.src=f.dataset.src;document.getElementById('h').textContent='';g.innerHTML='';history.replaceState(null,'',location.pathname+'#w')}
+function showProp(){B.forEach(b=>b.classList.remove('on'));hideTop();PB.classList.add('on');PT.hidden=false;document.getElementById('h').textContent='';g.innerHTML='';history.replaceState(null,'',location.pathname+'#p')}
+function showNote(){B.forEach(b=>b.classList.remove('on'));hideTop();NB.classList.add('on');NT.hidden=false;document.getElementById('h').textContent='';g.innerHTML='';history.replaceState(null,'',location.pathname)}
+function show(i){hideTop();B.forEach((b,j)=>b.classList.toggle('on',j===i));document.getElementById('h').textContent=G[i][0];g.innerHTML='';
  G[i][1].forEach(c=>{const t=document.createElement('div');t.className='t';t.style.gridColumn='span '+c.c;t.dataset.r=c.r;
   t.innerHTML=`<div class="box"><div class="clip"><iframe></iframe></div></div><div class="cap">${c.n}</div>`;g.appendChild(t);
   const f=t.querySelector('iframe');f.addEventListener('load',()=>{try{const d=f.contentDocument,s=d.createElement('style');s.textContent='.cap,.ct>.cl{visibility:hidden!important}html,body{overflow:hidden!important;scrollbar-width:none}::-webkit-scrollbar{display:none}';d.head.appendChild(s);
    d.addEventListener('wheel',e=>{e.preventDefault();document.querySelector('main').scrollBy(0,e.deltaY)},{passive:false,capture:true})}catch(e){}fit(t);[300,800,1600,3000].forEach(n=>setTimeout(()=>fit(t),n))});
   fit(t);f.src=c.src;new ResizeObserver(()=>fit(t)).observe(t)});
  document.querySelector('main').scrollTop=0;history.replaceState(null,'','#'+i)}
-B.forEach((b,i)=>b.onclick=()=>show(i));NB.onclick=showNote;location.hash?show(+location.hash.slice(1)):showNote();
+B.forEach((b,i)=>b.onclick=()=>show(i));NB.onclick=showNote;PB.onclick=showProp;LB.onclick=showLast;location.hash==='#w'?showLast():location.hash==='#p'?showProp():location.hash?show(+location.hash.slice(1)):showNote();
 </script></body></html>
