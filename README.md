@@ -1,6 +1,6 @@
 # adv_interface_wk11
 
-Advanced Interface, week 11: Text input. · [All files](https://dakotashao.github.io/adv_interface_wk11/files.html)
+Advanced Interface, week 11: Text input.
 
 **Start here — Codes (Othership):** signing in with a texted code, end to end. Type your number on foam keys, tap the send bubble and it lifts, splits in two, again, again, and six drops fall into the empty code cells. The code arrives as a banner and From Messages fills it; the right code melts the cells into one bubble, a wrong one pops them back. Singing-bowl sounds. Tabs switch the code field, the number row and the keyboard. [Open](https://dakotashao.github.io/adv_interface_wk11/othership/code.html) · earlier sets: [code-sets](https://dakotashao.github.io/adv_interface_wk11/othership/code-sets.html)
 
