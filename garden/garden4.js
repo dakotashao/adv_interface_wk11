@@ -329,7 +329,7 @@ COMP.Garden={w:VW,h:VH,init(s){
   ta.addEventListener('input',()=>{s.prod=null;s.cur=ta.value;s.demo=null;s.A=null;SND.tick()});
   ta.addEventListener('keydown',e=>{
    if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();if(s.linkMode){COMP.Garden.addLink(s)}else COMP.Garden.ask(s)}
-   if(e.key==='Escape'&&s.dropL&&!s.dropL.ct){s.dropL.ct=s.t;return}if(e.key==='Escape'){/* Esc closes what's open first; it only clears the field when nothing is open */if(s.menu||s.skinOpen){s.menu=0;if(s.skinOpen){s.skinOpen=0;s.closeT=s.t}return}if(s.linkMode){s.linkMode=0;s.autoLink=null;ta.value=s.keep||'';s.cur=ta.value}else COMP.Garden.reset(s)}
+   if(e.key==='Escape'&&s.dropL&&!s.dropL.ct){s.dropL.ct=s.t;return}if(e.key==='Escape'&&s.backA){s.A=s.backA;s.backA=null;s.at=s.t;return}if(e.key==='Escape'){/* Esc closes what's open first; it only clears the field when nothing is open */if(s.menu||s.skinOpen){s.menu=0;if(s.skinOpen){s.skinOpen=0;s.closeT=s.t}return}if(s.linkMode){s.linkMode=0;s.autoLink=null;ta.value=s.keep||'';s.cur=ta.value}else COMP.Garden.reset(s)}
    if(e.key==='Backspace'&&!ta.value&&s.att.length){const a=[...s.att].reverse().find(a=>!a.dead);if(a){a.dead=s.t;SND.pop(14)}}});
   s.fi=fi;fi.multiple=true;fi.addEventListener('change',()=>{const FS=[...(fi.files||[])].slice(0,6);if(FS.length&&s.dropL&&!s.dropL.ct){const L=s.dropL;FS.forEach(f=>L.items.push({name:f.name.replace(/\.[a-z0-9]+$/i,''),url:URL.createObjectURL(f),t0:s.t,bx:s.pickXY?s.pickXY[0]:null,by:s.pickXY?s.pickXY[1]:null}));L.items=L.items.slice(0,6);L.la=s.t;SND.drop(24)}else if(FS.length){COMP.Garden.reset(s);/* a real upload gets the same read-and-done moment as a drop; several photos = several bubbles */s.dropL={t:s.t,bx:s.pickXY?s.pickXY[0]:null,by:s.pickXY?s.pickXY[1]:null,kind:'img',items:FS.map(f=>({name:f.name.replace(/\.[a-z0-9]+$/i,''),url:URL.createObjectURL(f)}))};SND.drop(24)}fi.value=''});
   /* drop a file anywhere on the page, or paste a link into the field */
@@ -350,14 +350,14 @@ COMP.Garden={w:VW,h:VH,init(s){
  addLink(s){const v=s.ta.value.trim();if(/\./.test(v)){const d=v.replace(/^https?:\/\//,'').replace(/^www\./,'').split('/')[0];{const L=linkInfo(v);s.att.push({type:'link',name:L.d,title:L.t,url:L.url,k:0,born:s.t,read:1});s.A=null;s.prod=null;s.readAt=s.t+1.6;s.drops=[];SND.drop(22)}}else{s.st=s.t;SND.soft();return}
   s.linkMode=0;s.ta.value=s.keep||'';s.cur=s.ta.value;s.A=null},
  demoAtt(s,k){s.att.forEach(a=>a.dead=a.dead||s.t);s.att.push({type:k,name:DEMOATT[k].name,k:0,born:s.t,read:1});s.A=null;s.prod=null;s.readAt=s.t+(s.el.dataset.att==='C'?.35:1.4);s.drops=[];SND.drop(22)},
- ask(s){s.prod=null;const live=s.att.filter(a=>!a.dead);let A;
+ ask(s){s.backA=null;s.prod=null;const live=s.att.filter(a=>!a.dead);let A;
   if(live.length){const L=[...new Set(live.flatMap(a=>LABEL[a.type]))];A={t:'label',all:L,ours:L.filter(n=>I.some(g=>g.n===n)),bans:L.filter(n=>BAN.includes(n)),other:L.filter(n=>!BAN.includes(n)&&!I.some(g=>g.n===n)),src:live.map(a=>a.type)};
    const at=live[live.length-1],r=at.rect||[TX,FY+16,40,40];s.drops=L.map((n,i)=>({n,kind:I.some(g=>g.n===n)?'ours':BAN.includes(n)?'ban':'other',t0:s.t+.15+i*.13,x0:r[0]+20,y0:r[1]+r[2]*0+20,oi:A.other.indexOf(n)}));
    if(src_link(live))s.cmpAt=s.t+.15+L.length*.13+.9}
   else A=understand(s.cur);
   if(!A)return;s.A=A;s.at=s.t;
   if(A.t==='unknown'){s.st=s.t;SND.soft()}else SND.drop(34)},
- reset(s){s.A=null;s.drops=[];s.cmpAt=null;s.readAt=null;s.prod=null;s.pl=-1;s.cur='';s.ta.value='';s.att.forEach(a=>a.dead=a.dead||s.t);s.linkMode=0;s.menu=0;s.demo=null},
+ reset(s){s.backA=null;s.A=null;s.drops=[];s.cmpAt=null;s.readAt=null;s.prod=null;s.pl=-1;s.cur='';s.ta.value='';s.att.forEach(a=>a.dead=a.dead||s.t);s.linkMode=0;s.menu=0;s.demo=null},
  move(s){if(s.dropL&&!s.dropL.ct){const h=(r)=>r&&s.px>=r[0]&&s.px<=r[0]+r[2]&&s.py>=r[1]&&s.py<=r[1]+r[3];s.dzHv=h(s.dzDone)?'done':h(s.dzAdd)?'add':null;s.el.style.cursor=s.dzHv?'pointer':'';return}
   s.hf=inR(s,[FX,FY,FW,s.H]);s.hplus=Math.hypot(s.px-s.plus.x,s.py-s.plus.y)<20;s.hsend=Math.hypot(s.px-s.send.x,s.py-s.send.y)<20;s.hskin=inR(s,s.skinR);s.hclr=!!(s.clrC&&s.clrK>.6&&Math.hypot(s.px-s.clrC.x,s.py-s.clrC.y)<16);
   s.hpet=-1;(s.pet||[]).forEach((p,i)=>{if(s.menu&&s.pk[i]>.6&&inR(s,p.rect))s.hpet=i});
@@ -373,8 +373,8 @@ COMP.Garden={w:VW,h:VH,init(s){
   s.hn=-1;(s.navR||[]).forEach((r,i)=>{if(inR(s,r))s.hn=i});
   s.hd=-1;(s.dots||[]).forEach((r,i)=>{if(inR(s,r))s.hd=i});s.hbg=-1;(s.bgR||[]).forEach((r,i)=>{if(inR(s,r))s.hbg=i});
   if(s.drag&&s.down){const d=s.drag;d.m=Math.max(d.m,Math.hypot(s.px-d.x,s.py-d.y));if(s.mode==='swipe')s.pgT=cl(d.pg-(s.vert?(s.py-d.y)/(VH*.6):(s.px-d.x)/VW),-.3,FAM.length-.7);if(s.mode==='strata')s.sy=cl(d.sy-(s.py-d.y),0,SMAX)}
-  const v=s.B.filter(b=>b.r>6&&b.op>.3&&!(s.dr>.3&&s.py>VH-360));s.hi=null;let bd=1e9;v.forEach(b=>{const d=Math.hypot(b.x-s.px,b.y-s.py);if(d<b.r&&d<bd){bd=d;s.hi=b}});
-  const btn=s.hbg>=0||s.htab>=0||!!s.hl||s.hnext||s.hfb>=0||!!s.famHv||s.hclr||s.hds>=0||(s.hvv>=0&&!!s.el.dataset.prod)||s.hdb||s.hdc||s.hn>=0||s.hd>=0||s.hplus||s.hsend||s.hskin||s.hpet>=0||s.hso>=0||s.hatt||s.hca||s.hc>=0||s.hp>=0||s.hi;
+  const v=s.B.filter(b=>b.r>6&&b.op>.3&&!(s.dr>.3&&s.py>VH-360));s.hi=null;let bd=1e9;v.forEach(b=>{const d=Math.hypot(b.x-s.px,b.y-s.py);if(d<b.r&&d<bd){bd=d;s.hi=b}});s.hback=!!(s.backA&&s.backR&&inR(s,s.backR));s.hbn=null;if(s.A&&s.A.t==='label')s.Bn.forEach(b=>{if(b.r>20&&Math.hypot(b.x-s.px,b.y-s.py)<b.r)s.hbn=b});
+  const btn=s.hback||!!s.hbn||s.hbg>=0||s.htab>=0||!!s.hl||s.hnext||s.hfb>=0||!!s.famHv||s.hclr||s.hds>=0||(s.hvv>=0&&!!s.el.dataset.prod)||s.hdb||s.hdc||s.hn>=0||s.hd>=0||s.hplus||s.hsend||s.hskin||s.hpet>=0||s.hso>=0||s.hatt||s.hca||s.hc>=0||s.hp>=0||s.hi;
   s.el.style.cursor=btn?'pointer':s.hf?'text':s.drag&&s.down?'grabbing':s.browse&&(s.mode==='swipe'||s.mode==='strata')&&s.py>FY+s.H+40?'grab':''},
  leave(s){s.hf=s.hplus=s.hsend=s.hskin=false;s.hpet=s.hso=s.hc=s.hp=-1;s.hatt=null;s.hi=null},
  down(s){if(s.SOLO){const K=SOLOK[s.SOLO]||[];if(!K.includes('skinpill'))s.hskin=false;if(!K.includes('plus'))s.hplus=false;if(!K.includes('send'))s.hsend=false;if(!K.includes('clr'))s.hclr=false}if(s.SOLO==='upload'&&!s.dropL&&s.fi){s.pickXY=[s.px,s.py];s.fi.click();return}if(s.dropL&&!s.dropL.ct){if(s.dzHv==='done'){s.dropL.ct=s.t;SND.drop(20)}else if(s.dzHv==='add'&&s.fi){s.pickXY=[s.dzAdd[0]+22,s.dzAdd[1]+22];s.fi.click();SND.tick()}return}s.pressAt=s.t;
@@ -401,6 +401,9 @@ COMP.Garden={w:VW,h:VH,init(s){
   if(s.hskin){s.skinOpen=s.skinOpen?0:1;if(s.skinOpen)s.openT=s.t;else s.closeT=s.t;s.closeAt=null;s.pressed='skin';SND.tick();return}
   if(s.hf){s.pressed='field';COMP.Garden.focus(s);return}
   if(s.hc>=0){if(s.fly)return;s.fly={q:QUICK[s.hc][1],i:s.hc,r:s.chips[s.hc].slice(),t:s.t};SND.tick();COMP.Garden.focus(s);return}
+  /* from a read label: open one ingredient, keep the label to come back to */
+  if(s.hback){s.A=s.backA;s.backA=null;s.at=s.t;SND.soft();return}
+  if(s.A&&s.A.t==='label'&&(s.hi||s.hbn)){s.backA=s.A;s.A=s.hi?{t:'what',g:s.hi.g}:{t:'ban',ban:[s.hbn.n]};s.at=s.t;SND.drop(26);return}
   if(s.hi){const q='what is '+s.hi.g.n.toLowerCase()+'?';s.ta.value=q;s.cur=q;s.demo=null;COMP.Garden.ask(s);return}
   if(s.hvv>=0&&s.el.dataset.prod){const v=s.vars[s.hvv];s.prod={k:v.k,sc:v.sc,F:formula(v.k,v.sc),p:P.find(p=>p.k===v.k)};s.A=null;s.cur='';s.ta.value='';s.at=s.t;s.pl=-1;s.bag=0;SND.drop(30);return}
   if(s.hp>=0){if(s.pm==='3'){s.pl=s.pl===s.hp?-1:s.hp;s.plT3=s.t;if(s.pl>=0)SCENTS[P[s.pl].k].forEach((_,i)=>{s['v3'+s.pl+'_'+i]=0;s['v3'+s.pl+'_'+i+'_v']=0})}s.prod=null;s.A={t:'product',p:s.PR[s.hp]};s.at=s.t;SND.drop(30);return}
@@ -958,6 +961,7 @@ COMP.Garden={w:VW,h:VH,init(s){
    else if(A.t==='unknown')line='We don’t know that one yet. Try how your skin feels, or an ingredient.'}
   if(!A&&s.live&&!s.live.length)line='No ingredient starts like that. Enter to ask it as a question.';else if(!A&&s.live)line=`${num(s.live.length)} ${s.live.length>1?'matches':'match'} so far. Enter to ask.`;
   const mo=Math.max(s.menuK,Math.max(...s.so));if(line&&mo<.5&&!s.bloom)o+=tx(CX,LY,line,15,{c:'#fff',op:!A&&s.live?.55:.8*Math.max(a,.2)});
+  /* back to the label you were reading */if(s.backA){const lt=(s.att.filter(a_=>!a_.dead&&a_.type==='link').map(a_=>a_.title)[0])||'your label',lb='Back to '+lt,hv=s.hback?1:0,w=mw(lb,13)+44,x0=FX,y0=LY-15;s.backR=[x0,y0,w,30];o+=`<path d="${capsule(x0,y0,w,30)}" fill="rgba(255,255,255,${.12+.1*hv})"/><path d="M${x0+22},${y0+10}L${x0+16},${y0+15}L${x0+22},${y0+20}" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`+tx(x0+30,y0+19.5,lb,13,{c:'#fff',op:.9,a:'start'})}else s.backR=null;
   s._sg.push(['chips',o.length]);s.chips=[];if(!s.NOCHIPS&&!s.prod&&!A&&(!s.cur||s.typing)&&!s.typing&&!hasAtt&&mo<.05&&!s.linkMode){const cws=sq(s,'cw',QUICK.map((q,i)=>s.fly&&s.fly.i===i?-8:mw(q[0],13)+26),s.hc,26);let cx2=CX-(cws.reduce((t,w)=>t+w,0)+8*(QUICK.length-1))/2;
    QUICK.forEach(([t],i)=>{if(s.fly&&s.fly.i===i){cx2+=cws[i]+8;return}const w=cws[i],ch=go(s,'ch'+i,s.hc===i?1:0,.1),cp=s.hc===i&&s.down?1:0,hh=30+6*ch-3*cp,y=FY+H+18;s.chips.push([cx2,y,w,30]);o+=`<path d="${capsule(cx2,y+15-hh/2,w,hh)}" fill="${s.REF?`rgba(255,255,255,${.13+.1*ch+.05*cp})`:W(.07+.09*ch+.05*cp)}"/>`+tx(cx2+w/2,y+20,t,13,{c:'#fff',op:.7+.25*ch});cx2+=w+8})}
   s._sg.push(['bottle',o.length]);/* the bottle: a full-bleed picture of where the line comes from rises from the bottom; its formula floats on it as one foam;
