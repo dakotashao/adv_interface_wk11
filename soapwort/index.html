@@ -84,7 +84,7 @@ function fit(t){const [x,y,w,h]=t.dataset.r.split(',').map(Number),box=t.querySe
  f.style.transform=`scale(${s}) translate(${-x}px,${-(y-sy)}px)`}
 const NB=document.getElementById('nb'),NT=document.getElementById('note'),PB=document.getElementById('pb'),PT=document.getElementById('prop'),LB=document.getElementById('lb'),LT=document.getElementById('lastwk');
 function hideTop(){[NB,PB,LB].forEach(b=>b.classList.remove('on'));[NT,PT,LT].forEach(d=>d.hidden=true)}
-function showLast(){B.forEach(b=>b.classList.remove('on'));hideTop();LB.classList.add('on');LT.hidden=false;const f=LT.querySelector('iframe');if(!f.src)f.src=f.dataset.src;document.getElementById('h').textContent='';g.innerHTML='';history.replaceState(null,'',location.pathname+'#w')}
+function showLast(){B.forEach(b=>b.classList.remove('on'));hideTop();LB.classList.add('on');LT.hidden=false;const f=LT.querySelector('iframe');if(!f.src)f.src=/github\.io$/.test(location.hostname)?f.dataset.src:'wk10/index.html';document.getElementById('h').textContent='';g.innerHTML='';history.replaceState(null,'',location.pathname+'#w')}
 function showProp(){B.forEach(b=>b.classList.remove('on'));hideTop();PB.classList.add('on');PT.hidden=false;document.getElementById('h').textContent='';g.innerHTML='';history.replaceState(null,'',location.pathname+'#p')}
 function showNote(){B.forEach(b=>b.classList.remove('on'));hideTop();NB.classList.add('on');NT.hidden=false;document.getElementById('h').textContent='';g.innerHTML='';history.replaceState(null,'',location.pathname)}
 function show(i){hideTop();B.forEach((b,j)=>b.classList.toggle('on',j===i));document.getElementById('h').textContent=G[i][0];g.innerHTML='';
