@@ -2893,7 +2893,7 @@ COMP.TxFire={w:500,h:600,POP:'burst',
   if(f.kids)f.kids.forEach(k=>g+=dot(k.x,k.y,k.r,col));
   if(f.type==='shock'&&s.t-f.t<.7){const e=(s.t-f.t)/.7;g+=dot(250,250,f.R+e*260,col).replace('/>',` opacity="${((1-e)*(1-e)*.14).toFixed(3)}"/>`)}
   g+=popDraw(s);
-  if(s.stage==='gone'){const e=3-s.gone,a=clamp((e-.6)/.5,0,1)*clamp(s.gone/.5,0,1);g+=`<g opacity="${a.toFixed(2)}">${T(250,256,'Gone.',30,{w:200})}${T(250,282,'Breathe in.',13,{c:C.dim})}</g>`}
+  if(s.stage==='gone'){const e=3-s.gone,a=clamp((e-.6)/.5,0,1)*clamp(s.gone/.5,0,1);g+=this.GONE?this.GONE(s,e,a):`<g opacity="${a.toFixed(2)}">${T(250,256,'Gone.',30,{w:200})}${T(250,282,'Breathe in.',13,{c:C.dim})}</g>`}
   // bottom: the bar fills as you tap; the flame key sits bottom right
   if(s.kbo<.98){const o=1-s.kbo,can=!!(s.r.trim()||s.att.length),Hf=hovS(s,'fire').h,fr=30+Hf*2-s.fk*5+(can&&p<.05?1.5*Math.sin(s.t*5):0),nd=s.nudge&&s.t-s.nudge<.4?Math.sin((s.t-s.nudge)*40)*4:0;
    let b=T(140,394,`${s.room} people let something go tonight`,11.5,{a:'start',c:C.faint});
@@ -3014,7 +3014,7 @@ COMP.TxFire2=Object.assign({},COMP.TxFire,{SET:'glass',
  skin(s,x,y,R){const a=s.amp,n=72,P=[],q=this.SWELL==='strain'?s.press:this.SWELL==='thin'?s.press*.4:0;for(let i=0;i<n;i++){const th=i/n*TAU,w=a*(Math.sin(th*3+s.t*7)*.05+Math.sin(th*5-s.t*11)*.035+Math.sin(th*8+s.t*17)*.02)+q*(-.07*Math.cos(2*th)+q*q*.03*Math.sin(th*9+s.t*40));P.push([x+Math.cos(th)*R*(1+w),y+Math.sin(th)*R*(1+w)])}return smooth(P)},
  draw(s){const col=this.col(s),R=s.R,cy=s.cy,p=s.press,k=breath(s.t,6),f=s.fx,mode=s.mode;
   const sh=f.shake&&s.t-f.t<.6?(1-(s.t-f.t)/.6):0,ox=Math.sin(s.t*70)*9*sh,oy=Math.cos(s.t*63)*7*sh;let g='';
-  g+=H1(140,104,'Let it go',28)+T(140,128,s.rec?'Listening…':s.hint?s.hint:mode?'Into the ice · 3°':'Into the sauna · 85°',12.5,{a:'start',c:s.rec?col:C.dim});
+  {const hd=this.HEAD?this.HEAD(s,col):null;g+=hd!=null?hd:H1(140,104,'Let it go',28)+T(140,128,s.rec?'Listening…':s.hint?s.hint:mode?'Into the ice · 3°':'Into the sauna · 85°',12.5,{a:'start',c:s.rec?col:C.dim})}
   if(!window.NOMODE){const P2=cells([{x:334,y:98,r:15},{x:362,y:98,r:15}],2);[['flame',HOT],['flake',ICE]].forEach(([ic,c],j)=>{const on=j===mode,H=hovS(s,'m'+j).h;g+=`<path d="${P2[j]}" fill="${on?c:mix('#2a201a','#3a2f28',H)}"/>`+I(ic,334+j*28,98,on?'#1a120d':C.dim,.6)})}
   if(s.stage==='rest'&&R>2){const amp=this.SWELL==='strain'?Math.max(0,p-.55)*14:this.SWELL?p*1.5:p*4.5,jx=Math.sin(s.t*37)*amp,jy=Math.cos(s.t*29)*amp*.7,rr_=R+k*1.2+s.fk*(this.SWELL==='ratchet'?11:3);
    let fill=mix(mix('#3a2f28','#4a3e35',clamp(s.r.length/80,0,1)),col,Math.max(p*(this.SWELL==='thin'?.25:this.SWELL==='key'?.3:.85),s.amp*.25));if(this.SWELL==='thin')fill=mix(fill,'#ece4d8',p*.38);
@@ -3038,7 +3038,7 @@ COMP.TxFire2=Object.assign({},COMP.TxFire,{SET:'glass',
   if(f.kids)f.kids.forEach(q=>g+=dot(q.x,q.y,q.r,col));
   if(f.type==='shock'&&s.t-f.t<.7){const e=(s.t-f.t)/.7;g+=dot(250,250,f.R+e*260,col).replace('/>',` opacity="${((1-e)*(1-e)*.14).toFixed(3)}"/>`)}
   g+=popDraw(s);
-  if(s.stage==='gone'){const e=3-s.gone,a=clamp((e-.6)/.5,0,1)*clamp(s.gone/.5,0,1);g+=`<g opacity="${a.toFixed(2)}">${T(250,256,'Gone.',30,{w:200})}${T(250,282,'Breathe in.',13,{c:C.dim})}</g>`}
+  if(s.stage==='gone'){const e=3-s.gone,a=clamp((e-.6)/.5,0,1)*clamp(s.gone/.5,0,1);g+=this.GONE?this.GONE(s,e,a):`<g opacity="${a.toFixed(2)}">${T(250,256,'Gone.',30,{w:200})}${T(250,282,'Breathe in.',13,{c:C.dim})}</g>`}
   if(s.kbo<.98){const o=1-s.kbo,can=!!(s.r.trim()||s.att.length),Hf=hovS(s,'fire').h,fr=30+Hf*2-s.fk*5+(can&&p<.05?1.5*Math.sin(s.t*5):0),nd=s.nudge&&s.t-s.nudge<.4?Math.sin((s.t-s.nudge)*40)*4:0;
    const can2=!!(s.r.trim()||s.photo>=0||s.link);let b=T(140,404,`${s.room} people let something go tonight`,11.5,{a:'start',c:C.faint});
    const hint=s.stage==='gone'?'We don’t keep any of it':!(s.r.trim()||s.photo>=0||s.link)?'Write or say it first':p<.04?'Tap the '+(mode?'flake':'flame')+'. Again. And again.':p<.3?'Again':p<.55?'Harder':p<.8?'Don’t stop':'Almost';
@@ -3560,6 +3560,6 @@ Object.assign(SMASH,{"h1": "<rect x=\"2\" y=\"5.5\" width=\"14\" height=\"5\" rx
 }
 // hold to talk (picked: glow behind, like the first "Hold to let go"): a soft lime glow spreads behind the bubble while you hold and talk
 COMP.TxNow2.body=function(s,sk,fill,x,y,R){const LIME=FT.acc,pre=s.holdOn&&s.down&&!s.rec&&s.stage==='rest'?clamp((s.t-s.holdT)/.32,0,1):0,tg=s.rec?.55+.45*s.amp:pre*.5;s.vh=(s.vh||0)+(tg-(s.vh||0))*.14;const a=s.vh,id=s.pre+'ht';
- let g='';if(a>.01)g+=`<radialGradient id="${id}"><stop offset=".5" stop-color="${LIME}" stop-opacity=".4"/><stop offset="1" stop-color="${LIME}" stop-opacity="0"/></radialGradient><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(R*(1.45+.25*a)).toFixed(1)}" fill="url(#${id})" opacity="${a.toFixed(2)}"/>`;return g+`<path d="${sk}" fill="${fill}"/>`};
+ let g='';if(a>.01)g+=`<radialGradient id="${id}"><stop offset=".5" stop-color="${LIME}" stop-opacity=".4"/><stop offset="1" stop-color="${LIME}" stop-opacity="0"/></radialGradient><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(R*(1.22+.1*a)).toFixed(1)}" fill="url(#${id})" opacity="${a.toFixed(2)}"/>`;return g+`<path d="${sk}" fill="${fill}"/>`};
 document.querySelectorAll('[data-c]').forEach(el=>{const M=COMP[el.dataset.c];if(M)mount(el,M)});requestAnimationFrame(loop);
 }</script></body></html>
