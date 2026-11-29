@@ -121,9 +121,20 @@ function mount(el,M){const svg=document.createElementNS(NS,'svg');svg.setAttribu
  svg.addEventListener('pointercancel',()=>{s.down=false;s.px=s.py=-999});return w}
 let last=performance.now(),vt=0;
 const IO=('IntersectionObserver' in window)?new IntersectionObserver(es=>es.forEach(e=>{const w=W.find(w=>w.svg===e.target);if(w){w.io=e.isIntersecting;w.ioSeen=true}}),{rootMargin:'120px'}):null;
+// redraw by changing only what changed: elements (photos especially) stay the same nodes, so nothing reloads or blinks
+const _mtpl=document.createElementNS('http://www.w3.org/2000/svg','svg');
+function morph(svg,html){_mtpl.innerHTML=html;msync(svg,_mtpl)}
+function msync(a,b){const A=a.childNodes,B=b.childNodes;for(let i=0;i<B.length;i++){const nb=B[i],na=A[i];
+  if(!na){a.appendChild(nb.cloneNode(true));continue}
+  if(na.nodeType!==nb.nodeType||na.nodeName!==nb.nodeName){a.replaceChild(nb.cloneNode(true),na);continue}
+  if(nb.nodeType!==1){if(na.nodeValue!==nb.nodeValue)na.nodeValue=nb.nodeValue;continue}
+  const at=nb.attributes;for(let k=0;k<at.length;k++){const x=at[k];if(na.getAttribute(x.name)!==x.value)na.setAttribute(x.name,x.value)}
+  const aa=na.attributes;for(let k=aa.length-1;k>=0;k--)if(!nb.hasAttribute(aa[k].name))na.removeAttribute(aa[k].name);
+  msync(na,nb)}
+ while(A.length>B.length)a.removeChild(a.lastChild)}
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;vt+=dt;
  if(vt>.25){vt=0;const H=innerHeight;W.forEach(w=>{if(IO&&!w.obs){IO.observe(w.svg);w.obs=1}const r=w.svg.getBoundingClientRect();const rv=r.bottom>-100&&r.top<H+100&&r.width>0;w.vis=w.ioSeen?(w.io&&rv):rv})}
- for(const w of W){if(!w.vis)continue;w.s.t+=dt;w.M.step&&w.M.step(w.s,dt);const h=w.M.draw(w.s);if(h!==w.last){w.svg.innerHTML=h;w.last=h}}requestAnimationFrame(loop)}
+ for(const w of W){if(!w.vis)continue;w.s.t+=dt;w.M.step&&w.M.step(w.s,dt);const h=w.M.draw(w.s);if(h!==w.last){w.M.MORPH?morph(w.svg,h):(w.svg.innerHTML=h);w.last=h}}requestAnimationFrame(loop)}
 const COMP={};
 /* ---------- component kit: icons, colour mix, hover/press springs, buttons ---------- */
 const IC={
@@ -3110,9 +3121,7 @@ function withHoldTalk(M){const o=Object.assign({},M,HoldTalk);o.__proto_hit=M.hi
 
 window.PHFX=1;
 const PHOTOS=['https://images.unsplash.com/photo-1643287146701-93c795880dda?w=420&h=420&fit=crop&q=70', 'https://images.unsplash.com/photo-1606229365485-93a3b8ee0385?w=420&h=420&fit=crop&q=70', 'https://images.unsplash.com/photo-1453413453658-27fec8f43f29?w=420&h=420&fit=crop&q=70', 'https://images.unsplash.com/photo-1569925089327-9b4f1c9400d8?w=420&h=420&fit=crop&q=70', 'https://images.unsplash.com/photo-1601562219653-0f16522227b3?w=420&h=420&fit=crop&q=70'];
-// photos live in patterns made once: the whole picture is redrawn every frame, and a fresh <image> each frame makes the photo blink while it decodes
-function ppat(u,key){const id='ppx'+key;if(document.getElementById(id))return id;const defs=document.querySelector('svg[aria-hidden] defs');if(!defs)return null;defs.insertAdjacentHTML('beforeend',`<pattern id="${id}" patternContentUnits="objectBoundingBox" width="1" height="1"><image href="${u}" width="1" height="1" preserveAspectRatio="xMidYMid slice"/></pattern>`);return id}
-function thumbAny(i,x,y,w,h){const u=i<5?PHOTOS[i]:i===5&&window.USERIMG?window.USERIMG:null;if(u){const id=ppat(u,i<5?i:'u'+u.length);if(id)return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${id})"/>`;return `<image href="${u}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/>`}return thumb(i,x,y,w,h)}
+function thumbAny(i,x,y,w,h){if(i<5)return `<image href="${PHOTOS[i]}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/>`;if(i===5&&window.USERIMG)return `<image href="${window.USERIMG}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/>`;return thumb(i,x,y,w,h)}
 function fxThumb(M,i,x,y,w,h){const t=thumbAny(i,x,y,w,h),f=M.FX;
  if(f==='ap')return `<g mask="url(#fx-apm)"><g filter="url(#fx-ap)">${t}</g></g>`;
  if(f==='dots')return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#1a120d"/><g mask="url(#fx-dots)"><g filter="url(#fx-soft)">${t}</g></g>`;
@@ -3492,7 +3501,6 @@ Object.assign(SMASH,{"h1": "<rect x=\"2\" y=\"5.5\" width=\"14\" height=\"5\" rx
  const grow=(s,L,k,push)=>{const bb=BBf(s);L.forEach(p=>{const h=hovS(s,'ad:'+p.id).h;if(h<.002)return;const dx=p.x-bb.x,dy=p.y-bb.y,d=Math.hypot(dx,dy)||1;p.r*=1+k*h;p.x+=dx/d*push*h;p.y+=dy/d*push*h});return L};
  const tile=(s,i,d,x,y,r,id)=>{const cid=s.pre+id;if(i===5&&!window.USERIMG)return `<path d="${d}" fill="#3a2f28"/>`+I('plus',x,y,FT.ink,.62*r/24,1.25);
   // the photo lives in a pattern made once, so redrawing every frame never reloads it (no flicker)
-  if(i<5&&pat(i))return `<path d="${d}" fill="url(#pp${i})" filter="url(#fx-apk)"/>`;
   return `<clipPath id="${cid}"><path d="${d}"/></clipPath><g clip-path="url(#${cid})"><g filter="url(#fx-apk)">${thumbAny(i,x-r,y-r,2*r,2*r)}</g></g>`};
  const pat=i=>{if(document.getElementById('pp'+i))return 1;const defs=document.querySelector('svg[aria-hidden] defs');if(!defs||!PHOTOS[i])return 0;
   defs.insertAdjacentHTML('beforeend',`<pattern id="pp${i}" patternContentUnits="objectBoundingBox" width="1" height="1"><image href="${PHOTOS[i]}" width="1" height="1" preserveAspectRatio="xMidYMid slice"/></pattern>`);return 1};
@@ -3500,7 +3508,7 @@ Object.assign(SMASH,{"h1": "<rect x=\"2\" y=\"5.5\" width=\"14\" height=\"5\" rx
  const lay=(s,flat)=>{const e=ease(s.pk),top=lerp(590,292,e),cx=250,cy=top+162,B=[];
   for(let i=0;i<5;i++){const a=-Math.PI/2+i*TAU/5,br=flat?0:.045*Math.sin(s.t*1.25+i*1.7),r=48*(1+br)*(flat?1:1+.14*hovS(s,'ph'+i).h),d=68*(.55+.45*e);B.push({x:cx+Math.cos(a)*d,y:cy+Math.sin(a)*d,r})}
   B.push({x:cx,y:cy,r:27*(flat?1:1+.2*hovS(s,'ph5').h+.03*Math.sin(s.t*1.25+9))});return{top,e,B}};
- COMP.TxNow2=Object.assign({},N,{LS:'law',chip(){return null},tR(s){return N.__faBase.tR.call(this,s)},
+ COMP.TxNow2=Object.assign({},N,{MORPH:1,LS:'law',chip(){return null},tR(s){return N.__faBase.tR.call(this,s)},
   spots(s){const bb=BBf(s),R=bb.r,rp=clamp(R*.32,18,34),d=R+rp*.38,o=ease(clamp(s.ao||0,0,1)),A=2.36,L=[{id:'plus',...at(bb,A,d),r:rp}];
    if(o>.02){const rb=rp*.86,da=.56*Math.min(1.2,21/rp*1.1);L.push({id:'img',...at(bb,A+da*o*(rp/21),R+rb*.35),r:rb*o+1,a:o,ic:'photo'},{id:'lnk',...at(bb,A-da*o*(rp/21),R+rb*.35),r:rb*o+1,a:o,ic:'link'})}
    if(s.link&&o<.5){const rl=rp*.82;L.push({id:'lnk',...at(bb,-.72,R+rl*.38),r:rl,att:1})}return grow(s,L,.14,2)},
