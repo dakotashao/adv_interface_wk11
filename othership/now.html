@@ -134,7 +134,7 @@ function msync(a,b){const A=a.childNodes,B=b.childNodes;for(let i=0;i<B.length;i
  while(A.length>B.length)a.removeChild(a.lastChild)}
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;vt+=dt;
  if(vt>.25){vt=0;const H=innerHeight;W.forEach(w=>{if(IO&&!w.obs){IO.observe(w.svg);w.obs=1}const r=w.svg.getBoundingClientRect();const rv=r.bottom>-100&&r.top<H+100&&r.width>0;w.vis=w.ioSeen?(w.io&&rv):rv})}
- for(const w of W){if(!w.vis)continue;w.s.t+=dt;w.M.step&&w.M.step(w.s,dt);const h=w.M.draw(w.s);if(h!==w.last){w.M.MORPH?morph(w.svg,h):(w.svg.innerHTML=h);w.last=h}}requestAnimationFrame(loop)}
+ for(const w of W){if(!w.vis)continue;w.s.t+=dt;w.M.step&&w.M.step(w.s,dt);CN=0;const h=w.M.draw(w.s);if(h!==w.last){w.M.MORPH?morph(w.svg,h):(w.svg.innerHTML=h);w.last=h}}requestAnimationFrame(loop)}
 const COMP={};
 /* ---------- component kit: icons, colour mix, hover/press springs, buttons ---------- */
 const IC={
