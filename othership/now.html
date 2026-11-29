@@ -3549,6 +3549,8 @@ Object.assign(SMASH,{"h1": "<rect x=\"2\" y=\"5.5\" width=\"14\" height=\"5\" rx
   for(let i=0;i<7;i++){const sp=.18+.1*((i*37)%7)/7+loud*.12,ph=((s.t*sp+i*.143)%1),px=x+Math.sin(i*2.1)*R*.55+Math.sin(s.t*1.7+i)*3,py=y+R*.9-ph*R*1.8,rr=1.4+((i*53)%5)*.5;inner+=`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${rr.toFixed(1)}" fill="${CR}" opacity="${(a*.32*Math.sin(Math.PI*ph)).toFixed(2)}"/>`}
   return g+`<radialGradient id="${id}"><stop offset="0" stop-color="${LIME}" stop-opacity=".62"/><stop offset=".55" stop-color="${LIME}" stop-opacity=".22"/><stop offset="1" stop-color="${LIME}" stop-opacity="0"/></radialGradient><radialGradient id="${id}b"><stop offset="0" stop-color="${CR}" stop-opacity=".22"/><stop offset="1" stop-color="${CR}" stop-opacity="0"/></radialGradient><clipPath id="${id}c"><path d="${sk}"/></clipPath><g clip-path="url(#${id}c)">${inner}</g>`};
 }
-COMP.TxNow2.body=function(s,sk,fill,x,y,R){return talkBody(s,sk,fill,x,y,R)};
+// hold to talk (picked: glow behind, like the first "Hold to let go"): a soft lime glow spreads behind the bubble while you hold and talk
+COMP.TxNow2.body=function(s,sk,fill,x,y,R){const LIME=FT.acc,pre=s.holdOn&&s.down&&!s.rec&&s.stage==='rest'?clamp((s.t-s.holdT)/.32,0,1):0,tg=s.rec?.55+.45*s.amp:pre*.5;s.vh=(s.vh||0)+(tg-(s.vh||0))*.14;const a=s.vh,id=s.pre+'ht';
+ let g='';if(a>.01)g+=`<radialGradient id="${id}"><stop offset=".5" stop-color="${LIME}" stop-opacity=".4"/><stop offset="1" stop-color="${LIME}" stop-opacity="0"/></radialGradient><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(R*(1.45+.25*a)).toFixed(1)}" fill="url(#${id})" opacity="${a.toFixed(2)}"/>`;return g+`<path d="${sk}" fill="${fill}"/>`};
 document.querySelectorAll('[data-c]').forEach(el=>{const M=COMP[el.dataset.c];if(M)mount(el,M)});requestAnimationFrame(loop);
 }</script></body></html>
