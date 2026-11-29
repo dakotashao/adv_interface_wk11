@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Soapwort — components</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}html,body{height:100%}
+body{background:#0e0d0b;color:#ece4d8;font:400 15px "Inter Tight",-apple-system,sans-serif;-webkit-font-smoothing:antialiased;display:grid;grid-template-columns:240px 1fr}
+nav{height:100vh;padding:30px 14px 30px 18px;display:flex;flex-direction:column;gap:2px;border-right:1px solid rgba(255,244,230,.06)}
+.brand{font-size:19px;margin:0 12px 2px}.sub{font-size:12px;color:rgba(236,228,216,.42);margin:0 12px 26px}
+nav button{all:unset;cursor:pointer;padding:10px 12px;border-radius:12px;font-size:14px;color:rgba(236,228,216,.6);display:flex;gap:10px;align-items:center;transition:background .2s,color .2s}
+nav button span{width:28px;color:rgba(236,228,216,.32);font-variant-numeric:tabular-nums}
+nav button i{margin-left:auto;font-style:normal;font-size:11px;color:rgba(236,228,216,.32)}
+nav button:hover{color:#ece4d8;background:rgba(255,244,230,.05)}nav button.on{color:#ece4d8;background:rgba(255,244,230,.1)}
+main{height:100vh;overflow:auto;padding:30px 36px 60px}
+h1{font-size:26px;font-weight:300;margin:0 0 26px}
+.g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:28px 18px;align-items:start}
+.t{min-width:0}.box{position:relative;width:100%;border-radius:16px;overflow:hidden;background:rgba(255,244,230,.035)}
+.clip{position:absolute;top:0;overflow:hidden}.clip iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0}
+.cap{margin-top:10px;font-size:13px;color:rgba(236,228,216,.55)}
+.note{max-width:620px;font-size:16px;line-height:1.6;color:rgba(236,228,216,.82)}
+.note .wip{display:inline-block;font-size:12px;letter-spacing:.04em;padding:5px 12px;border-radius:99px;background:rgba(255,244,230,.08);color:rgba(236,228,216,.7);margin-bottom:22px}
+.note p{margin:0 0 16px}.note h3{font-weight:400;font-size:13px;color:rgba(236,228,216,.45);margin:28px 0 8px}.note{padding-bottom:40px}
+.note ol{padding-left:20px;margin:0}.note li{margin:0 0 10px;padding-left:4px}
+</style></head><body>
+<nav><div class="brand">Soapwort</div><div class="sub">IXD-404 · work in progress</div><button id="nb"><span>·</span>To Dan</button><div style="height:14px"></div><button data-i="0"><span>W1</span>Progress indicators<i>4</i></button><button data-i="1"><span>W3</span>Selectors<i>6</i></button><button data-i="2"><span>W4</span>Sliders<i>2</i></button><button data-i="3"><span>W5</span>List<i>1</i></button><button data-i="4"><span>W6</span>Menu<i>4</i></button><button data-i="5"><span>W7</span>Toolbar<i>1</i></button><button data-i="6"><span>W9</span>Navigation<i>2</i></button><button data-i="7"><span>W10</span>Text input<i>6</i></button><div style="height:14px"></div><button data-i="8"><span></span>Other explorations<i>4</i></button></nav>
+<main><div class="note" id="note" hidden><div class="wip">Work in progress</div>
+<h3>1 · Which direction</h3><p>Last week I showed you two directions. After thinking about it, I decided to go with the bubble one, the foam system.</p>
+<h3>2 · The brand</h3><p>I'm putting the system inside a fictional skincare brand called Soapwort. Every customer mixes their own formula, so no two bottles are quite the same. You mix a bottle on the website, use it every night with the app, notice how your skin feels, and the next bottle shifts a little.</p>
+<h3>3 · How I'll present it</h3><p>I'm designing the elements this brand might use, and presenting them the way a studio would present work for a client.</p>
+<h3>4 · Where this week fits</h3><p>This week's text input is one of those components. It's the ingredient search on the website. Inside it I also designed some of the component types from earlier in the course, like the menu, the radio and the loader, all in the same visual language.</p>
+<h3>5 · The components</h3><p>The components on the left are still a work in progress. Right now I'm mainly turning my initial ideas into versions that meet each assignment's requirements.</p>
+<h3>Outside the brand</h3><p>I also tried the same system outside the brand, and there it can get a lot more playful. The bubble can become a voice memo, and in a sound mixer each sound is a bubble, so the louder ones take more room. When it's not tied to a brand, the components can be more interesting.</p>
+<h3>6 · Questions for you</h3><p>I'd love your honest take on a few things:</p><ol>
+<li>I'm not sure about the fictional brand. To fit it, some components have to stay quiet, since a website or app can't use every motion and micro-interaction. Do you think the brand helps, or does it hold the components back?</li>
+<li>Is this way of presenting it okay? Or should I make one interactive web page where everything can be used? While making this week's text input, I found that one piece can hold a lot of components. Or do you think a studio-style site is better?</li>
+<li>Looking at everything so far, what's missing, and where could it push further?</li></ol></div><h1 id="h"></h1><div class="g" id="g"></div></main>
+<script>
+const G=[["Progress indicators", [{"n": "Mixing your first bottle", "src": "webmix.html", "r": "0,0,760,450", "c": 7}, {"n": "Mixing your bottle", "src": "proposal/index.html", "r": "60,5439,376,290", "c": 5}, {"n": "Progress", "src": "bar.html", "r": "0,0,400,170", "c": 6}, {"n": "Upload", "src": "garden/index.html", "r": "28,2981,604,536", "c": 6}]], ["Selectors", [{"n": "Toggle \u00b7 Checkbox \u00b7 Radio \u2014 Ritual, Leave out, Texture", "src": "pair2.html", "r": "106,40,1068,420", "c": 12}, {"n": "Toggle \u00b7 Checkbox \u00b7 Radio \u2014 Your ritual, Texture", "src": "soapsel/oth.html", "r": "51,2787,1178,612", "c": 6}, {"n": "Checkbox \u00b7 Radio \u00b7 Toggle \u2014 Steps, Pace", "src": "soapsel/fs.html", "r": "78,40,1123,560", "c": 6}, {"n": "Checkbox \u2014 Check-in", "src": "checkfeel.html", "r": "40,40,360,720", "c": 4}, {"n": "Radio \u2014 How much?", "src": "weeks_pure.html", "r": "654,4516,586,439", "c": 8}, {"n": "Filter \u2014 Skin", "src": "garden/index.html", "r": "28,2337,811,628", "c": 8}]], ["Sliders", [{"n": "Stepped \u2014 Strength", "src": "proposal/dose.html", "r": "40,40,376,290", "c": 7}, {"n": "Continuous + stepped \u2014 Tonight\u2019s pour", "src": "pour.html", "r": "40,40,360,740", "c": 5}]], ["List", [{"n": "Bottle", "src": "lst4.html", "r": "427,84,427,782", "c": 12}]], ["Menu", [{"n": "Skin \u2014 icon chain", "src": "garden/index.html", "r": "855,1141,397,260", "c": 6}, {"n": "Skin \u2014 foam stack", "src": "garden/index.html", "r": "855,1417,397,352", "c": 6}, {"n": "Add \u2014 icon chain", "src": "garden/index.html", "r": "855,2337,397,260", "c": 6}, {"n": "Add \u2014 foam stack", "src": "garden/index.html", "r": "855,2613,397,352", "c": 6}]], ["Toolbar", [{"n": "Ritual player", "src": "r3.html", "r": "40,2245,1200,780", "c": 12}]], ["Navigation", [{"n": "Sidebar", "src": "soapnav/side.html", "r": "44,34,400,520", "c": 12}, {"n": "Pager", "src": "garden/index.html", "r": "648,3257,604,260", "c": 12}]], ["Text input", [{"n": "Ask our garden", "src": "garden/index.html", "r": "28,77,1224,895", "c": 12}, {"n": "Search", "src": "garden/index.html", "r": "28,1141,811,628", "c": 12}, {"n": "Link", "src": "garden/index.html", "r": "28,1785,1224,260", "c": 12}, {"n": "Suggestions", "src": "garden/index.html", "r": "28,2061,1224,260", "c": 12}, {"n": "Attachments", "src": "garden/index.html", "r": "648,2981,604,260", "c": 6}, {"n": "Give it a name", "src": "namer.html", "r": "40,15448,1200,542", "c": 12}]], ["Other explorations", [{"n": "Blow", "src": "sound/s1.html", "r": "855,36,389,620", "c": 3}, {"n": "Focus mix", "src": "sound/s2.html", "r": "36,36,389,660", "c": 3}, {"n": "Memos", "src": "sound/s2.html", "r": "445,36,389,660", "c": 3}, {"n": "Tempo", "src": "sound/s2.html", "r": "855,36,389,660", "c": 3}]]],B=[...document.querySelectorAll('nav button[data-i]')],g=document.getElementById('g');
+function fit(t){const [x,y,w,h]=t.dataset.r.split(',').map(Number),box=t.querySelector('.box'),cl=t.querySelector('.clip'),f=cl.querySelector('iframe');
+ const BW=box.clientWidth,maxH=innerHeight-150,s=Math.min(BW/w,maxH/h,1.6);box.style.height=h*s+'px';cl.style.width=w*s+'px';cl.style.height=h*s+'px';cl.style.left=(BW-w*s)/2+'px';
+ f.style.width='1280px';f.style.height=Math.max(h+60,900)+'px';let sy=0;try{f.contentWindow.scrollTo(0,y);sy=f.contentWindow.scrollY}catch(e){}
+ f.style.transform=`scale(${s}) translate(${-x}px,${-(y-sy)}px)`}
+const NB=document.getElementById('nb'),NT=document.getElementById('note');
+function showNote(){B.forEach(b=>b.classList.remove('on'));NB.classList.add('on');NT.hidden=false;document.getElementById('h').textContent='';g.innerHTML='';history.replaceState(null,'',location.pathname)}
+function show(i){NB.classList.remove('on');NT.hidden=true;B.forEach((b,j)=>b.classList.toggle('on',j===i));document.getElementById('h').textContent=G[i][0];g.innerHTML='';
+ G[i][1].forEach(c=>{const t=document.createElement('div');t.className='t';t.style.gridColumn='span '+c.c;t.dataset.r=c.r;
+  t.innerHTML=`<div class="box"><div class="clip"><iframe></iframe></div></div><div class="cap">${c.n}</div>`;g.appendChild(t);
+  const f=t.querySelector('iframe');f.addEventListener('load',()=>{try{const d=f.contentDocument,s=d.createElement('style');s.textContent='.cap,.ct>.cl{visibility:hidden!important}html,body{overflow:hidden!important;scrollbar-width:none}::-webkit-scrollbar{display:none}';d.head.appendChild(s);
+   d.addEventListener('wheel',e=>{e.preventDefault();document.querySelector('main').scrollBy(0,e.deltaY)},{passive:false,capture:true})}catch(e){}fit(t);[300,800,1600,3000].forEach(n=>setTimeout(()=>fit(t),n))});
+  fit(t);f.src=c.src;new ResizeObserver(()=>fit(t)).observe(t)});
+ document.querySelector('main').scrollTop=0;history.replaceState(null,'','#'+i)}
+B.forEach((b,i)=>b.onclick=()=>show(i));NB.onclick=showNote;location.hash?show(+location.hash.slice(1)):showNote();
+</script></body></html>

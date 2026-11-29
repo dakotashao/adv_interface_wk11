@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Soapwort — A study in soft matter · Proposal</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#0c0c0b;color:#f2f0ec;font:400 16px/1.55 "Inter Tight",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.07;mix-blend-mode:overlay;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+svg.cv{display:block;width:100%;height:100%;touch-action:none;user-select:none}
+.wrap{max-width:1240px;margin:0 auto;padding:0 40px}
+.mono{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:rgba(242,240,236,.55)}
+h1,h2{font-weight:200;letter-spacing:-.035em;line-height:.98}
+h1{font-size:clamp(56px,9vw,132px)}
+h2{font-size:clamp(40px,5.6vw,76px)}
+.lead{font-size:clamp(18px,1.6vw,22px);font-weight:300;line-height:1.45;max-width:640px;color:rgba(242,240,236,.85)}
+p.b{max-width:560px;color:rgba(242,240,236,.72)}
+/* hero */
+.hero{position:relative;height:100vh;min-height:680px;overflow:hidden}
+.hero .ph{position:absolute;inset:0;background:url(../img/sw2_foam2.jpg) center/cover;transform:scale(1.04);animation:drift 30s ease-in-out infinite alternate}
+@keyframes drift{to{transform:scale(1.1) translate(-1.5%,-1%)}}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,12,11,.55),rgba(12,12,11,.1) 40%,rgba(12,12,11,.85))}
+.hero .in{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:28px 40px 48px;max-width:1240px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:baseline}
+.logo{font-size:20px;font-weight:400;letter-spacing:-.02em}
+.meta{display:flex;gap:48px;flex-wrap:wrap;margin-top:28px}
+.meta div{min-width:150px}.meta b{display:block;font-weight:400;font-size:15px;margin-top:4px}
+/* sections */
+section{padding:140px 0 0}
+.head{display:grid;grid-template-columns:220px 1fr;gap:32px;align-items:start;margin-bottom:56px}
+.abstract{display:grid;grid-template-columns:220px 1fr;gap:32px}
+.abstract .lead+.lead{margin-top:20px}
+/* brand */
+.full{height:78vh;min-height:520px;border-radius:28px;background-size:cover;background-position:center;position:relative;overflow:hidden}
+.full .cap{position:absolute;left:32px;bottom:28px}
+.fam{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:16px}
+.fam .t{aspect-ratio:3/4;border-radius:22px;background-size:cover;background-position:center;position:relative;overflow:hidden}
+.fam .t::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 50%,rgba(0,0,0,.6))}
+.fam .t div{position:absolute;left:20px;bottom:18px;z-index:2}
+.fam .t b{display:block;font-weight:300;font-size:30px;letter-spacing:-.02em}
+.fam .t span{font-size:13px;opacity:.8}
+/* lab */
+.lab{border-radius:28px;background:#151514;height:560px;position:relative;overflow:hidden}
+.lab .hint{position:absolute;left:32px;bottom:26px}
+.lab .fig{position:absolute;left:32px;top:28px}
+.lab [data-p]{position:absolute;inset:40px 10%}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.rule{border-radius:22px;background:#151514;padding:22px 22px 24px;min-height:300px;display:flex;flex-direction:column}
+.rule [data-p]{height:170px;margin:6px -10px 10px}
+.rule b{font-weight:400;font-size:22px;letter-spacing:-.01em}
+.rule p{font-size:14px;color:rgba(242,240,236,.66);margin-top:4px}
+.rule .for{margin-top:auto;padding-top:14px;font-size:12px;color:rgba(242,240,236,.45)}
+.lib{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.wk{margin-top:44px}.wk>.mono{margin-bottom:14px}.ct.todo{background:transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}.tbd{height:230px;display:grid;place-items:center;color:rgba(242,240,236,.35);font-size:13px}
+.ct{border-radius:22px;background:#151514;padding:20px 20px 8px;position:relative}
+.ct .cl{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.ct .cl b{font-weight:400;font-size:17px}.ct .cl span{font-size:12.5px;color:rgba(242,240,236,.5)}
+.ct [data-p]{height:230px;margin:6px -6px 0}
+/* experience */
+.loop{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 40px}
+.loop span{padding:10px 18px;border-radius:999px;background:#1b1b1a;font-size:14px}
+.loop i{font-style:normal;opacity:.4;align-self:center}
+.phones{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.phones figure img{width:100%;display:block;border-radius:40px}
+.phones figcaption{margin-top:14px;font-size:14px}
+.phones figcaption small{display:block;color:rgba(242,240,236,.55);font-size:13px}
+/* details */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.panel{border-radius:22px;background:#151514;padding:28px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-top:1px solid rgba(255,255,255,.07)}
+.row:first-of-type{border-top:0}
+.row em{font-style:normal;color:rgba(242,240,236,.55);font-size:14px}
+.snd{width:44px;height:44px;border-radius:50%;border:0;background:#232322;color:#f2f0ec;cursor:pointer;transition:background .9s ease,transform .12s ease}
+.snd:hover{background:#2e2e2d}.snd:active{transform:scale(.94)}.snd.on{background:#3a3a38}
+/* plan */
+.plan{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.plan div{border-radius:20px;background:#151514;padding:20px;min-height:150px}
+.plan b{display:block;font-weight:300;font-size:34px;letter-spacing:-.03em;color:rgba(242,240,236,.4)}
+.plan span{display:block;margin-top:24px;font-size:15px}
+footer{padding:140px 0 60px}
+footer .end{display:flex;justify-content:space-between;align-items:end;flex-wrap:wrap;gap:24px;border-top:1px solid rgba(255,255,255,.08);padding-top:28px;margin-top:80px}
+@media(max-width:900px){.head,.abstract{grid-template-columns:1fr}.fam,.phones{grid-template-columns:1fr 1fr}.rules,.lib{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.plan{grid-template-columns:1fr 1fr}.wrap,.hero .in{padding-left:20px;padding-right:20px}}
+input.ghost{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs id="defs"></defs></svg>
+
+<header class="hero"><div class="ph"></div><div class="in">
+ <div class="top"><span class="logo">soapwort.</span><span class="mono">Project proposal · 2026</span></div>
+ <div>
+  <div class="mono" style="margin-bottom:18px">A study in soft matter</div>
+  <h1>Nothing<br>moves alone.</h1>
+  <div class="meta">
+   <div><span class="mono">Course</span><b>Advanced Interface · Dan Park</b></div>
+   <div><span class="mono">Designer</span><b>Dakota Shao</b></div>
+   <div><span class="mono">Scope</span><b>Identity · Interface · Motion · Sound</b></div>
+   <div><span class="mono">Final</span><b>Next week</b></div>
+  </div>
+ </div>
+</div></header>
+
+<main class="wrap">
+
+<section class="abstract">
+ <div class="mono">Overview</div>
+ <div>
+  <p class="lead">Bubbles never move alone. When one grows, its neighbors make room. They share walls, give under pressure and settle slowly back. This project turns that behavior into an interface system: buttons, selectors, sliders, timers and navigation that respond the way foam does.</p>
+  <p class="lead">The system belongs to Soapwort, a fictional skincare brand named after a plant that foams in water. Each customer mixes their own formula, and no two bottles are quite the same. We follow one bottle, No. 215, from its first mix on the web to nightly use in the app. An interactive Foam Lab shows how one material rule carries across every component.</p>
+ </div>
+</section>
+
+<section>
+ <div class="head"><div class="mono">01 / The brand</div><div><h2>Never quite<br>the same.</h2><p class="b" style="margin-top:22px">Skincare that can change from one bottle to the next. Soapwort is named after a plant that lathers when you rub it with water. You mix a formula, use it, notice how your skin feels, and the next bottle shifts a little.</p></div></div>
+ <div class="full" style="background-image:url(../img/sw2_herb9.jpg)"><div class="cap"><span class="mono" style="color:#fff">Four ingredient families. Mix across them.</span></div></div>
+ <div class="fam">
+  <div class="t" style="background-image:url(../img/sw2_herb7.jpg)"><div><b>Leaf</b><span>From leaf to root.</span></div></div>
+  <div class="t" style="background-image:url(../img/cos_s16.jpg)"><div><b>Kelp</b><span>Grown below the surface.</span></div></div>
+  <div class="t" style="background-image:url(../img/cos_t19.jpg)"><div><b>Silt</b><span>Minerals from the ground.</span></div></div>
+  <div class="t" style="background-image:url(../img/cos_f23.jpg)"><div><b>Petal</b><span>Flowers, in their own time.</span></div></div>
+ </div>
+</section>
+
+<section>
+ <div class="head"><div class="mono">02 / The material</div><div><h2>When one changes,<br>the others make room.</h2><p class="b" style="margin-top:22px">Soap bubbles that touch share a flat wall. Press one and the wall moves; let go and the cluster finds its balance again, slowly. That is the whole idea. The final site opens this chapter with a Foam Lab: one cluster that turns into a selector, a toolbar and a formula mixer as you scroll.</p></div></div>
+ <div class="lab"><span class="fig mono">Fig. 01 · Shared walls</span><div data-p="Lab"></div><span class="hint mono">Point at a cell. Hold to press.</span></div>
+</section>
+
+<section>
+ <div class="head"><div class="mono">03 / The system</div><div><h2>A grammar<br>of foam.</h2><p class="b" style="margin-top:22px">Not every component looks like a bubble. Every component behaves like one. Six rules, taken from the material, sort the whole component library.</p></div></div>
+ <div class="rules">
+  <div class="rule"><b>Expand</b><p>What matters takes up more room.</p><div data-p="Rule" data-rule="expand"></div><span class="for">Buttons · hover · selected states</span></div>
+  <div class="rule"><b>Share</b><p>More of one means less of another.</p><div data-p="Rule" data-rule="share"></div><span class="for">Sliders · selectors · the formula mixer</span></div>
+  <div class="rule"><b>Merge</b><p>Things that belong together share a wall.</p><div data-p="Rule" data-rule="merge"></div><span class="for">Menus · toolbars</span></div>
+  <div class="rule"><b>Separate</b><p>An action leaves the group when it needs room.</p><div data-p="Rule" data-rule="separate"></div><span class="for">Navigation · dropdowns · the volume control</span></div>
+  <div class="rule"><b>Breathe</b><p>Time has a shape.</p><div data-p="Rule" data-rule="breathe"></div><span class="for">Timers · loading</span></div>
+  <div class="rule"><b>Dissolve</b><p>Done things settle and drift apart.</p><div data-p="Rule" data-rule="dissolve"></div><span class="for">Completion · dismiss · notices</span></div>
+ </div>
+</section>
+
+<section>
+ <div class="head"><div class="mono">03b / The library</div><div><h2>Ten weeks,<br>one material.</h2><p class="b" style="margin-top:22px">Each weekly assignment from this semester, rebuilt in foam and given a real job in Soapwort. They all work: hover, press, drag, type.</p></div></div>
+<div class="wk"><div class="mono">Week 01 · Loaders</div><div class="lib"><div class="ct"><div class="cl"><b>Loader</b><span>Mixing your bottle</span></div><div data-p="Brew"></div></div></div></div><div class="wk"><div class="mono">Week 02 · Badges & tooltips</div><div class="lib"><div class="ct"><div class="cl"><b>Badge & tooltip</b><span>Ingredient shares</span></div><div data-p="Tip"></div></div></div></div><div class="wk"><div class="mono">Week 03 · Selectors</div><div class="lib"><div class="ct"><div class="cl"><b>Toggle</b><span>Night reminder</span></div><div data-p="Toggle"></div></div><div class="ct"><div class="cl"><b>Checkbox</b><span>Skin check-in</span></div><div data-p="Checks"></div></div><div class="ct"><div class="cl"><b>Radio</b><span>Skin type</span></div><div data-p="Skin"></div></div></div></div><div class="wk"><div class="mono">Week 04 · Sliders</div><div class="lib"><div class="ct"><div class="cl"><b>Stepped slider</b><span>Strength</span></div><div data-p="Dose"></div></div><div class="ct todo"><div class="cl"><b>Continuous slider</b><span>Formula mixer</span></div><div class="tbd">In progress</div></div></div></div><div class="wk"><div class="mono">Week 05 · List</div><div class="lib"><div class="ct"><div class="cl"><b>List</b><span>Tonight</span></div><div data-p="Steps"></div></div></div></div><div class="wk"><div class="mono">Week 06 · Menus</div><div class="lib"><div class="ct"><div class="cl"><b>Menu</b><span>Bottle actions</span></div><div data-p="Menu"></div></div></div></div><div class="wk"><div class="mono">Week 07 · Toolbars</div><div class="lib"><div class="ct"><div class="cl"><b>Toolbar</b><span>Compare two bottles</span></div><div data-p="Tools"></div></div></div></div><div class="wk"><div class="mono">Week 08 · Buttons</div><div class="lib"><div class="ct"><div class="cl"><b>Button</b><span>Hold to set the next bottle</span></div><div data-p="Hold"></div></div></div></div><div class="wk"><div class="mono">Week 09 · Navigation</div><div class="lib"><div class="ct"><div class="cl"><b>Tab bar</b><span>Ingredient families</span></div><div data-p="Lines"></div></div><div class="ct todo"><div class="cl"><b>Sidebar · expanded and collapsed</b><span>Website</span></div><div class="tbd">In progress</div></div></div></div><div class="wk"><div class="mono">Week 10 · Text input</div><div class="lib"><div class="ct"><div class="cl"><b>Text input</b><span>Name your bottle</span></div><div data-p="Name"></div></div></div></div><div class="wk"><div class="mono">In the ritual</div><div class="lib"><div class="ct"><div class="cl"><b>Countdown</b><span>Mask</span></div><div data-p="Timer"></div></div><div class="ct"><div class="cl"><b>Breathe</b><span>First minute</span></div><div data-p="Breathe"></div></div><div class="ct"><div class="cl"><b>Counter</b><span>Nights</span></div><div data-p="Streak"></div></div></div></div>
+</section>
+
+<section>
+ <div class="head"><div class="mono">04 / The experience</div><div><h2>The life of<br>No. 215.</h2><p class="b" style="margin-top:22px">Early screens. The website mixes the first bottle. The app does the rest: the nightly routine, a one-tap check-in, and a suggestion for the next bottle when this one runs low. In the final site this chapter scrolls like a bottle being used up.</p></div></div>
+ <div class="loop"><span>Mix a bottle</span><i>→</i><span>Use it</span><i>→</i><span>Notice how skin feels</span><i>→</i><span>Adjust the next one</span><i>↻</i></div>
+ <div class="phones">
+  <figure><img src="../img/app0.png" alt="Tonight screen"><figcaption>Clay night<small>What tonight holds, how much is left.</small></figcaption></figure>
+  <figure><img src="../img/app1.png" alt="Mask timer screen"><figcaption>Nothing to do for a little while<small>The number breathes with the bubble.</small></figcaption></figure>
+  <figure><img src="../img/app2.png" alt="Check-in screen"><figcaption>How's your skin feeling?<small>One tap, logged into this bottle.</small></figcaption></figure>
+  <figure><img src="../img/app3.png" alt="Bottle screen"><figcaption>No. 215, five nights left<small>The next formula, shaped by the last.</small></figcaption></figure>
+ </div>
+</section>
+
+<section>
+ <div class="head"><div class="mono">05 / The details</div><div><h2>Almost quiet.</h2><p class="b" style="margin-top:22px">Input is fast. The material responds slowly. Sound marks a change without asking for attention: nothing on hover, nothing while scrolling.</p></div></div>
+ <div class="two">
+  <div class="panel"><span class="mono">Sound</span><div style="margin-top:14px">
+   <div class="row"><span>Drop<br><em>Confirm a choice</em></span><button class="snd" data-snd="drop" aria-label="Play drop">▸</button></div>
+   <div class="row"><span>Pop<br><em>Remove, dismiss</em></span><button class="snd" data-snd="pop" aria-label="Play pop">▸</button></div>
+   <div class="row"><span>Tick<br><em>A slider crosses a step that matters</em></span><button class="snd" data-snd="tick" aria-label="Play tick">▸</button></div>
+   <div class="row"><span>Chime<br><em>A formula is set, a timer ends</em></span><button class="snd" data-snd="chime" aria-label="Play chime">▸</button></div>
+  </div></div>
+  <div class="panel"><span class="mono">Motion</span><div style="margin-top:14px">
+   <div class="row"><span>Contact<br><em>Immediate response to a press</em></span><span>120 ms</span></div>
+   <div class="row"><span>Displace<br><em>Walls move, neighbors make room</em></span><span>500–750 ms</span></div>
+   <div class="row"><span>Settle<br><em>Release, cancel, return to rest. No bounce.</em></span><span>800–1200 ms</span></div>
+   <div class="row"><span>Breathe<br><em>Four seconds in, six out</em></span><span>10 s</span></div>
+  </div></div>
+ </div>
+</section>
+
+<section>
+ <div class="head"><div class="mono">Next week</div><div><h2>Five interactions,<br>done properly.</h2><p class="b" style="margin-top:22px">The rest of the library is derived from these.</p></div></div>
+ <div class="plan">
+  <div><b>01</b><span>Shared-wall formula mixer</span></div>
+  <div><b>02</b><span>Multi-select skin check-in</span></div>
+  <div><b>03</b><span>Breathing timer</span></div>
+  <div><b>04</b><span>Gathering toolbar</span></div>
+  <div><b>05</b><span>Hold to set the next bottle</span></div>
+ </div>
+</section>
+
+<footer>
+ <h2>Never quite<br>the same.</h2>
+ <div class="end"><span class="logo">soapwort.</span><span class="mono">A fictional brand for a student project · Photos are placeholders, to be replaced</span></div>
+</footer>
+</main>
+<input class="ghost" id="ghost" autocomplete="off" aria-label="Name">
+<script src="foam.js"></script><script src="app.js"></script><script src="prop.js"></script>
+</body></html>

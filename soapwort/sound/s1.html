@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>foam — sound</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#110d0a;color:#ece4d8;font:400 14px "Inter Tight",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:1500px;margin:0 auto;padding:36px 36px 80px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.panel{position:relative;height:620px;border-radius:40px;background:radial-gradient(120% 80% at 50% 0%,#2f251e,#1a1410 70%);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,244,230,.05)}
+.panel svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.name{position:absolute;left:28px;top:24px;font-size:20px;font-weight:400;letter-spacing:-.01em}
+.hint{position:absolute;left:28px;top:52px;font-size:12.5px;color:rgba(236,228,216,.5)}
+.cap{margin:12px 8px 0;font-size:13px;color:rgba(236,228,216,.55);line-height:1.45}.cap b{color:#ece4d8;font-weight:500}
+.tag{position:absolute;right:24px;top:24px;height:28px;padding:0 12px;border-radius:14px;background:rgba(255,244,230,.07);font-size:12px;display:flex;align-items:center;color:rgba(236,228,216,.7)}
+.lab{font-size:12px;fill:#ece4d8;text-anchor:middle;pointer-events:none;font-family:"Inter Tight",sans-serif}
+#gate{position:fixed;inset:0;display:grid;place-items:center;background:rgba(17,13,10,.72);backdrop-filter:blur(6px);z-index:9;cursor:pointer}
+#gate div{height:56px;padding:0 28px;border-radius:28px;background:#dce48c;color:#1d1912;display:flex;align-items:center;font-size:15px}
+</style></head><body>
+<div id="gate" style="display:none"><div>Tap to turn sound on</div></div>
+<main>
+  <div><div class="panel" id="pA"><svg id="sA"></svg><div class="name">Foam synth</div><div class="hint">Hold a bubble. Bigger bubble, lower note.</div><div class="tag">A</div></div>
+    <div class="cap"><b>Each bubble is a note.</b> Holding it inflates it and it sings; it pushes its neighbours away. Let go and the sound fades as the bubble settles back.</div></div>
+  <div><div class="panel" id="pB"><svg id="sB"></svg><div class="name">Sound bath</div><div class="hint">Drag a sound into the pool. Push two together to blend them.</div><div class="tag">B</div></div>
+    <div class="cap"><b>Each bubble is a sound.</b> In the pool they play; the deeper in, the louder. Bubbles that touch share a wall and their sounds blend.</div></div>
+  <div><div class="panel" id="pC"><svg id="sC"></svg><div class="name">Blow</div><div class="hint">Hold anywhere to blow a bubble. Let go to release it.</div><div class="tag">C</div></div>
+    <div class="cap"><b>Your breath makes the sound.</b> The longer you hold, the bigger the bubble and the lower its chime. Released bubbles rise and gather as foam at the top.</div></div>
+</main>
+<script>
+const NS='http://www.w3.org/2000/svg',el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e};
+const ACC='#dce48c';let AC=null,MASTER;
+document.getElementById('gate').onclick=e=>{AC=new (window.AudioContext||window.webkitAudioContext)();MASTER=AC.createGain();MASTER.gain.value=.8;const comp=AC.createDynamicsCompressor();MASTER.connect(comp).connect(AC.destination);buildBath();document.getElementById('gate').remove()};
+// ---------- shared bubble drawing ----------
+const DEFS=`<defs><radialGradient id="gb" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff4e6" stop-opacity=".03"/><stop offset=".72" stop-color="#fff4e6" stop-opacity=".07"/><stop offset=".92" stop-color="#fff4e6" stop-opacity=".24"/><stop offset="1" stop-color="#fff4e6" stop-opacity=".5"/></radialGradient>
+<radialGradient id="gs"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<radialGradient id="ga"><stop offset="0" stop-color="${ACC}" stop-opacity=".9"/><stop offset=".6" stop-color="${ACC}" stop-opacity=".35"/><stop offset="1" stop-color="${ACC}" stop-opacity="0"/></radialGradient></defs>`;
+function cell(C,i,g=1.6){const c=C[i];let P=[];for(let a=0;a<64;a++){const t=a/64*Math.PI*2;P.push([c.x+c.r*Math.cos(t),c.y+c.r*Math.sin(t)])}
+  C.forEach((o,j)=>{if(j===i||!o.join||!c.join)return;const dx=o.x-c.x,dy=o.y-c.y,d=Math.hypot(dx,dy);if(d>=c.r+o.r||d<.01)return;const nx=dx/d,ny=dy/d,q=(d*d+c.r*c.r-o.r*o.r)/(2*d)-g/2;
+    const out=[];for(let a=0;a<P.length;a++){const A=P[a],B=P[(a+1)%P.length],fa=(A[0]-c.x)*nx+(A[1]-c.y)*ny-q,fb=(B[0]-c.x)*nx+(B[1]-c.y)*ny-q;if(fa<=0)out.push(A);if((fa<=0)!==(fb<=0)){const s=fa/(fa-fb);out.push([A[0]+(B[0]-A[0])*s,A[1]+(B[1]-A[1])*s])}}P=out});
+  return 'M'+P.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L')+'Z'}
+let CID=0;function bubble(g,c,d,glow){const id='k'+(CID++);return `<g><clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="url(#gb)"/>${glow>0.01?`<circle cx="${c.x}" cy="${c.y}" r="${c.r*.95}" fill="url(#ga)" opacity="${glow.toFixed(3)}" clip-path="url(#${id})"/>`:''}<circle cx="${c.x-c.r*.34}" cy="${c.y-c.r*.42}" r="${Math.max(2,c.r*.13)}" fill="url(#gs)"/><path d="${d}" fill="none" stroke="#fff4e6" stroke-opacity=".42" stroke-width="1"/></g>`}
+const size=svg=>{const b=svg.getBoundingClientRect();return[b.width,b.height]};
+const pt=(svg,e)=>{const b=svg.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+
+/* ================= A · Foam synth ================= */
+(()=>{const svg=document.getElementById('sA');const scale=[0,2,4,7,9,12,14,16,19];const base=196;
+  const B=[];let held=null;
+  function layout(){const[W,H]=size(svg);const cx=W/2,cy=H/2+30;const ring=[[0,0,62]];for(let i=0;i<6;i++){const a=i/6*Math.PI*2-Math.PI/2,r=46-(i%2)*8;ring.push([Math.cos(a)*(62+r)*.84,Math.sin(a)*(62+r)*.84,r])}
+    ring.push([0,-(62+92*.84+30*.84+46*.84)+6,30],[ (62+40)*.84*Math.cos(.52)+ (40+34)*.84*.9, (62+40)*.84*Math.sin(.52)+(40+34)*.84*.45,34]);ring.forEach(([x,y,r],i)=>{B[i]=B[i]||{v:0,g:0};Object.assign(B[i],{hx:cx+x,hy:cy+y,x:B[i].x??cx+x,y:B[i].y??cy+y,r0:r,r:B[i].r??r,join:1,i})})}
+  layout();addEventListener('resize',layout);
+  function noteFor(b){const rank=[...B].sort((a,c)=>c.r0-a.r0).indexOf(b);return base*Math.pow(2,scale[rank]/12)}
+  function play(b){if(!AC)return;const t=AC.currentTime,f=noteFor(b);const o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain(),lp=AC.createBiquadFilter();
+    o.type='sine';o2.type='triangle';o.frequency.value=f;o2.frequency.value=f*2.001;lp.type='lowpass';lp.frequency.value=1400;const g2=AC.createGain();g2.gain.value=.18;
+    o.connect(g);o2.connect(g2).connect(g);g.connect(lp).connect(MASTER);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.32,t+.04);g.gain.exponentialRampToValueAtTime(.16,t+.6);o.start();o2.start();b.snd={o,o2,g}}
+  function stop(b){if(!b.snd)return;const t=AC.currentTime;b.snd.g.gain.cancelScheduledValues(t);b.snd.g.gain.setValueAtTime(b.snd.g.gain.value,t);b.snd.g.gain.exponentialRampToValueAtTime(.0001,t+1.6);const s=b.snd;setTimeout(()=>{s.o.stop();s.o2.stop()},1700);b.snd=null}
+  svg.addEventListener('pointerdown',e=>{const[x,y]=pt(svg,e);const b=B.find(b=>Math.hypot(b.x-x,b.y-y)<b.r);if(!b)return;held=b;b.t0=performance.now();svg.setPointerCapture(e.pointerId);play(b)});
+  const up=()=>{if(held){stop(held);held=null}};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+  (function tick(){B.forEach(b=>{const tr=b===held?b.r0*(1.25+Math.min(.35,(performance.now()-b.t0)/2600)):b.r0;b.v=(b.v+(tr-b.r)*.08)*.78;b.r+=b.v;b.g+=((b===held?1:0)-b.g)*.08;
+      if(b.snd){b.snd.o.frequency.value=noteFor(b)*(b.r0/b.r)**.15}});
+    for(let k=0;k<3;k++)B.forEach((a,i)=>B.forEach((c,j)=>{if(j<=i)return;const dx=c.x-a.x,dy=c.y-a.y,d=Math.hypot(dx,dy)||1,m=(a.r+c.r)*.86;if(d<m){const p=(m-d)/2,ux=dx/d,uy=dy/d;const wa=a===held?.1:1,wc=c===held?.1:1;a.x-=ux*p*wa;a.y-=uy*p*wa;c.x+=ux*p*wc;c.y+=uy*p*wc}}));
+    B.forEach(b=>{b.x+=(b.hx-b.x)*.04;b.y+=(b.hy-b.y)*.04});
+    let h=DEFS;B.forEach((b,i)=>h+=bubble(svg,b,cell(B,i),b.g));svg.innerHTML=h;requestAnimationFrame(tick)})();
+})();
+
+/* ================= B · Sound bath ================= */
+let buildBath=()=>{};
+(()=>{const svg=document.getElementById('sB');const S=[{n:'Rain'},{n:'Ocean'},{n:'Fire'},{n:'Wind'},{n:'Hum'}];let drag=null,pool;
+  function layout(){const[W,H]=size(svg);pool={x:W/2,y:H*.55,r:Math.min(W,H)*.3};S.forEach((s,i)=>{s.r0=36;s.hx=s.hx??(60+i*((W-120)/4));s.hy=s.hy??(H-70);s.x=s.x??s.hx;s.y=s.y??s.hy;s.r=s.r??36;s.join=1;s.v=s.v||0;s.lv=s.lv||0})}
+  layout();addEventListener('resize',layout);
+  function noise(){const b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=AC.createBufferSource();s.buffer=b;s.loop=true;return s}
+  buildBath=()=>{S.forEach((s,i)=>{const g=AC.createGain();g.gain.value=0;g.connect(MASTER);s.gain=g;
+    if(s.n==='Hum'){const o=AC.createOscillator(),o2=AC.createOscillator();o.frequency.value=110;o2.frequency.value=164.8;const h=AC.createGain();h.gain.value=.25;o.connect(h);o2.connect(h);h.connect(g);o.start();o2.start();return}
+    const n=noise(),f=AC.createBiquadFilter();n.connect(f).connect(g);
+    if(s.n==='Rain'){f.type='highpass';f.frequency.value=1800}
+    if(s.n==='Ocean'){f.type='lowpass';f.frequency.value=500;const l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=.09;lg.gain.value=380;l.connect(lg).connect(f.frequency);l.start()}
+    if(s.n==='Wind'){f.type='bandpass';f.Q.value=3;f.frequency.value=600;const l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=.13;lg.gain.value=350;l.connect(lg).connect(f.frequency);l.start()}
+    if(s.n==='Fire'){f.type='lowpass';f.frequency.value=900;const cr=AC.createGain();cr.gain.value=1;n.disconnect();n.connect(f);s.crack=()=>{if(!s.lv)return;const b=noise(),gg=AC.createGain(),t=AC.currentTime;gg.gain.setValueAtTime(s.lv*.9,t);gg.gain.exponentialRampToValueAtTime(.001,t+.05);b.connect(gg).connect(MASTER);b.start();b.stop(t+.06)};setInterval(()=>Math.random()<.6&&s.crack(),140)}
+    n.start()})};
+  svg.addEventListener('pointerdown',e=>{const[x,y]=pt(svg,e);const s=S.find(s=>Math.hypot(s.x-x,s.y-y)<s.r);if(!s)return;drag={s,dx:s.x-x,dy:s.y-y};svg.setPointerCapture(e.pointerId)});
+  svg.addEventListener('pointermove',e=>{if(!drag)return;const[x,y]=pt(svg,e);drag.s.x=x+drag.dx;drag.s.y=y+drag.dy});
+  svg.addEventListener('pointerup',()=>{if(!drag)return;const s=drag.s;const d=Math.hypot(s.x-pool.x,s.y-pool.y);s.inPool=d<pool.r;if(!s.inPool){s.tx=null}else{s.tx=s.x;s.ty=s.y}drag=null});
+  (function tick(now){const t=now/1000;
+    S.forEach(s=>{const d=Math.hypot(s.x-pool.x,s.y-pool.y),inside=d<pool.r;if(drag&&drag.s===s){}else if(!s.inPool){s.x+=(s.hx-s.x)*.08;s.y+=(s.hy-s.y)*.08}else{s.x+=Math.sin(t*.3+s.hx)*.15;s.y+=Math.cos(t*.27+s.hx)*.15;
+        const dd=Math.hypot(s.x-pool.x,s.y-pool.y);if(dd>pool.r-s.r*.7){s.x+=(pool.x-s.x)*.03;s.y+=(pool.y-s.y)*.03}}
+      const lv=inside?Math.min(1,1.25-d/pool.r):0;s.lv+=(lv-s.lv)*.06;if(s.gain)s.gain.gain.value=s.lv*(s.n==='Hum'?.35:s.n==='Rain'?.25:.5);
+      const tr=s.r0*(1+.35*s.lv)*(1+.04*Math.sin(t*2+s.hx)*s.lv);s.v=(s.v+(tr-s.r)*.06)*.8;s.r+=s.v});
+    const P=S.filter(s=>s.inPool&&!(drag&&drag.s===s));for(let k=0;k<2;k++)P.forEach((a,i)=>P.forEach((c,j)=>{if(j<=i)return;const dx=c.x-a.x,dy=c.y-a.y,d=Math.hypot(dx,dy)||1,m=(a.r+c.r)*.84;if(d<m){const p=(m-d)/2,ux=dx/d,uy=dy/d;a.x-=ux*p;a.y-=uy*p;c.x+=ux*p;c.y+=uy*p}}));
+    let h=DEFS+`<circle cx="${pool.x}" cy="${pool.y}" r="${pool.r}" fill="rgba(255,244,230,.035)"/><circle cx="${pool.x}" cy="${pool.y}" r="${pool.r}" fill="none" stroke="rgba(255,244,230,.08)" stroke-dasharray="2 6"/>`;
+    const C=S.map(s=>({x:s.x,y:s.y,r:s.r,join:s.inPool&&!(drag&&drag.s===s)}));
+    S.forEach((s,i)=>{h+=bubble(svg,C[i],cell(C,i),s.lv*.7);h+=`<text class="lab" x="${s.x}" y="${s.y+4}">${s.n}</text>`});svg.innerHTML=h;requestAnimationFrame(tick)})(performance.now());
+})();
+
+/* ================= C · Blow ================= */
+(()=>{const svg=document.getElementById('sC');let cur=null;const F=[];let breath=null;
+  svg.addEventListener('pointerdown',e=>{const[x,y]=pt(svg,e);cur={x,y,r:4,t0:performance.now(),join:0,v:0};svg.setPointerCapture(e.pointerId);
+    if(AC){const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=AC.createBufferSource();s.buffer=b;s.loop=true;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=900;f.Q.value=.7;const g=AC.createGain();g.gain.value=0;g.gain.linearRampToValueAtTime(.18,AC.currentTime+.15);s.connect(f).connect(g).connect(MASTER);s.start();breath={s,g,f}}});
+  svg.addEventListener('pointermove',e=>{if(!cur)return;const[x,y]=pt(svg,e);cur.x+= (x-cur.x)*.2;cur.y+=(y-cur.y)*.2});
+  const up=()=>{if(!cur)return;const b=cur;cur=null;b.vy=-.6;b.join=1;b.g=1;F.push(b);
+    if(breath){const t=AC.currentTime;breath.g.gain.linearRampToValueAtTime(0,t+.15);const s=breath.s;setTimeout(()=>s.stop(),200);breath=null}
+    if(AC){const f=880*Math.pow(2,-(b.r-10)/40),t=AC.currentTime;[1,2.76,5.4].forEach((m,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f*m;g.gain.setValueAtTime(.22/(i+1),t);g.gain.exponentialRampToValueAtTime(.0001,t+2.4/(i+1));o.connect(g).connect(MASTER);o.start();o.stop(t+2.5)})}
+    if(F.length>14)F.shift()};
+  svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+  (function tick(now){const[W,H]=size(svg);
+    if(cur){const k=(now-cur.t0)/1000;cur.r=Math.min(110,6+k*42);if(breath)breath.f.frequency.value=900-cur.r*3}
+    F.forEach(b=>{b.vy=Math.max(-2.4,b.vy-.03);b.y+=b.vy;if(b.y-b.r<96){b.y=96+b.r;b.vy=0}b.x=Math.max(b.r,Math.min(W-b.r,b.x));b.g*=.97;b.age=(b.age||0)+1;if(b.age>900)b.r*=.995});
+    for(let k=0;k<3;k++)F.forEach((a,i)=>F.forEach((c,j)=>{if(j<=i)return;const dx=c.x-a.x,dy=c.y-a.y,d=Math.hypot(dx,dy)||1,m=(a.r+c.r)*.86;if(d<m){const p=(m-d)/2,ux=dx/d,uy=dy/d;a.x-=ux*p;a.y-=uy*p;c.x+=ux*p;c.y+=uy*p}}));
+    for(let i=F.length-1;i>=0;i--)if(F[i].r<3)F.splice(i,1);
+    const all=cur?F.concat([cur]):F;let h=DEFS;all.forEach((b,i)=>h+=bubble(svg,b,cell(all,i),b===cur?.5:(b.g||0)));
+    if(!all.length)h+=`<text class="lab" x="${W/2}" y="${H/2}" style="fill:rgba(236,228,216,.35);font-size:13px">hold</text>`;svg.innerHTML=h;requestAnimationFrame(tick)})(performance.now());
+})();
+</script><script>document.addEventListener("pointerdown",()=>{const g=document.getElementById("gate");if(g&&g.onclick){const f=g.onclick;g.onclick=null;f({})}},true)</script></body></html>

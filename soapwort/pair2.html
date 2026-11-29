@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Soapwort — toggle, checkbox, radio</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#0c0c0b;color:#fff;font:400 15px/1.35 "Inter Tight",-apple-system,sans-serif;-webkit-font-smoothing:antialiased;padding:40px 24px;display:flex;gap:24px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+.phone{width:340px;height:420px;border-radius:42px;position:relative;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.06)}
+.bgp{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(22px) saturate(1.15);transform:scale(1.1)}
+.bgp::after{content:"";position:absolute;inset:0;background:rgba(10,10,9,.38)}
+svg{position:absolute;inset:0;width:100%;height:100%;font-family:"Inter Tight",-apple-system,sans-serif;user-select:none}
+</style></head><body>
+<div class="phone"><div class="bgp" style="background-image:url(img/cos_s16.jpg)"></div><svg viewBox="0 0 340 420" data-k="tog"></svg></div>
+<div class="phone"><div class="bgp" style="background-image:url(img/cos_s16.jpg);background-position:70% 40%"></div><svg viewBox="0 0 340 420" data-k="chk"></svg></div>
+<div class="phone"><div class="bgp" style="background-image:url(img/cos_t19.jpg)"></div><svg viewBox="0 0 340 420" data-k="rad"></svg></div>
+<script src="foam.js"></script><script src="foamkit.js"></script>
+<script>
+{const {W,INK,sp,step,smooth,circ,lerp}=FoamUtil;
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const D={
+ tog:{t:'Ritual',rows:[['Breathing cues','First minute',1],['Ambient sound','Kelp',1],['Night reminder','9:30 pm',0]],multi:1},
+ chk:{t:'Leave out',rows:[['Fragrance','',1],['Essential oils','',0],['Alcohol','',0],['Nut oils','',1]],multi:1},
+ rad:{t:'Texture',rows:[['Gel','Light · rinses clean',0],['Cream','Rich · for tight nights',1],['Foam','Airy · most lather',0]]}};
+document.querySelectorAll('svg[data-k]').forEach(sv=>{const K=sv.dataset.k,P=D[K],X0=28,CX=282,Y0=150,RH=P.rows[0][1]?78:64;
+ const S={hv:-1,pr:-1,on:P.rows.map(r=>r[2]),tap:P.rows.map(()=>({dx:-8,dy:-8}))};S.p=S.on.map(v=>sp(v));S.h=P.rows.map(()=>sp(0));
+ /* radio: one dot (the knob) that travels between rings */
+ const ys=P.rows.map((r,i)=>Y0+i*RH);S.dy=sp(ys[Math.max(0,S.on.indexOf(1))]);
+ const g=document.createElementNS('http://www.w3.org/2000/svg','g');sv.appendChild(g);
+ const pt=e=>{const b=sv.getBoundingClientRect();return [(e.clientX-b.left)*340/b.width,(e.clientY-b.top)*420/b.height]};
+ sv.addEventListener('pointermove',e=>{const [,y]=pt(e);S.hv=P.rows.findIndex((r,i)=>Math.abs(y-ys[i])<RH/2);if(S.hv<0)S.pr=-1;sv.style.cursor=S.hv>=0?'pointer':''});
+ sv.addEventListener('pointerleave',()=>{S.hv=-1;S.pr=-1});
+ sv.addEventListener('pointerdown',e=>{if(S.hv<0)return;S.pr=S.hv;const [x,y]=pt(e);S.tap[S.hv]={dx:cl(x-(CX+6),-14,14),dy:cl(y-ys[S.hv],-14,14)}});
+ sv.addEventListener('pointerup',()=>{const i=S.pr;S.pr=-1;if(i<0||i!==S.hv)return;if(P.multi)S.on[i]^=1;else S.on=S.on.map((v,j)=>j===i?1:0)});
+ (function f(){let o=`<text x="${X0}" y="104" font-size="32" font-weight="300" fill="#fff" letter-spacing="-0.6">${P.t}</text>`,L='',top='';
+  P.rows.forEach((r,i)=>{const y=ys[i];step(S.p[i],S.on[i],.06,.62);step(S.h[i],(S.hv===i?1:0)-(S.pr===i?1.5:0),.08,.6);const q=ease(cl(S.p[i].x,0,1)),h=S.h[i].x*2;
+   L+=`<text x="${X0}" y="${r[1]?y-2:y+5}" font-size="16" fill="#fff">${r[0]}</text>`+(r[1]?`<text x="${X0}" y="${y+18}" font-size="12.5" fill="#fff" fill-opacity=".55">${r[1]}</text>`:'');
+   if(K==='tog'){/* track + knob, as two fused bubbles */const r1=lerp(18,11,q)+(q<.5?h:0),r2=lerp(11,18,q)+(q>=.5?h:0),A={x:CX-r2+2,y,r:r1},B={x:CX+r1-2,y,r:r2};
+    o+=`<path d="${smooth(circ(A.x,A.y,A.r,[B],1.1))}" fill="${W(lerp(.3,.18,q))}"/><path d="${smooth(circ(B.x,B.y,B.r,[A],1.1))}" fill="${q>.5?W(.94):W(.18)}"/>`}
+   if(K==='chk'){/* box + tick: the box is a soft square bubble; white spreads from where you tapped, then the tick is drawn */
+    const cx=CX+6,s=15+h,id='ck'+i,t=S.tap[i],R=lerp(0,34,q);
+    o+=`<clipPath id="${id}"><rect x="${cx-s}" y="${y-s}" width="${2*s}" height="${2*s}" rx="${s*.62}"/></clipPath><rect x="${cx-s}" y="${y-s}" width="${2*s}" height="${2*s}" rx="${s*.62}" fill="${W(.2+.06*S.h[i].x)}"/>`;
+    if(R>.5)o+=`<circle clip-path="url(#${id})" cx="${cx+t.dx}" cy="${y+t.dy}" r="${R}" fill="${W(.94)}"/>`;
+    if(q>.55)o+=`<path d="M${cx-5.5},${y+.5}l3.6,3.6l7-7.6" fill="none" stroke="${INK}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="20" stroke-dashoffset="${20*(1-(q-.55)/.45)}"/>`}
+   if(K==='rad'){/* ring per option */const R=15+h;o+=`<circle cx="${CX+6}" cy="${y}" r="${R-1.5}" fill="${W(.08)}" stroke="${W(.38)}" stroke-width="2"/>`}
+  });
+  if(K==='rad'){/* the dot is a bubble: it leaves its ring, slides down/up the column, and settles into the new one — stretched while moving, like the toggle knob */
+   const cur=S.on.indexOf(1);step(S.dy,ys[cur],.05,.66);const v=Math.abs(S.dy.v||0),k=cl(v/5,0,1),cx=CX+6;
+   const inRing=Math.min(...ys.map(yy=>Math.abs(yy-S.dy.x)))<3;
+   top+=`<ellipse cx="${cx}" cy="${S.dy.x}" rx="${lerp(9,6,k)}" ry="${lerp(9,16,k)}" fill="${W(.96)}"/>`;
+   /* rings brighten as the dot passes through */
+   ys.forEach((yy,i)=>{const near=cl(1-Math.abs(yy-S.dy.x)/22,0,1);if(near>0)o+=`<circle cx="${cx}" cy="${yy}" r="${13.5}" fill="none" stroke="${W(.9)}" stroke-opacity="${near*.8}" stroke-width="2"/>`})}
+  g.innerHTML=o+top+L;requestAnimationFrame(f)})();});}
+</script></body></html>
