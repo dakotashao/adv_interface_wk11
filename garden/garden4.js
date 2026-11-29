@@ -93,7 +93,7 @@ const src_link=live=>live.some(a=>a.type==='link');
 const SKINWHY={dry:'drying',oily:'heavy',sensitive:'can sting'};
 const QUICK=[['redness','anything for redness?'],['no fragrance','no fragrance please'],['what is rhassoul','what is rhassoul?'],['parabens?','do you use parabens?'],['dry and tight','dry and tight after washing']];
 const DEMO=[{q:'anything for redness?'},{q:'no fragrance please'},{q:'what is rhassoul?'},{att:'img',q:'is this one ok for me?'},{q:'my skin gets tight in winter and a bit red after shaving, anything gentle?'}];
-function wrap(str,width){const out=[];str.split('\n').forEach(par=>{const words=par.split(/(\s+)/);let line='';words.forEach(w=>{if(mw(line+w,TS)>width&&line.trim()){out.push(line);line=w.replace(/^\s+/,'')}else line+=w});out.push(line)});return out}
+function wrap(str,width){const out=[];str.split('\n').forEach(par=>{/* Chinese and Japanese have no spaces: every character is its own break point */const words=par.split(/(\s+|[\u2E80-\u9FFF\u3000-\u303F\uFF00-\uFFEF])/).filter(Boolean);let line='';words.forEach(w=>{if(mw(line+w,TS)>width&&line.trim()){out.push(line);line=w.replace(/^\s+/,'')}else line+=w;while(line.length>1&&mw(line,TS)>width){let k=line.length-1;while(k>1&&mw(line.slice(0,k),TS)>width)k--;out.push(line.slice(0,k));line=line.slice(k)}});out.push(line)});return out}
 /* bubble squeeze: the hovered one swells and the rest give up the room, nearest give the most — the row keeps its length */
 /* one family header for every mode: big name, a count, and a row of drops. pos is the (fractional) current family, or -1 for none.
    hovered drops open into a capsule with the family's name; the current mark is one cream drop that stretches across as it moves */
@@ -329,7 +329,7 @@ COMP.Garden={w:VW,h:VH,init(s){
   ta.addEventListener('input',()=>{s.prod=null;s.cur=ta.value;s.demo=null;s.A=null;SND.tick()});
   ta.addEventListener('keydown',e=>{
    if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();if(s.linkMode){COMP.Garden.addLink(s)}else COMP.Garden.ask(s)}
-   if(e.key==='Escape'&&s.dropL&&!s.dropL.ct){s.dropL.ct=s.t;return}if(e.key==='Escape'){if(s.linkMode){s.linkMode=0;ta.value=s.keep||'';s.cur=ta.value}else COMP.Garden.reset(s)}
+   if(e.key==='Escape'&&s.dropL&&!s.dropL.ct){s.dropL.ct=s.t;return}if(e.key==='Escape'){/* Esc closes what's open first; it only clears the field when nothing is open */if(s.menu||s.skinOpen){s.menu=0;if(s.skinOpen){s.skinOpen=0;s.closeT=s.t}return}if(s.linkMode){s.linkMode=0;s.autoLink=null;ta.value=s.keep||'';s.cur=ta.value}else COMP.Garden.reset(s)}
    if(e.key==='Backspace'&&!ta.value&&s.att.length){const a=[...s.att].reverse().find(a=>!a.dead);if(a){a.dead=s.t;SND.pop(14)}}});
   s.fi=fi;fi.multiple=true;fi.addEventListener('change',()=>{const FS=[...(fi.files||[])].slice(0,6);if(FS.length&&s.dropL&&!s.dropL.ct){const L=s.dropL;FS.forEach(f=>L.items.push({name:f.name.replace(/\.[a-z0-9]+$/i,''),url:URL.createObjectURL(f),t0:s.t,bx:s.pickXY?s.pickXY[0]:null,by:s.pickXY?s.pickXY[1]:null}));L.items=L.items.slice(0,6);L.la=s.t;SND.drop(24)}else if(FS.length){COMP.Garden.reset(s);/* a real upload gets the same read-and-done moment as a drop; several photos = several bubbles */s.dropL={t:s.t,bx:s.pickXY?s.pickXY[0]:null,by:s.pickXY?s.pickXY[1]:null,kind:'img',items:FS.map(f=>({name:f.name.replace(/\.[a-z0-9]+$/i,''),url:URL.createObjectURL(f)}))};SND.drop(24)}fi.value=''});
   /* drop a file anywhere on the page, or paste a link into the field */
@@ -342,7 +342,7 @@ COMP.Garden={w:VW,h:VH,init(s){
   ta.addEventListener('paste',e=>{const t=(e.clipboardData||window.clipboardData).getData('text').trim();if(/^(https?:\/\/|www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(t)&&(s.linkMode||!ta.value.trim())){if(s.linkMode){e.preventDefault();s.linkMode=0;ta.value=s.keep||'';s.cur=ta.value;const L=linkInfo(t);s.att.push({type:'link',name:L.d,title:L.t,url:L.url,k:0,born:s.t,read:1});s.A=null;s.prod=null;s.readAt=s.t+1.6;s.drops=[];SND.drop(22);return}e.preventDefault();COMP.Garden.reset(s);/* a pasted link becomes a link chip at once; the chip itself shows it being read */{const L=linkInfo(t);s.att.push({type:'link',name:L.d,title:L.t,url:L.url,k:0,born:s.t,read:1});s.A=null;s.prod=null;s.readAt=s.t+1.6;s.drops=[];SND.drop(22)}}});
   const bt=box.querySelector('.demo');if(bt)bt.onclick=()=>{COMP.Garden.reset(s);s.demo={i:0,t:s.t,ph:'att',c:0}};
   /* system controls live outside the page frame, in the page's own bar */
-  const SYS=box.closest('.wrap')||box;SYS.querySelectorAll('[data-bgi]').forEach(b=>b.onclick=()=>{s.bgSel=+b.dataset.bgi;SYS.querySelectorAll('[data-bgi]').forEach(x=>x.classList.toggle('on',x===b))});SYS.querySelectorAll('[data-ski]').forEach(b=>b.onclick=()=>{s.SK=b.dataset.ski;s.skR=null;s.skSel=null;s.skX=null;s.skY=null;SYS.querySelectorAll('[data-ski]').forEach(x=>x.classList.toggle('on',x===b))});
+  const SYS=box.closest('.wrap')||box;if(!s.el.dataset.solo){/* the bar above drives the main field only; every card keeps its own look */const BB=[...SYS.querySelectorAll('.bar.sys button[data-bgi]')],KB=[...SYS.querySelectorAll('.bar.sys button[data-ski]')];BB.forEach(b=>b.addEventListener('click',()=>{s.bgSel=+b.dataset.bgi;BB.forEach(x=>x.classList.toggle('on',x===b))}));KB.forEach(b=>b.addEventListener('click',()=>{s.SK=b.dataset.ski;s.skR=null;s.skSel=null;s.skX=null;s.skY=null;KB.forEach(x=>x.classList.toggle('on',x===b))}))}
   const sp=SYS.querySelector('.spec');if(sp)sp.onclick=()=>{s.spec=!s.spec;sp.textContent=s.spec?'Close spec':'Spec'};
  },
  focus(s){s.ta.focus();setTimeout(()=>s.ta.focus(),0)},
@@ -383,7 +383,7 @@ COMP.Garden={w:VW,h:VH,init(s){
   if(s.hdb){s.bag=s.bag?0:1;s.bagT=s.t;SND.drop(26);return}
   if(s.prod&&s.py>VH-360){return}
 
-  if(s.hpet>=0){const k=s.pet[s.hpet].k,pe=s.pet[s.hpet];s.menu=0;if(k!=='img')COMP.Garden.reset(s);/* + is the same upload as a drop: the field opens into the bubble, reads, says done, folds back */if(k==='img'&&s.fi){s.pickXY=[pe.x,pe.y];s.fi.click();SND.tick();return}/* a link is not an upload: the field just asks for it */s.keep=s.ta.value;s.ta.value='';s.cur='';s.linkMode=1;COMP.Garden.focus(s);SND.tick();return}
+  if(s.hpet>=0){const k=s.pet[s.hpet].k,pe=s.pet[s.hpet];s.menu=0;/* adding a link keeps what you've typed and what's attached */if(k!=='img'){s.A=null;s.prod=null}/* + is the same upload as a drop: the field opens into the bubble, reads, says done, folds back */if(k==='img'&&s.fi){s.pickXY=[pe.x,pe.y];s.fi.click();SND.tick();return}/* a link is not an upload: the field just asks for it */s.keep=s.ta.value;s.ta.value='';s.cur='';s.linkMode=1;s.autoLink=s.t+.45;s.autoTyped=0;COMP.Garden.focus(s);SND.tick();return}
   if(s.hso>=0){const nv=SKIN[s.hso];s.pressSo=s.hso;s.pressT=s.t;if(nv!==s.skin){s.skin=nv;s.skinT=s.t+.35;SND.tick();if(s.A)s.at=s.t}s.closeAt=s.t+(s.SK?1:.45);return}
   if(s.hbg>=0){if(s.bgSel!==s.hbg){s.bgSel=s.hbg;SND.soft()}return}
   if(s.hd>=0){if(s.mode==='scroll'){const L=secLayout({...s,syx2:0});s.sy2=cl(L[s.hd].y-L[0].y,0,s.smax2||0);SND.soft();return}if(s.mode==='tabs'){s.tab=s.hd;SND.soft();return}if(s.mode==='index'){const k=FAM[s.hd].k;s.famPin=s.famPin===k?null:k;SND.drop(28);return}if(s.mode==='swipe')s.pg=s.hd;else s.sy=cl(s.bandTop[s.hd]-(FY+s.H+70),0,SMAX);SND.soft();return}
@@ -408,6 +408,9 @@ COMP.Garden={w:VW,h:VH,init(s){
  up(s){s.pressed=null;s.pressSo=null;const d=s.drag;s.drag=null;
   if(d){if(d.m<6){if(s.A)COMP.Garden.reset(s);else if(s.mode==='index'&&s.famPin&&s.hi==null){s.famPin=null;SND.soft()}}else if(s.mode==='swipe'){const v=s.pgT-d.pg;s.pg=cl(v>.12?Math.ceil(d.pg+.12):v<-.12?Math.floor(d.pg-.12):Math.round(d.pg),0,FAM.length-1);SND.soft()}s.pgT=null}},
  step(s,dt){
+  /* Link: the demo pastes a product page for you, then runs the same read as a real paste */
+  if(s.autoLink&&!s.linkMode){s.autoLink=null;s.autoTyped=0}
+  if(s.autoLink&&s.t>=s.autoLink){const U_='https://www.sephora.com/product/glow-drops';if(!s.autoTyped){s.ta.value=U_;s.cur=U_;s.autoTyped=1;s.autoLink=s.t+.7;SND.tick()}else{s.autoLink=null;s.autoTyped=0;s.linkMode=0;s.ta.value=s.keep||'';s.cur=s.ta.value;const L=linkInfo(U_);s.att.push({type:'link',name:L.d,title:L.t,url:L.url,k:0,born:s.t,read:1});s.A=null;s.prod=null;s.readAt=s.t+1.6;s.drops=[];SND.drop(22)}}
   /* demo */
   if(s.demo){const d=s.demo,it=DEMO[d.i],e=s.t-d.t;
    if(d.ph==='att'){if(it.att){if(e>.3){s.menu=1}if(e>1.1){s.menu=0;COMP.Garden.addImg(s,'label.jpg',null);d.ph='type';d.t=s.t;d.c=0}}else{d.ph='type';d.t=s.t;d.c=0}}
@@ -430,7 +433,7 @@ COMP.Garden={w:VW,h:VH,init(s){
   [0,1].forEach(i=>{const on=s.menu&&(s.t-(s.menuT||0))>i*.14;s['pk'+i]=s.pk[i];s.pk[i]=calm(s,'pk'+i,on?1:0,s.menu?.03:.05,.7)});
   {const si=SKIN.indexOf(s.skin);s.dotY=s.dotY==null?si:s.dotY;s.dotY=calm(s,'dotY',si,.06,.6)}
   /* field size: attachments row + wrapped lines */
-  const sendW=36,skinW=mw(s.skin,13)+40;s.tw_=FW-66-skinW-sendW-40;
+  const sendW=36,skinW=mw(s.skin,13)+40;s.tw_=FW-66-skinW-sendW-40-(s.cur?36:0);
   s.lines=wrap(s.cur||'',s.tw_);const nl=Math.min(5,Math.max(1,s.lines.length)),hasAtt=s.att.some(a=>!a.dead);
   const Ht=18+(hasAtt?52:0)+nl*LH+18;s.H=calm(s,'H',Math.max(64,Ht)+((s.el.dataset.chip==='3'&&s.bloom)?18*Math.sin(Math.PI*cl((s.t-s.bloom.t)/.7,0,1)):0)+((s.el.dataset.chip==='6'&&s.fly)?16*Math.sin(Math.PI*cl((s.t-s.fly.t-.45)/.5,0,1)):0)+((s.el.dataset.chip==='8'&&s.fly)?8*Math.sin(Math.PI*cl((s.t-s.fly.t-.25)/.6,0,1)):0)+((s.el.dataset.chip==='10'&&s.fly)?18*Math.sin(Math.PI*cl((s.t-s.fly.t-.3)/(CHF[s.el.dataset.chip]-.15),0,1)):0),.08,.6);
   s.shake=Math.max(0,s.st!=null?1-(s.t-s.st)/.4:0);
@@ -460,7 +463,7 @@ COMP.Garden={w:VW,h:VH,init(s){
   if(A&&A.t==='label'){const best=Math.max(...s.PR.map(p=>p.cnt));s.PR.forEach(p=>{const l=p.cnt===best&&best>0?1:0;p.lit_=go(p,'litl',l,.12);p.dim_=go(p,'diml',1-l,.12)})}
   {const best=Math.max(0,...s.PR.map(p=>p.cnt));s.best=best?s.PR.filter(p=>p.cnt===best).map(p=>p.n):[]}
   /* bubbles: matches come forward; the others keep their families and step back */
-  const back=!!(s.live||(A&&A.t!=='unknown'&&A.t!=='ban')),push=s.live?1.16:1,nA=ans.length;
+  const back=!!(s.live||(A&&A.t!=='unknown')),push=s.live?1.16:1,nA=ans.length;
   s.dr=cs(s,'dr_',s.prod?1:0);
   /* P1: a line stays open while you're on it or on its bottles */
   if(s.pm!=='3'){if(s.hp>=0&&!s.prod){if(s.pl!==s.hp){s.plT0=s.t;SCENTS[P[s.hp].k].forEach((_,i)=>{s['v1'+s.hp+'_'+i]=0;s['v1'+s.hp+'_'+i+'_v']=0})}s.pl=s.hp;s.plT=s.t}else if(s.hvv>=0)s.plT=s.t;else if(s.t-s.plT>.35)s.pl=-1}
@@ -501,7 +504,7 @@ COMP.Garden={w:VW,h:VH,init(s){
      const F=I.filter(x=>x.f===A.g.f&&x!==A.g),k=F.indexOf(g);if(k<0){tr=0;grp='hid';ax=CX-170;ay=CYA}else{const n=F.length,a=-Math.PI/2+(k+.5)/n*TAU;tr=12*(s.hi===b?1.6:1);ax=CX+Math.cos(a)*330;ay=CYA+Math.sin(a)*195;op=.55;grp='ring'+k}}
    else if(M==='tabs'&&back){const k=I.indexOf(g),N=I.length,a=k/N*TAU-Math.PI/2+(hash(g.n)-.5)*.12,rr_=1+(hash(g.n+'r')-.5)*.22;tr=9+hash(g.n+'s')*6;ax=CX+Math.cos(a)*440*rr_;ay=CY-20+Math.sin(a)*235*rr_;op=.3;grp='rest'}
    if(back&&M!=='one'&&M!=='tabs'){op=.32;tr*=s.live?.66:.82}
-   if(A&&A.t==='ban')op=.4;
+   if(A&&A.t==='ban'){/* the never-list takes the middle; ingredients step back to a quiet ring so nothing overlaps */const k=I.indexOf(g),N=I.length,a_=k/N*TAU-Math.PI/2+(hash(g.n)-.5)*.12,rr_=1+(hash(g.n+'r')-.5)*.22;tr=9+hash(g.n+'s')*6;ax=CX+Math.cos(a_)*440*rr_;ay=CY-20+Math.sin(a_)*235*rr_;op=.3;grp='rest'}
    if(ans.includes(g.n)){grp='ans';op=1;ax=(M==='index'?OXI:M==='tabs'&&A&&A.t==='label'?CX-150:CX);ay=CYA;
     if(A&&A.t==='what'){tr=92;ax=(M==='index'?OXI:CX-170)}else{const sc=score.get(g.n)||1;tr=A&&A.t==='product'?(g.h?40:28):cl(18+sc*11,24,58)*(M==='tabs'&&A&&A.t==='label'?1.6:1);if(nA>10)tr*=.8}}
    if(out.includes(g.n)){grp='out';op=1;tr=26;ax=(M==='index'?OXI:CX);ay=CY}
@@ -871,12 +874,13 @@ COMP.Garden={w:VW,h:VH,init(s){
   /* text, with understood words swelling into pills */
   s._sg.push(['text',o.length]);const lines=s.lines||[''];const marks=s.cur?heard(s.cur).map(([i0,i1])=>{const c=s.cur,L_=/[a-z0-9']/i;while(i0>0&&L_.test(c[i0-1]))i0--;while(i1<c.length&&L_.test(c[i1]))i1++;return[i0,i1]}):[];let idx=0;let lastX=TX,lastY=ty0+LH/2;
   s.segs=[];const BL=s.bloom?s.t-s.bloom.t:9,CR=CHR[s.el.dataset.chip||'1'],rv=()=>{const n=s.segs.length;return cl((BL-CR[0]-CR[1]*n)/CR[2],0,1)},rise=r_=>(s.el.dataset.chip==='3'||s.el.dataset.chip==='7'?(1-r_)*(1-r_)*(s.el.dataset.chip==='7'?22:14):0);
-  if(s.cur){lines.slice(0,5).forEach((ln,li)=>{const y=ty0+li*LH+LH/2;const off=s.cur.indexOf(ln,idx);const base=off>=0?off:idx;let xx=TX;
+  if(s.cur){/* longer than five lines: the field scrolls to keep the last lines, where you're typing, in view */const sk_=Math.max(0,lines.length-5);for(let q=0;q<sk_;q++){const off=s.cur.indexOf(lines[q],idx);idx=(off>=0?off:idx)+lines[q].length}lines.slice(sk_,sk_+5).forEach((ln,li)=>{const y=ty0+li*LH+LH/2;const off=s.cur.indexOf(ln,idx);const base=off>=0?off:idx;let xx=TX;
     const m=new Array(ln.length).fill(0);marks.forEach(([i0,i1])=>{for(let i=Math.max(i0,base);i<Math.min(i1,base+ln.length);i++)m[i-base]=1});
     let i=0;while(i<ln.length){let j=i;while(j<ln.length&&m[j]===m[i])j++;const raw=ln.slice(i,j),lead=raw.match(/^\s*/)[0];xx+=mw(lead,TS);const t=raw.slice(lead.length).replace(/\s+$/,''),w=mw(t,TS),tail=mw(raw.slice(lead.length),TS)-w;
      if(m[i]&&!s.linkMode){const key=(base+i)+':'+t;const k=s.wk[key]=lerp(s.wk[key]||0,1,.2),pd=9*k,r0__=rv(),r_=s.bloom&&(s.el.dataset.chip||'1')==='1'?(r0__>=.999?1:0):r0__;s.segs.push({x:xx,w:w+2*pd,y,pill:1,t});xx+=pd;o+=`<path d="${capsule(xx-pd,y-15+rise(r_),w+2*pd,30)}" fill="#fff" fill-opacity="${.9*k*r_}"/>`;o+=tx(xx,y+6+rise(r_),t,TS,{c:k>.5?INK:'#fff',op:r_,a:'start'});xx+=pd}
      else{t.split(/(\s+)/).forEach(wd=>{const ww=mw(wd,TS);if(wd.trim()){const r_=rv(),si=s.segs.length;s.segs.push({x:xx,w:ww,y});const lb=s.bloom&&(s.el.dataset.chip||'1')==='1'?s.t-s.bloom.t:null;if(lb!=null&&lb<1.6){/* plain words write themselves in, letter by letter: each one rises a little and clears */const t0=.42+.05*si;for(let j=0;j<wd.length;j++){const a_=cl((lb-t0-.035*j)/.2,0,1);if(a_<=0)break;const ea=1-(1-a_)*(1-a_);o+=tx(xx+mw(wd.slice(0,j),TS),y+6+7*(1-ea),wd[j],TS,{c:'#fff',op:ea,a:'start'})}}else o+=tx(xx,y+6+rise(r_),wd,TS,{c:'#fff',op:r_,a:'start'})}xx+=ww})}xx+=(m[i]&&!s.linkMode?w:0)+tail;i=j}
-    lastX=xx;lastY=y;idx=base+ln.length})}
+    lastX=xx;lastY=y;(s._li=s._li||[]).push([base,ln,y]);idx=base+ln.length})}
+  /* the caret follows the real cursor (arrow keys, clicks), not just the end of the text */{const LI=s._li||[];s._li=null;const sel=s.ta.selectionStart;if(s.cur&&sel!=null&&sel<s.cur.length&&LI.length){let L=null;for(const q of LI)if(sel>=q[0]&&sel<=q[0]+q[1].length)L=q;if(L){let x=TX+mw(s.cur.slice(L[0],sel),TS);marks.forEach(([i0,i1])=>{if(!s.linkMode&&i0>=L[0]&&i0<sel)x+=i1<=sel?18:9});lastX=x;lastY=L[2]}}}
   if(s.focus&&!s.bloom&&Math.sin(s.t*6.5)>-.2)o+=`<rect x="${lastX+1}" y="${lastY-12}" width="1.6" height="24" fill="#fff"/>`;
   if(!s.cur&&!s.ghost){const ph=s.linkMode?'Paste a product link, then Enter':hasAtt?'Ask about it — “is this ok for me?”':(s.SOLO==='field'?'Look up an ingredient':'Ask our garden — “anything for redness?”');if(!s.focus||s.linkMode||hasAtt)o+=tx(TX,ty0+LH/2+6,ph,TS,{c:'#fff',op:.42,a:'start'})}
   /* add, skin, send — on the bottom row of the field */
