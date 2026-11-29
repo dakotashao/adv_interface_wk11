@@ -126,7 +126,10 @@ const _mtpl=document.createElementNS('http://www.w3.org/2000/svg','svg');
 function morph(svg,html){_mtpl.innerHTML=html;msync(svg,_mtpl)}
 function msync(a,b){const A=a.childNodes,B=b.childNodes;for(let i=0;i<B.length;i++){const nb=B[i],na=A[i];
   if(!na){a.appendChild(nb.cloneNode(true));continue}
-  if(na.nodeType!==nb.nodeType||na.nodeName!==nb.nodeName){a.replaceChild(nb.cloneNode(true),na);continue}
+  if(na.nodeType!==nb.nodeType||na.nodeName!==nb.nodeName){
+   // one element appeared or went away (a caret blinking, a hint showing): line the rest back up instead of rebuilding everything after it
+   const na2=A[i+1];if(na2&&na2.nodeName===nb.nodeName){a.removeChild(na);i--;continue}
+   a.insertBefore(nb.cloneNode(true),na);continue}
   if(nb.nodeType!==1){if(na.nodeValue!==nb.nodeValue)na.nodeValue=nb.nodeValue;continue}
   const at=nb.attributes;for(let k=0;k<at.length;k++){const x=at[k];if(na.getAttribute(x.name)!==x.value)na.setAttribute(x.name,x.value)}
   const aa=na.attributes;for(let k=aa.length-1;k>=0;k--)if(!nb.hasAttribute(aa[k].name))na.removeAttribute(aa[k].name);
