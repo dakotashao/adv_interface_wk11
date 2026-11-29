@@ -3544,5 +3544,20 @@ Object.assign(SMASH,{"h1": "<rect x=\"2\" y=\"5.5\" width=\"14\" height=\"5\" rx
 /* photo foam, picked: mixed sizes, + a little off center, each photo breathing on its own beat */
 {const hv=(s,i)=>hovS(s,'ph'+i).h,SPEC=[[-1.75,70,58,0],[-.35,74,44,1.3],[.72,66,50,2.6],[1.9,72,40,3.9],[2.9,76,46,5.1],[.6,10,26,.7]];
  COMP.TxNow2.LAY=(s,flat)=>{const e=ease(s.pk),top=lerp(590,292,e),cx=250,cy=top+160;return{top,e,B:SPEC.map(([a,d,r,ph],i)=>{const br=flat?0:.05*Math.sin(s.t*(1.05+.17*i)+ph),dd=d*(.55+.45*e);return{x:cx+Math.cos(a)*dd,y:cy+Math.sin(a)*dd,r:r*(1+br)*(flat?1:1+(i===5?.2:.14)*hv(s,i)),r0:r}})}}}
+/* hold to talk (picked: "warming up"): a warm patch starts under your finger, drifts inside while you talk, swells with your voice; a few small bubbles rise through it */
+{const LIME=FT.acc,CR='#fff4e6';
+ window.talkBody=function(s,sk,fill,x,y,R){const pre=s.holdOn&&s.down&&!s.rec&&s.stage==='rest'?clamp((s.t-s.holdT)/.32,0,1):0,tg=s.rec?1:pre*.7;s.vw=(s.vw||0)+(tg-(s.vw||0))*.12;const a=s.vw;
+  // keep the skin itself calm (no overall tint) so the warmth reads as a patch, not a wash
+  let g=`<path d="${sk}" fill="${a<.01?fill:mix(fill,'#4a3e35',Math.min(1,a)*.75)}"/>`;if(a<.01){s.org=null;return g}
+  // where the finger went down is where it starts warming
+  if(!s.org)s.org={x:clamp(s.px-x,-R*.5,R*.5),y:clamp(s.py-y,-R*.5,R*.5),t:s.t};const k=ease(clamp((s.t-s.org.t)/1.2,0,1)),loud=s.amp||0,id=s.pre+'tb';
+  const dx=Math.cos(s.t*.9)*R*.3,dy=Math.sin(s.t*1.1)*R*.26,bx=x+lerp(s.org.x,dx,k),by=y+lerp(s.org.y,dy,k),cx2=x-dx*.8,cy2=y-dy*.9+R*.1;
+  let inner=`<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="${(R*(.42+.2*k+.22*loud)).toFixed(1)}" fill="url(#${id})" opacity="${(a*.9).toFixed(2)}"/>`+
+   `<circle cx="${cx2.toFixed(1)}" cy="${cy2.toFixed(1)}" r="${(R*(.42+.12*loud)).toFixed(1)}" fill="url(#${id}b)" opacity="${(a*k*.6).toFixed(2)}"/>`;
+  // small bubbles rising through it, faster when you're louder
+  for(let i=0;i<7;i++){const sp=.18+.1*((i*37)%7)/7+loud*.12,ph=((s.t*sp+i*.143)%1),px=x+Math.sin(i*2.1)*R*.55+Math.sin(s.t*1.7+i)*3,py=y+R*.9-ph*R*1.8,rr=1.4+((i*53)%5)*.5;inner+=`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${rr.toFixed(1)}" fill="${CR}" opacity="${(a*.32*Math.sin(Math.PI*ph)).toFixed(2)}"/>`}
+  return g+`<radialGradient id="${id}"><stop offset="0" stop-color="${LIME}" stop-opacity=".62"/><stop offset=".55" stop-color="${LIME}" stop-opacity=".22"/><stop offset="1" stop-color="${LIME}" stop-opacity="0"/></radialGradient><radialGradient id="${id}b"><stop offset="0" stop-color="${CR}" stop-opacity=".22"/><stop offset="1" stop-color="${CR}" stop-opacity="0"/></radialGradient><clipPath id="${id}c"><path d="${sk}"/></clipPath><g clip-path="url(#${id}c)">${inner}</g>`};
+}
+COMP.TxNow2.body=function(s,sk,fill,x,y,R){return talkBody(s,sk,fill,x,y,R)};
 document.querySelectorAll('[data-c]').forEach(el=>{const M=COMP[el.dataset.c];if(M)mount(el,M)});requestAnimationFrame(loop);
 }</script></body></html>
