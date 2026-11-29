@@ -3119,7 +3119,9 @@ function withHoldTalk(M){const o=Object.assign({},M,HoldTalk);o.__proto_hit=M.hi
 
 window.PHFX=1;
 const PHOTOS=['https://images.unsplash.com/photo-1643287146701-93c795880dda?w=420&h=420&fit=crop&q=70', 'https://images.unsplash.com/photo-1606229365485-93a3b8ee0385?w=420&h=420&fit=crop&q=70', 'https://images.unsplash.com/photo-1453413453658-27fec8f43f29?w=420&h=420&fit=crop&q=70', 'https://images.unsplash.com/photo-1569925089327-9b4f1c9400d8?w=420&h=420&fit=crop&q=70', 'https://images.unsplash.com/photo-1601562219653-0f16522227b3?w=420&h=420&fit=crop&q=70'];
-function thumbAny(i,x,y,w,h){if(i<5)return `<image href="${PHOTOS[i]}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/>`;if(i===5&&window.USERIMG)return `<image href="${window.USERIMG}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/>`;return thumb(i,x,y,w,h)}
+// photos live in patterns made once: the whole picture is redrawn every frame, and a fresh <image> each frame makes the photo blink while it decodes
+function ppat(u,key){const id='ppx'+key;if(document.getElementById(id))return id;const defs=document.querySelector('svg[aria-hidden] defs');if(!defs)return null;defs.insertAdjacentHTML('beforeend',`<pattern id="${id}" patternContentUnits="objectBoundingBox" width="1" height="1"><image href="${u}" width="1" height="1" preserveAspectRatio="xMidYMid slice"/></pattern>`);return id}
+function thumbAny(i,x,y,w,h){const u=i<5?PHOTOS[i]:i===5&&window.USERIMG?window.USERIMG:null;if(u){const id=ppat(u,i<5?i:'u'+u.length);if(id)return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${id})"/>`;return `<image href="${u}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/>`}return thumb(i,x,y,w,h)}
 function fxThumb(M,i,x,y,w,h){const t=thumbAny(i,x,y,w,h),f=M.FX;
  if(f==='ap')return `<g mask="url(#fx-apm)"><g filter="url(#fx-ap)">${t}</g></g>`;
  if(f==='dots')return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#1a120d"/><g mask="url(#fx-dots)"><g filter="url(#fx-soft)">${t}</g></g>`;
