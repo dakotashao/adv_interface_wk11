@@ -12,11 +12,11 @@ const LK=Object.keys(LINE);
 const ING=[['Soapwort','herb','gentle lather'],['Calendula','herb','soothes'],['Nettle','herb','balances oil'],['Chamomile','herb','calms'],['Sea kelp','tide','hydrates'],['Sea salt','tide','clarifies'],['Spirulina','tide','brightens'],['Kaolin','clay','draws out'],['Rhassoul','clay','softens'],['Charcoal','clay','deep clean'],['Rose','bloom','calms redness'],['Neroli','bloom','lifts'],['Lavender','bloom','rest']].map(([n,l,d],i)=>({n,l,d,i}));
 
 /* ============ images: files in img/, missing ones fall back to colour ============ */
-const IMGS={herb:['cos_p6.jpg','sw2_herb1.jpg','cos_p23.jpg','sw2_herb3.jpg','sw2_herb7.jpg','sw2_herb9.jpg','cos_p16.jpg','sw2_herb8.jpg','sw2_herb4.jpg','sw2_herb2.jpg','cos_p17.jpg'],
-tide:['cos_s4.jpg','cos_s16.jpg','cos_s11.jpg','cos_s20.jpg','cos_s7.jpg','cos_s6.jpg','cos_s2.jpg','cos_s10.jpg','cos_s9.jpg','sw2_tide1.jpg','sw2_tide3.jpg'],
-clay:['cos_t19.jpg','sw2_clay2.jpg','sw2_clay4.jpg','sw2_clay5.jpg','sw2_clay1.jpg','cos_t9.jpg','cos_t0.jpg','sw2_clay3.jpg','cos_t18.jpg'],
-bloom:['cos_f22.jpg','cos_f16.jpg','sw2_bloom2.jpg','cos_f23.jpg','cos_f10.jpg','sw2_bloom4.jpg','cos_f5.jpg','sw2_bloom3.jpg','sw2_bloom1.jpg'],
-foam:['cos_o22.jpg','sw2_foam1.jpg','sw2_foam2.jpg','sw2_foam3.jpg','sw2_tide5.jpg'],wort:['sw2_herb1.jpg'],dark:['cos_p4.jpg','sw2_herb7.jpg','cos_s4.jpg'],pics:['cos_f23.jpg','sw2_herb9.jpg','sw2_bloom4.jpg','cos_s16.jpg']};
+const IMGS={herb:['cos_p6.jpg','sw2_herb1.jpg','cos_p23.jpg','sw2_herb3.jpg','sw2_herb7.jpg','sw2_herb9.jpg','cos_p16.jpg','sw2_herb8.jpg','sw2_herb4.jpg','sw2_herb2.jpg','cos_p17.jpg','sw2_herb5.jpg','sw2_herb6.jpg','cos_p4.jpg'],
+tide:['cos_s4.jpg','cos_s16.jpg','cos_s11.jpg','cos_s20.jpg','cos_s7.jpg','cos_s6.jpg','cos_s2.jpg','cos_s10.jpg','cos_s9.jpg','sw2_tide1.jpg','sw2_tide3.jpg','cos_s1.jpg','cos_s18.jpg','cos_s22.jpg','cos_s8.jpg','sw2_tide2.jpg','sw2_tide4.jpg','sw2_tide6.jpg'],
+clay:['cos_t19.jpg','sw2_clay2.jpg','sw2_clay4.jpg','sw2_clay5.jpg','sw2_clay1.jpg','cos_t9.jpg','cos_t0.jpg','sw2_clay3.jpg','cos_t18.jpg','cos_t15.jpg'],
+bloom:['cos_f22.jpg','cos_f16.jpg','sw2_bloom2.jpg','cos_f23.jpg','cos_f10.jpg','sw2_bloom4.jpg','cos_f5.jpg','sw2_bloom3.jpg','cos_f6.jpg'],
+foam:['cos_o22.jpg','sw2_foam1.jpg','sw2_foam2.jpg','sw2_foam3.jpg','sw2_tide5.jpg'],wort:['sw2_herb1.jpg'],dark:['cos_p4.jpg','sw2_herb7.jpg','cos_s4.jpg'],sw3:['sw3_aloe.jpg','sw3_calendula.jpg','sw3_citric.jpg','sw3_greenclay.jpg','sw3_jojoba.jpg','sw3_squalane.jpg','sw3_sunflower.jpg','sw3_vitc.jpg'],pics:['cos_f23.jpg','sw2_herb9.jpg','sw2_bloom4.jpg','cos_s16.jpg']};
 const READY={},POOL={};
 const defs=document.getElementById('defs');
 const pid=f=>'p-'+f.replace(/\W/g,'_');
@@ -268,7 +268,7 @@ const wio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){AU.wa
 const BG=document.getElementById('bottles');const gens=[];for(let i=0;i<8;i++){const d=document.createElement('div');d.className='card';d.innerHTML='<div class="lab"></div>';BG.appendChild(d);const w=mount(d,COMP.Gen,{cb:s=>{d.querySelector('.lab').innerHTML=`No. ${s.no} · ${s.name}<small>${s.lab}</small>`}});w.s.cb(w.s);gens.push(w)}
 document.getElementById('mixAll').addEventListener('click',()=>{gens.forEach((w,i)=>setTimeout(()=>{w.s.B.forEach(b=>b.tr=0);setTimeout(()=>COMP.Gen.mix(w.s),260)},i*70));SND.drop(16)});
 }
-window.SW={relax,bag,AU,ac,setAmbient,COMP,mount,K,LINE,LK,ING,imgOf,foam,capsule,rr,tx,tw,col,calm,hit,SND,clampRect,pid,READY,ease};
+window.SW={relax,bag,AU,ac,setAmbient,COMP,mount,K,LINE,LK,ING,imgOf,foam,capsule,rr,tx,tw,col,calm,hit,SND,clampRect,pid,READY,ease,IMGS,ready:f=>!!READY[f]};
 let hid=0;document.querySelectorAll('[data-c]').forEach(el=>{mount(el,COMP[el.dataset.c],{id:'p'+(hid++),fit:true,dark:el.dataset.dark==='1',bare:el.dataset.bare==='1',glass:el.dataset.glass==='1'})});
 document.querySelectorAll('.card').forEach((el,i)=>{const w=el.querySelector('svg')?.__w;if(w)w.s.id=w.s.id||'c'+i});
 
