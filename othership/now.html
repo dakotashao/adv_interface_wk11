@@ -3430,7 +3430,7 @@ const FoamAdd={NOPLUS:1,
    if(has&&p.id==='img')inner=`<clipPath id="${cid}"><path d="${d}"/></clipPath><g clip-path="url(#${cid})" filter="url(#fx-apk)">${thumbAny(s.photo,p.x-p.r,p.y-p.r,2*p.r,2*p.r)}</g>`;
    if(has&&p.id==='lnk'){const Lk=LINKS[s.lkI||0];inner=Lk.ic?ic(Lk.ic,gx,gy,INK,p.r/17*.6):T(gx,gy+6,'“',16*p.r/17,{c:INK,w:300})}
    const bx=p.x+p.r*.62,by=p.y-p.r*.62,badge=has&&al>.6?`<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="7" fill="${INK}"/>`+ic('xs',bx,by,BG,.42):'';
-   o+=`<g opacity="${al.toFixed(2)}"><path d="${d}" fill="${on?INK:mix(BB.f||CELL,"#1a120d",.18)}"/>${db?`<path d="${db.wd}" fill="none" stroke="#1a120d" stroke-width="1.8" stroke-linecap="round" opacity=".8"/>`:""}${inner}${badge}</g>`});
+   o+=`<g opacity="${al.toFixed(2)}"><path d="${d}" fill="${on?INK:mix(BB.f||CELL,"#1a120d",.18)}"/>${inner}${badge}</g>`});
   P.filter(p=>p.inside).forEach(p=>{const al=p.a!=null?p.a:1,on=p.id==='plus'&&s.addOpen;
    o+=`<g opacity="${al.toFixed(2)}"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${p.r.toFixed(1)}" fill="${on?INK:'#2e241e'}" stroke="${BG}" stroke-width="2.4"/>${ic(p.id==='plus'?(on?'xs':'plus'):p.ic,p.x,p.y,on?BG:INK,p.r/17*.72)}</g>`});
   // the link's tag, inside at the bottom
