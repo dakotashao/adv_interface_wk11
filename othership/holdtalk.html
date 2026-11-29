@@ -67,6 +67,7 @@ footer{max-width:1400px;margin:60px auto 0;padding:32px max(4vw,18px) 52px;color
 <style>.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:1300px;margin:0 auto;padding:40px max(3vw,16px)}.opts .tile{aspect-ratio:5/6}.opts .w{grid-column:span 2}.opts .w .tile{aspect-ratio:5/3}.opts h3{font-weight:300;font-size:22px;margin:0 0 12px 6px}.opts h3 b{color:var(--lime);font-weight:300;margin-right:10px}@media(max-width:900px){.opts{grid-template-columns:minmax(0,1fr)}.opts .w{grid-column:auto}}</style>
 <style>.vx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:1500px;margin:0 auto;padding:20px max(3vw,16px) 60px}.vx .tile{aspect-ratio:5/6}.vx h3{font-weight:300;font-size:20px;margin:0 0 10px 6px}.vx h3 b{color:var(--lime);font-weight:300;margin-right:10px}@media(max-width:1000px){.vx{grid-template-columns:minmax(0,1fr)}}</style>
 <div class="vx">
+<div><h3><b>4</b>Like Steady’s voice bubble · a soap film</h3><div class="tile" data-c="HT4"></div></div>
 <div><h3><b>1</b>Glow behind · like the first “Hold to let go”</h3><div class="tile" data-c="HT1"></div></div>
 <div><h3><b>2</b>A warm patch drifts inside · like “Warming up”</h3><div class="tile" data-c="HT2"></div></div>
 <div><h3><b>3</b>Fills from the bottom as you hold</h3><div class="tile" data-c="HT3"></div></div>
@@ -3551,6 +3552,15 @@ Object.assign(SMASH,{"h1": "<rect x=\"2\" y=\"5.5\" width=\"14\" height=\"5\" rx
  // 3 · it fills up from the bottom while you hold, then breathes with your voice
  COMP.HT3=V(function(s,sk,fill,x,y,R,a){const id=s.pre+'ht';let g=`<path d="${sk}" fill="${fill}"/>`;if(a<.01)return g;
   return g+`<linearGradient id="${id}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${LIME}" stop-opacity=".75"/><stop offset="${(.25+.5*a).toFixed(2)}" stop-color="${LIME}" stop-opacity=".18"/><stop offset="${Math.min(1,.4+.6*a).toFixed(2)}" stop-color="${LIME}" stop-opacity="0"/></linearGradient><path d="${sk}" fill="url(#${id})" opacity="${Math.min(1,a*1.6).toFixed(2)}"/>`});
+}
+/* 4 · like Steady's voice bubble: while you talk the bubble turns into a soap film — clear in the middle, bright at the rim, a lime tint that follows your voice, a small glint */
+{const N=COMP.TxNow2,LIME=FT.acc,CR='#fff4e6';
+ const vh=s=>{const pre=s.holdOn&&s.down&&!s.rec&&s.stage==='rest'?clamp((s.t-s.holdT)/.32,0,1):0,tg=s.rec?1:pre*.6;s.vh4=(s.vh4||0)+(tg-(s.vh4||0))*.14;return s.vh4};
+ COMP.HT4=Object.assign({},N,{body(s,sk,fill,x,y,R){const a=vh(s),id=s.pre+'h4';if(a<.01)return `<path d="${sk}" fill="${fill}"/>`;const loud=s.amp||0;
+  return `<path d="${sk}" fill="${fill}" opacity="${(1-.8*a).toFixed(2)}"/>`+
+   `<radialGradient id="${id}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${CR}" stop-opacity=".03"/><stop offset=".72" stop-color="${CR}" stop-opacity=".07"/><stop offset=".92" stop-color="${CR}" stop-opacity=".2"/><stop offset="1" stop-color="${CR}" stop-opacity=".42"/></radialGradient>`+
+   `<radialGradient id="${id}s"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`+
+   `<g opacity="${a.toFixed(2)}"><path d="${sk}" fill="url(#${id})"/><path d="${sk}" fill="${LIME}" opacity="${(.06+loud*.14).toFixed(2)}"/><circle cx="${(x-R*.36).toFixed(1)}" cy="${(y-R*.42).toFixed(1)}" r="${Math.max(2,R*.07).toFixed(1)}" fill="url(#${id}s)"/></g>`}});
 }
 document.querySelectorAll('[data-c]').forEach(el=>{const M=COMP[el.dataset.c];if(M)mount(el,M)});requestAnimationFrame(loop);
 }</script></body></html>
