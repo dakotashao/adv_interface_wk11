@@ -69,7 +69,7 @@ footer{max-width:1400px;margin:60px auto 0;padding:32px max(4vw,18px) 52px;color
 <div class="vx">
 <h2>THE + AND WHAT YOU ADD · laws from the Othership pages</h2>
 <div><h3><b>1</b>Badges on the rim · like “18”, “Full”</h3><div class="tile" data-c="RL1"></div></div>
-<div><h3><b>2</b>Cells that fit · like Tub 1 / Tub 2</h3><div class="tile" data-c="RL2"></div></div>
+<div><h3><b>2</b>Cells that fit · lime +, white link ✓</h3><div class="tile" data-c="RL2"></div></div>
 <div><h3><b>3</b>Tooltip under it · like “85° · 18 of 50 inside”</h3><div class="tile" data-c="RL3"></div></div>
 <div><h3><b>0</b>Now</h3><div class="tile" data-c="TxNow"></div></div>
 <h2>PICKING A PHOTO · tap Photo under the bubble · hover the photos</h2>
@@ -3568,7 +3568,7 @@ window.COMP_=COMP;
    if(s.link&&o<.5){const rl=rp*.82;L.push({id:'lnk',...at(bb,-.72,R+rl*.38),r:rl,att:1})}return L},
   draw(s){let g=N.__faBase.draw.call(this,s);if(s.stage!=='rest')return g;const BB=BBf(s);
    this.spots(s).forEach((p,i)=>{const db=dbl(BB,p);if(!db)return;const pts=db.poly,gx=pts.reduce((a,q)=>a+q[0],0)/pts.length,gy=pts.reduce((a,q)=>a+q[1],0)/pts.length,al=p.a!=null?p.a:1;
-    const has=(p.id==='img'&&s.photo>=0)||(p.id==='lnk'&&s.link&&!p.att);let fill=p.id==='plus'||p.att||has?LIME:mix(BB.f,DK,.18),inner;
+    const has=(p.id==='img'&&s.photo>=0)||(p.id==='lnk'&&s.link&&!p.att);let fill=p.id==='plus'?LIME:p.att||(has&&p.id==='lnk')?CREAM:has?LIME:mix(BB.f,DK,.18),inner;
     if(p.id==='plus')inner=`<g transform="rotate(${(45*ease(clamp(s.ao||0,0,1))).toFixed(0)} ${gx.toFixed(1)} ${gy.toFixed(1)})">${I('plus',gx,gy,DK,p.r/17*.72,1.25)}</g>`;
     else if(p.att)inner=lkIc(gx,gy,DK,p.r/17*.66);
     else if(has&&p.id==='img')inner=`<clipPath id="${s.pre}c2${i}"><path d="${db.d}"/></clipPath><g clip-path="url(#${s.pre}c2${i})" filter="url(#fx-apk)">${thumbAny(s.photo,p.x-p.r,p.y-p.r,2*p.r,2*p.r)}</g>`;
