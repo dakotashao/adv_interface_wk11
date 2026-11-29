@@ -3498,7 +3498,11 @@ Object.assign(SMASH,{"h1": "<rect x=\"2\" y=\"5.5\" width=\"14\" height=\"5\" rx
  const HV=['ad:plus','ad:img','ad:lnk'];
  const grow=(s,L,k,push)=>{const bb=BBf(s);L.forEach(p=>{const h=hovS(s,'ad:'+p.id).h;if(h<.002)return;const dx=p.x-bb.x,dy=p.y-bb.y,d=Math.hypot(dx,dy)||1;p.r*=1+k*h;p.x+=dx/d*push*h;p.y+=dy/d*push*h});return L};
  const tile=(s,i,d,x,y,r,id)=>{const cid=s.pre+id;if(i===5&&!window.USERIMG)return `<path d="${d}" fill="#3a2f28"/>`+I('plus',x,y,FT.ink,.62*r/24,1.25);
+  // the photo lives in a pattern made once, so redrawing every frame never reloads it (no flicker)
+  if(i<5&&pat(i))return `<path d="${d}" fill="url(#pp${i})" filter="url(#fx-apk)"/>`;
   return `<clipPath id="${cid}"><path d="${d}"/></clipPath><g clip-path="url(#${cid})"><g filter="url(#fx-apk)">${thumbAny(i,x-r,y-r,2*r,2*r)}</g></g>`};
+ const pat=i=>{if(document.getElementById('pp'+i))return 1;const defs=document.querySelector('svg[aria-hidden] defs');if(!defs||!PHOTOS[i])return 0;
+  defs.insertAdjacentHTML('beforeend',`<pattern id="pp${i}" patternContentUnits="objectBoundingBox" width="1" height="1"><image href="${PHOTOS[i]}" width="1" height="1" preserveAspectRatio="xMidYMid slice"/></pattern>`);return 1};
  // + in the middle, the photos around it, each breathing on its own beat
  const lay=(s,flat)=>{const e=ease(s.pk),top=lerp(590,292,e),cx=250,cy=top+162,B=[];
   for(let i=0;i<5;i++){const a=-Math.PI/2+i*TAU/5,br=flat?0:.045*Math.sin(s.t*1.25+i*1.7),r=48*(1+br)*(flat?1:1+.14*hovS(s,'ph'+i).h),d=68*(.55+.45*e);B.push({x:cx+Math.cos(a)*d,y:cy+Math.sin(a)*d,r})}
@@ -3515,8 +3519,8 @@ Object.assign(SMASH,{"h1": "<rect x=\"2\" y=\"5.5\" width=\"14\" height=\"5\" rx
     else if(has&&p.id==='img')inner=`<clipPath id="${s.pre}c2${i}"><path d="${db.d}"/></clipPath><g clip-path="url(#${s.pre}c2${i})" filter="url(#fx-apk)">${thumbAny(s.photo,p.x-p.r,p.y-p.r,2*p.r,2*p.r)}</g>`;
     else inner=I(p.ic,gx,gy,has?DK:FT.ink,p.r/17*.72,1.25);
     g+=`<g opacity="${al.toFixed(2)}"><path d="${db.d}" fill="${fill}"/>${inner}</g>`});return g},
-  PKHIT(s){const L=lay(s,true);for(let i=0;i<L.B.length;i++){const b=L.B[i];if(Math.hypot(s.px-b.x,s.py-b.y)<b.r)return 'ph'+i}return s.py>L.top?'':'pkclose'},
-  PICK(s){hovStep(s,['ph0','ph1','ph2','ph3','ph4','ph5'],s.down||s.pk<.5?'':this.PKHIT(s));const L=lay(s);
+  PKHIT(s){const L=(this.LAY||lay)(s,true);for(let i=0;i<L.B.length;i++){const b=L.B[i];if(Math.hypot(s.px-b.x,s.py-b.y)<b.r)return 'ph'+i}return s.py>L.top?'':'pkclose'},
+  PICK(s){hovStep(s,['ph0','ph1','ph2','ph3','ph4','ph5'],s.down||s.pk<.5?'':this.PKHIT(s));const L=(this.LAY||lay)(s);
    let g=`<rect x="112" y="27" width="276" height="546" fill="#0d0907" opacity="${(L.e*.5).toFixed(2)}"/><path d="${rr(112,L.top,276,300,22)}" fill="#1b130e"/><rect x="232" y="${L.top+8}" width="36" height="4" rx="2" fill="#3a2f28"/>`+T(128,L.top+30,'Recents',14,{a:'start',w:500});
    const P=cells(L.B,3,72);L.B.forEach((b,i)=>{if(!P[i])return;const pts=P[i].slice(1,-1).split('L').map(q=>q.split(',').map(Number));g+=tile(s,i,roundC(pts,7),b.x,b.y,b.r,'f'+i)});return g}});
 }

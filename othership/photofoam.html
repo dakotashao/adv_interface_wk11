@@ -3493,7 +3493,11 @@ Object.assign(SMASH,{"h1": "<rect x=\"2\" y=\"5.5\" width=\"14\" height=\"5\" rx
  const HV=['ad:plus','ad:img','ad:lnk'];
  const grow=(s,L,k,push)=>{const bb=BBf(s);L.forEach(p=>{const h=hovS(s,'ad:'+p.id).h;if(h<.002)return;const dx=p.x-bb.x,dy=p.y-bb.y,d=Math.hypot(dx,dy)||1;p.r*=1+k*h;p.x+=dx/d*push*h;p.y+=dy/d*push*h});return L};
  const tile=(s,i,d,x,y,r,id)=>{const cid=s.pre+id;if(i===5&&!window.USERIMG)return `<path d="${d}" fill="#3a2f28"/>`+I('plus',x,y,FT.ink,.62*r/24,1.25);
+  // the photo lives in a pattern made once, so redrawing every frame never reloads it (no flicker)
+  if(i<5&&pat(i))return `<path d="${d}" fill="url(#pp${i})" filter="url(#fx-apk)"/>`;
   return `<clipPath id="${cid}"><path d="${d}"/></clipPath><g clip-path="url(#${cid})"><g filter="url(#fx-apk)">${thumbAny(i,x-r,y-r,2*r,2*r)}</g></g>`};
+ const pat=i=>{if(document.getElementById('pp'+i))return 1;const defs=document.querySelector('svg[aria-hidden] defs');if(!defs||!PHOTOS[i])return 0;
+  defs.insertAdjacentHTML('beforeend',`<pattern id="pp${i}" patternContentUnits="objectBoundingBox" width="1" height="1"><image href="${PHOTOS[i]}" width="1" height="1" preserveAspectRatio="xMidYMid slice"/></pattern>`);return 1};
  // + in the middle, the photos around it, each breathing on its own beat
  const lay=(s,flat)=>{const e=ease(s.pk),top=lerp(590,292,e),cx=250,cy=top+162,B=[];
   for(let i=0;i<5;i++){const a=-Math.PI/2+i*TAU/5,br=flat?0:.045*Math.sin(s.t*1.25+i*1.7),r=48*(1+br)*(flat?1:1+.14*hovS(s,'ph'+i).h),d=68*(.55+.45*e);B.push({x:cx+Math.cos(a)*d,y:cy+Math.sin(a)*d,r})}
