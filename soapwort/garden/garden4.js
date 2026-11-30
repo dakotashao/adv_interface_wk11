@@ -69,7 +69,7 @@ function live(q){const s=q.toLowerCase();const words=s.split(/[^a-z]+/).filter(B
   if('fragrance'.startsWith(x)||'scent'.startsWith(x))I.forEach(g=>{if(g.sc)add(g,2)});
   FAM.forEach(f=>{if(f.n.toLowerCase().split(/[^a-z]+/).some(p=>p.length>2&&p.startsWith(x)))I.forEach(g=>{if(g.f===f.k)add(g,1)})})});
  return [...hit.entries()]}
-const SOLOK={field:['fg','frect','att','text','mag','ghost','fclose','stage','prod'],
+const SOLOK={field:['fg','frect','att','text','mag','ghost','fclose','stage','what'],
  chips:['fg','frect','text','send','fclose','chips','fly'],
  skin:['fg','skinpill','fclose','menus0','skinmenu'],plus:['fg','plus','fclose','menus0','plusmenu'],
  upload:['drop'],photos:['fg','att','fclose'],
@@ -727,6 +727,7 @@ COMP.Garden={w:VW,h:VH,init(s){
   {const BnV=s.Bn.filter(b=>b.r>2),L_=M==='tabs'&&A&&A.t==='label';if(BnV.length){const top=Math.min(...BnV.map(b=>b.y-b.r)),cx=BnV.reduce((t,b)=>t+b.x,0)/BnV.length;o+=tx(cx,top-14,L_?'Never in ours':'Never in Soapwort',12,{c:'#fff',op:.6})}
    if(L_){const G=s.B.filter(b=>b.grp==='ans'&&b.r>2);if(G.length){const top=Math.min(...G.map(b=>b.y-b.r)),cx=G.reduce((t,b)=>t+b.x,0)/G.length;o+=tx(cx,top-14,`On your label · in ours too`,12,{c:'#fff',op:.6})}
     const rd=(A.all||[]).length;if(rd)o+=tx(CX,FY+s.H+40,`Read ${rd} ingredients from ${(()=>{const la=[...s.att].reverse().find(a=>!a.dead);return la&&la.type==='link'?(la.title||la.name):'your label'})()}`,12,{c:'#fff',op:.4*a})}}o+='</g>';
+  s._sg.push(['what',o.length]);
   if(A&&A.t==='what'&&M!=='index'&&M!=='scroll'){const g=A.g,X=CX-40,Y=CYA-40,f=FAM.find(f=>f.k===g.f);
    o+=tx(X,Y,g.n,30,{c:'#fff',op:a,a:'start',w:300})+tx(X,Y+26,`${f.n} · ${g.h?'does the main work':'supports the formula'}`,13,{c:'#fff',op:.5*a,a:'start'});
    o+=tx(X,Y+60,g.d[0].toUpperCase()+g.d.slice(1)+(g.c.length?` — for ${g.c.map(c=>CWORD[c]).join(', ')}.`:'.'),16,{c:'#fff',op:.85*a,a:'start'})}

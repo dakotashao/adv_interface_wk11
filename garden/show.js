@@ -76,13 +76,15 @@ function attach(){
    else{c.o.classList.add('pg');const SWF=window.SWF;let cur=-1,top=0;
     (function tick(){const i=Math.max(0,Math.min(SWF.FAM.length-1,Math.round(s.tabx||0)));if(i!==cur){cur=i;top^=1;L[top].style.transition='none';L[top].style.transform='scale(1.08)';L[top].style.backgroundImage=`url(${SWF.FIMG[SWF.FAM[i].k]})`;
      L[top].offsetWidth;L[top].style.transition='';L[top].style.opacity=1;L[top].style.transform='scale(1)';L[top^1].style.opacity=0}requestAnimationFrame(tick)})()}}
+  /* the first press after a demo starts from a clean component, so your typing never joins the demo's half-typed word */
+  c.o.addEventListener('pointerdown',e=>{if(e.isTrusted&&c.dirty){c.dirty=false;c.stop=true;clean(s)}},true);
   c.o.addEventListener('pointerenter',e=>{if(!e.isTrusted)return;c.user=true;c.stop=true;clearTimeout(c.back)});
   c.o.addEventListener('pointerleave',e=>{if(!e.isTrusted)return;c.back=setTimeout(()=>{c.user=false},2200)});
   new IntersectionObserver(es=>es.forEach(en=>{c.vis=en.isIntersecting})).observe(c.o);
   (async function run(){
    for(;;){
     while(c.user||!c.vis)await sleep(300);
-    c.stop=false;clean(s);
+    c.stop=false;clean(s);c.dirty=true;
     try{await DEMO[c.st.dataset.show](api(c))}catch(e){if(e!=='stop')console.warn(e)}
     if(c.user){/* hand over: leave the card as the demo left it, the person takes it from here */while(c.user)await sleep(300);clean(s)}
    }})()
