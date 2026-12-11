@@ -18,6 +18,7 @@ text{font-family:"Inter Tight",Helvetica,Arial,sans-serif;pointer-events:none}
  <div class="t"><b><i>B</i>Swallow · go deeper</b><svg id="B" viewBox="0 0 400 600"></svg></div>
  <div class="t"><b><i>C</i>Swell · one line to two</b><svg id="C" viewBox="0 0 400 600"></svg></div>
  <div class="t"><b><i>D</i>Bubble list · a cluster, not rows</b><svg id="D" viewBox="0 0 400 600"></svg></div>
+ <div class="t"><b><i>E</i>Wheel · the list turns on a curve</b><svg id="E" viewBox="0 0 400 600"></svg></div>
 </div>
 <script>
 const IMG='../../soapwort/img/',INK='#ece4d8',DIM='rgba(236,228,216,.5)',ACC='#dce48c',ROW='#3a2f28',ROWH='#4a3c31',MEM='rgba(255,244,230,.05)';
@@ -35,7 +36,7 @@ const lead=(r,x,y,R)=>{if(r.img){const id=PFX+'c'+(uid++);return `<clipPath id="
 function mount(id,M){const sv=document.getElementById(id),s={mx:-1,my:-1,down:0,t:0};M.init(s);
  const pt=e=>{const m=sv.getScreenCTM(),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());return[p.x,p.y]};
  sv.addEventListener('pointermove',e=>{[s.mx,s.my]=pt(e)});sv.addEventListener('pointerleave',()=>{s.mx=s.my=-1;s.down=0});
- sv.addEventListener('pointerdown',e=>{[s.mx,s.my]=pt(e);s.down=1;s.dt=s.t;M.down&&M.down(s)});sv.addEventListener('pointerup',()=>{s.down=0;M.up&&M.up(s)});
+ sv.addEventListener('pointerdown',e=>{[s.mx,s.my]=pt(e);s.down=1;s.dt=s.t;M.down&&M.down(s)});sv.addEventListener('pointerup',()=>{M.up&&M.up(s);s.down=0});sv.addEventListener('turn',e=>{if(s.tA!=null){if(s.B&&s.mx>200)s.tB=cl(s.tB+Math.sign(e.detail),0,s.B.length-1);else s.tA=cl(s.tA+Math.sign(e.detail),0,s.A.length-1);s.wheelT=s.t}});
  let last=performance.now();(function fr(now){const dt=Math.min(.05,(now-last)/1000);last=now;s.t+=dt;uid=0;PFX=id;sv.innerHTML=M.draw(s,dt);
   const h=M.hit?M.hit(s):null;sv.style.cursor=h?'pointer':'';requestAnimationFrame(fr)})(last)}
 /* rows in one membrane: each row is a capsule, rows share a 3 px wall, the hovered row swells and the others give way */
@@ -142,4 +143,39 @@ mount('D',{init(s){const B=(t,img,ic,sub,right,kids,sb,hue)=>({t,img:null,ic:(ic
     g+=`<g opacity="${e.toFixed(2)}">`+T(tx,k.y-2,k.t,14,{c:tc})+T(tx,k.y+14,k.s||'',11,{c:dc})+(k.right&&k.right!=='2'?T(rx-(k.kids||k.subs?14:0),k.y+4.5,k.right,12,{a:'end',c:dc}):'')+(k.kids?chev(rx,k.y,'>',tc):k.subs?chev(rx,k.y,'v',tc,k.open?180:0):'')+'</g>'}
    else if(!on&&R0>20)g+=T(k.x,k.y+R0+16,k.t,11,{a:'middle',c:DIM,op:k.o})});
   return g}});
+
+/* E · Wheel: the items sit on the rim of a wheel. Drag or scroll to turn it; the one at the front swells into a full row,
+   the rest shrink as they turn away. Tap the front row to go one level deeper: a second wheel turns in from the right. Tap the first wheel to come back. */
+mount('E',{init(s){const I=(t,hue,ic,sub,right,kids)=>({t,hue,ic,s:sub,right,kids});
+  const bt=[I('No. 215','#c9b8a6','drop','Now · Silt','18 nights'),I('No. 214','#9fbf5a','leaf','Oct 30 · Leaf','30 nights'),I('No. 213','#4f8f9a','drop','Sep 30 · Kelp','30 nights'),I('No. 212','#d6a23a','drop','Aug 31 · Amber','30 nights')];
+  s.A=[I('Calendula','#e8913a','sun','Soothes','40%',bt),I('Aloe','#8fc25a','leaf','Calms redness','30%',bt.slice(0,2)),I('Jojoba','#d6a23a','drop','Softens','20%',bt.slice(1)),I('Squalane','#e9dcb8','drop','Light, sinks in','10%',bt.slice(0,1)),
+   I('Green clay','#8f9c6a','drop','Draws out oil','',bt.slice(2)),I('Rose','#d98aa8','sun','Scents','',bt),I('Oat','#cdbb8e','leaf','Eases itch','',bt.slice(1,3)),I('Sunflower','#e0b040','sun','Feeds the barrier','',bt)];
+  s.oA=2;s.tA=2;s.oB=0;s.tB=0;s.B=null;s.k=0;s.tk=0},
+ lay(s,list,off,cx,R,side,fade){return list.map((it,i)=>{const a=(i-off)*.24,front=Math.max(0,1-Math.abs(i-off)*1.25);
+  const x=cx+side*Math.cos(a)*R,y=330+Math.sin(a)*R*.95;return {it,i,x,y,a,front,vis0:1,r:13+9*Math.cos(Math.min(1.5,Math.abs(a)))*(1-front)+ 24*front,vis:(Math.cos(a)>.25?fade:0)*cl((y-150)/30,0,1)}})},
+ hit(s){if(s.mx<0)return null;const L=(s.LA||[]).concat(s.LB||[]);for(const n of L){if(!n.vis)continue;if(n.row&&s.mx>n.x0&&s.mx<n.x0+n.w&&Math.abs(s.my-n.y)<30)return n;if(Math.hypot(s.mx-n.x,s.my-n.y)<n.r+6)return n}return null},
+ down(s){s.drag=s.my;s.dragged=0},
+ up(s){if(s.dragged>6)return;const h=this.hit(s);if(!h)return;const inB=s.LB&&s.LB.includes(h);
+  if(!inB&&s.B){s.B=null;s.tk=0;s.tA=h.i;return}
+  if(Math.abs(h.i-(inB?s.tB:s.tA))>.4){inB?s.tB=h.i:s.tA=h.i;return}
+  if(!inB&&h.it.kids){s.Bn=h.it.t;s.B=h.it.kids;s.tB=0;s.oB=-1.5;s.tk=1;return}h.it.sel=!h.it.sel},
+ draw(s,dt){SPIN+=dt*30;const hov=this.hit(s);
+  if(s.down&&s.drag!=null){const d=s.my-s.drag;s.dragged+=Math.abs(d);if(s.B&&s.mx>200)s.tB=cl(s.tB-d/52,0,s.B.length-1);else s.tA=cl(s.tA-d/52,0,s.A.length-1);s.drag=s.my}
+  if(!s.down){s.tA=Math.round(s.tA);s.tB=Math.round(s.tB)}
+  sp(s,'oA',s.tA,.16,.62);sp(s,'oB',s.tB,.16,.62);sp(s,'k',s.tk,.14,.64);
+  const k=cl(s.k,0,1);let g=ORBDEFS()+head(s.B?s.Bn:'Ingredients',s.B?'In '+s.B.length+(s.B.length>1?' bottles':' bottle')+' · tap the left wheel to go back':'Drag to turn · tap the front one to go in');
+  // the wheel itself: a faint rim
+  const cxA=L(-150,-330,k),RA=300;g+=`<circle cx="${cxA}" cy="330" r="${RA}" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="40"/>`;
+  s.LA=this.lay(s,s.A,s.oA,cxA,RA,1,L(1,.55,k));
+  if(s.B){const cxB=L(760,640,k),RB=300;g+=`<circle cx="${cxB}" cy="330" r="${RB}" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="40" opacity="${k}"/>`;s.LB=this.lay(s,s.B,s.oB,cxB,RB,-1,k)}else s.LB=null;
+  const draw=(n,side)=>{if(n.vis<.02)return '';const it=n.it,on=hov===n,fr=n.front*(s.B&&side>0?1-k:1);let o='';
+   const w=L(2*n.r,214,fr),h=L(2*n.r,58,fr),x0=side>0?n.x-n.r:n.x-w+n.r;n.row=fr>.5;n.x0=x0;n.w=w;
+   if(fr>.05)o+=`<path d="${cap(x0,n.y-h/2,w,h)}" fill="${it.sel?ACC:on?ROWH:ROW}" opacity="${(fr*n.vis).toFixed(2)}"/>`;
+   const lx=side>0?x0+h/2:x0+w-h/2,lr=fr>.05?Math.min(n.r,h/2-6):n.r;o+=`<g opacity="${n.vis.toFixed(2)}">`+orb(it,lx,n.y,lr*(on&&fr<.5?1.15:1),0,fr>.5?1:0);
+   if(fr>.6){const tc=it.sel?'#1d1912':INK,dc=it.sel?'rgba(29,25,18,.6)':DIM,e=(fr-.6)/.4,tx=side>0?lx+lr+12:x0+20,rx=side>0?x0+w-16:lx-lr-12;
+    o+=`<g opacity="${e.toFixed(2)}">`+T(tx,n.y-2,it.t,14.5,{c:tc})+T(tx,n.y+15,it.s,11,{c:dc})+(it.right?T(rx-(it.kids?14:0),n.y+4.5,it.right,12,{a:'end',c:dc}):'')+(it.kids&&side>0?chev(rx,n.y,'>',tc):'')+'</g>'}
+   else o+=T(side>0?n.x+n.r+10:n.x-n.r-10,n.y+4,it.t,12,{a:side>0?'start':'end',c:DIM,op:cl(1-fr*2,0,1)*.9});
+   return o+'</g>'};
+  s.LA.forEach(n=>g+=draw(n,1));if(s.LB)s.LB.forEach(n=>g+=draw(n,-1));return g}});
+const svE=document.getElementById('E');svE.addEventListener('wheel',e=>{e.preventDefault();svE.dispatchEvent(new CustomEvent('turn',{detail:e.deltaY}))},{passive:false});
 </script></body></html>
