@@ -76,6 +76,16 @@ body{padding-left:220px}
 .win{position:relative;aspect-ratio:16/9;border-radius:36px;overflow:hidden}
 .win iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .w{width:min(1400px,calc(100vw - 300px))!important}
+</style><style>.emb .w{width:calc(100% - 96px)!important;max-width:1400px}.emb body{background:transparent!important}</style><style>
+:root{--ease:cubic-bezier(.22,1,.36,1);--cellbg:rgba(255,240,225,.045);--cellbgh:rgba(255,240,225,.075)}
+html.emb,html.emb body{background:transparent!important}
+.cell,.ref,.hero,.one,.win,.crop,.demo{background:var(--cellbg)!important;border-radius:30px!important}
+.ref{transition:background .7s var(--ease)!important}.ref:hover{background:var(--cellbgh)!important}
+.lb{background:none!important;padding:0!important;left:22px!important;top:20px!important;font-size:10.5px!important;font-weight:500!important;letter-spacing:.08em!important;color:rgba(236,228,216,.45)!important}
+.row{gap:14px!important;margin-bottom:14px!important}.refs{gap:14px!important}
+.txt h2{font-weight:300!important;font-size:30px!important;letter-spacing:-.02em!important}
+.cap{color:rgba(236,228,216,.45)!important}
+a.link,.link{background:#dce48c!important;color:#1d1912!important;border-radius:99px!important;transition:transform .8s var(--ease)!important}
 </style></head><body><nav class="side" id="side">
  <div class="nb">Plateau<span>Foam component library</span></div>
  <a href="#top">Overview</a>
