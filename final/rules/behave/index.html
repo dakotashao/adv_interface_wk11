@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Foam · Material</title>
+<style>
+@font-face{font-family:IT;src:url(fonts/inter-tight-latin-300-normal.woff2);font-weight:300}
+@font-face{font-family:IT;src:url(fonts/inter-tight-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:IT;src:url(fonts/inter-tight-latin-500-normal.woff2);font-weight:500}
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+#fit{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0}
+.st{position:absolute;inset:0;font-family:IT,Helvetica,Arial,sans-serif;color:#ece4d8}
+.chip{position:absolute;display:flex;align-items:center;gap:14px;height:56px;padding:0 22px;border-radius:28px;background:rgba(255,240,225,.06);font-size:22px}
+.chip b{font-weight:300;font-size:34px;letter-spacing:-.02em}
+.wrap{position:absolute;left:0;top:0;width:1920px;height:1080px;border-radius:64px;overflow:hidden;
+  background:radial-gradient(70% 90% at 22% 0%,#5a462c 0%,#3a2c1e 40%,#21180f 75%),#21180f}
+.wrap:after{content:'';position:absolute;inset:0;background:radial-gradient(60% 70% at 92% 60%,rgba(120,96,62,.35),transparent 70%);pointer-events:none}
+.url{position:absolute;left:50%;top:64px;transform:translateX(-50%);display:flex;gap:12px;padding:12px;border-radius:48px;background:rgba(255,240,225,.07);z-index:2}
+.url i{width:64px;height:64px;border-radius:50%;background:rgba(255,240,225,.12);display:grid;place-items:center;font-style:normal}
+.url span{width:440px;height:64px;border-radius:32px;background:rgba(255,240,225,.12);display:grid;place-items:center;font-size:24px}
+.scr{position:absolute;left:174px;top:180px;width:1572px;height:860px;border-radius:56px;background:#1c1612;overflow:hidden;z-index:2}
+.app{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent}
+.nav{position:absolute;left:14px;top:0px;width:400px;height:720px;transform:scale(1.12);transform-origin:0 0;border:0;background:transparent}
+.ct{position:absolute;left:452px;top:40px;right:48px;bottom:0}
+.ct h1{margin:0;font-weight:400;font-size:88px;letter-spacing:-.035em;line-height:1}
+.ct p.sub{margin:16px 0 0;font-size:22px;color:rgba(236,228,216,.5)}
+.grid{position:absolute;top:150px;left:0;right:0;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.card{position:relative;height:256px;border-radius:36px;background:#25201b;overflow:hidden}
+.card svg{position:absolute;left:0;top:0;width:100%;height:178px}
+.card .t{position:absolute;left:24px;top:170px;right:20px}
+.card .t b{display:block;font-weight:400;font-size:22px;margin-bottom:5px}
+.card .t span{display:block;font-size:15.5px;line-height:1.35;color:rgba(236,228,216,.5)}
+.foot{position:absolute;left:44px;bottom:40px;z-index:3}
+</style></head><body>
+<div id="fit"><div class="st">
+  <div class="wrap">
+    <div class="url"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ece4d8" stroke-width="1.8" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></i><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ece4d8" stroke-width="1.8" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></i><span>foam.studio</span><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ece4d8" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></i></div>
+    <div class="scr"><iframe class="app" src="app.html" title="foam.studio"></iframe></div>
+    
+  </div>
+</div></div>
+<script>
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080),el=document.getElementById('fit');el.style.transformOrigin='0 0';el.style.left=(innerWidth-1920*s)/2+'px';el.style.top=(innerHeight-1080*s)/2+'px';el.style.transform=`scale(${s})`}
+addEventListener('resize',fit);fit();
+</script>
+</body></html>
