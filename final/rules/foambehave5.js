@@ -137,8 +137,8 @@ function startAll(){
    for(let k=0;k<4;k++){for(let i=0;i<B.length;i++)for(let q=i+1;q<B.length;q++){const a=B[i],c=B[q];let dx=c.x-a.x,dy=c.y-a.y,d=Math.hypot(dx,dy)||.01,t=(a.r+c.r)*.9;if(d<t){const m=(t-d)/d*.5;a.x-=dx*m;a.y-=dy*m;c.x+=dx*m;c.y+=dy*m}}
     B.forEach(b=>{const m=b.r*.92;b.x=clamp(b.x,X0+4+m,X1-4-m);b.y=clamp(b.y,Math.max(Y0+4,ceil)+m,Y1-4-m)})}};
  fm('p-bottle',{step(st,dt){const md=modeOf(sv);if(md!==last){last=md;B=[];p=0;hold=0;done=0}
-   if(md==='det'){if(p<1)p=Math.min(1,p+dt/9);else{hold+=dt;if(hold>2.2){B.forEach(b=>b.tr=0)}if(hold>2.9){B=[];p=0;hold=0}}
-     const area=B.reduce((s,b)=>s+b.tr*b.tr*Math.PI,0),want=p*(JW-8)*(JH-8)*1.12;if(hold<2.2&&area<want){const r=rnd(7,12);B.push({x:rnd(X0+16,X1-16),y:Y1-8-p*(JH-12)*.9,r:0,tr:r})}
+   if(md==='det'){if(p<1)p=Math.min(1,p+dt/9);else{hold+=dt;if(hold>2.6){B=[];p=0;hold=0}}
+     const area=B.reduce((s,b)=>s+b.tr*b.tr*Math.PI,0),want=p*(JW-8)*(JH-8)*1.12;if(area<want){const r=rnd(7,12);B.push({x:rnd(X0+16,X1-16),y:Y1-8-p*(JH-12)*.9,r:0,tr:r})}
      settle(Y1-4-p*(JH-8),false);done=L(done,p>=1?1:0,.08);B.forEach(b=>b.h=done)}
    else{acc+=dt;if(acc>.16){acc=0;B.push({x:rnd(X0+18,X1-18),y:Y1-12,r:0,tr:rnd(6,12)})}
      B.forEach(b=>{if(b.y-b.r<Y0+JH*.42)b.tr=0;b.h=.5*clamp(1-(b.y-(Y0+JH*.42))/60,0,1)});settle(Y0,true);B=B.filter(b=>b.tr>0||b.r>.6)}},
