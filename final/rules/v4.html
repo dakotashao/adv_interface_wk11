@@ -185,8 +185,8 @@ a.link,.link{background:#dce48c!important;color:#1d1912!important;border-radius:
 <div class="rh" id="t4"><span class="cap">04</span><h3>Change</h3><span class="cond">Items are added, removed, merged or re-weighted</span><span class="tg from"><i>Bud</i><i>Blow</i><i>Pop</i><i>Shrink</i><i>Gather</i></span></div>
 <div class="row rr" style="grid-template-columns:repeat(4,1fr)">
 <div class="cell demo minic"><span class="lb">Add</span><svg class="mini" id="m04" viewBox="0 0 400 260"></svg></div>
-<div class="cell demo"><span class="lb">Add · light tooltip</span><svg id="u1" viewBox="0 0 600 340"></svg></div>
-<div class="cell demo"><span class="lb">Add · heavy tooltip</span><svg id="u2" viewBox="0 0 600 340"></svg></div>
+<div class="cell demo"><span class="lb">Badge · light tooltip</span><svg id="u1" viewBox="160 150 280 140" preserveAspectRatio="xMidYMid meet"></svg></div>
+<div class="cell demo"><span class="lb">Heavy tooltip</span><svg id="u2" viewBox="130 70 340 240" preserveAspectRatio="xMidYMid meet"></svg></div>
 <div class="cell demo"><span class="lb">Remove · pop</span><svg id="x1" viewBox="0 0 400 340"></svg></div>
 </div>
 <div class="row rr" style="grid-template-columns:repeat(4,1fr)">
@@ -310,7 +310,7 @@ const MC=document.createElement('canvas').getContext('2d');const tw=(t,s=13)=>{M
 const T=(x,y,s,o={})=>`<text x="${x}" y="${y}" font-size="${o.fs||13}" font-weight="${o.w||500}" fill="${o.c||INK}" fill-opacity="${o.op??1}" text-anchor="${o.a||'middle'}">${s}</text>`;
 const cap=(cx,cy,w,h)=>{const r=Math.min(h,w)/2,x=cx-w/2,y=cy-h/2;return `M${x+r} ${y}H${x+w-r}A${r} ${r} 0 0 1 ${x+w-r} ${y+h}H${x+r}A${r} ${r} 0 0 1 ${x+r} ${y}Z`};
 function mount(id,o){const sv=document.getElementById(id);if(!sv)return;const vb=sv.viewBox.baseVal,st={mx:-1,my:-1,in:false,down:false,t:0};
- const pt=e=>{const r=sv.getBoundingClientRect();return [(e.clientX-r.left)*vb.width/r.width,(e.clientY-r.top)*vb.height/r.height]};
+ const pt=e=>{const p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(sv.getScreenCTM().inverse());return [q.x,q.y]};
  sv.addEventListener('pointermove',e=>{[st.mx,st.my]=pt(e);st.in=true});sv.addEventListener('pointerleave',()=>{st.in=false;st.down=false;st.mx=st.my=-1;o.up&&o.up(st)});
  sv.addEventListener('pointerdown',e=>{[st.mx,st.my]=pt(e);st.down=true;e.preventDefault();o.down&&o.down(st)});window.addEventListener('pointerup',()=>{if(st.down){st.down=false;o.up&&o.up(st)}});
  let last=performance.now();(function fr(now){const dt=Math.min(.05,(now-last)/1000);last=now;st.t+=dt;o.step&&o.step(st,dt);sv.innerHTML=o.draw(st);sv.style.cursor=o.cur?o.cur(st):'';requestAnimationFrame(fr)})(last)}
@@ -346,7 +346,7 @@ function mount(id,o){const sv=document.getElementById(id);if(!sv)return;const vb
 
 /* ── shared bar for the UI demos: Current rules (A) — hovered bubble swells, neighbours give a little ── */
 function bar(items,Y){const B=items.map(([l,ic])=>({l,ic,r:24,h:0}));return {B,Y,
- step(st){const hv=this.hit(st);B.forEach((b,i)=>{b.h+=((hv===i?1:0)-b.h)*(hv===i?.35:.1)});return hv},
+ step(st){const hv=this.hit(st);B.forEach((b,i)=>{b.h+=((hv===i?1:0)-b.h)*(hv===i?.2:.09)});return hv},
  lay(){const want=B.map((b,i)=>{let r=24+8*b.h;B.forEach((o,j)=>{if(j!==i)r-=2*o.h*(Math.abs(i-j)===1?1:.35)});return r});const tot=want.reduce((a,r,i)=>a+(i?(want[i-1]+r)*.86:0),0);let x=300-tot/2;this.C=want.map((r,i)=>{if(i)x+=(want[i-1]+r)*.86;return {x,y:Y,r}});return this.C},
  hit(st){const C=this.C||this.lay();for(let i=0;i<C.length;i++)if(Math.hypot(st.mx-C[i].x,st.my-C[i].y)<C[i].r)return i;return -1},
  draw(hv){const C=this.lay();const pts=[];C.forEach(c=>{for(let k=0;k<28;k++){const a=k/28*6.283;pts.push([c.x+(c.r+6)*Math.cos(a),c.y+(c.r+6)*Math.sin(a)])}});
@@ -355,38 +355,46 @@ function hullPath(pts){pts=pts.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const c
 const IP={leaf:'M4.5 15.5C4.5 8.5 9 4.5 16 4.5c0 7-4 11-11 11zM4.5 15.5l6-6',focus:'M10 13.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM10 3.5v2M10 14.5v2M3.5 10h2M14.5 10h2',moon:'M15.5 12.2A6 6 0 0 1 7.8 4.5a6 6 0 1 0 7.7 7.7z',bolt:'M11 3.5 5.5 11h4L9 16.5l5.5-7.5h-4z',mask:'M4 7c2-2 10-2 12 0v4c0 3-3 5-6 5s-6-2-6-5zM7.5 10h1M11.5 10h1'};
 const ICON=(k,x,y)=>`<path d="${IP[k]}" transform="translate(${x-9},${y-9}) scale(.9)" fill="none" stroke="${INK}" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>`;
 
-/* tooltip = a small bubble + a big bubble. The small one floats 14 px above the button, clear of the bar (never touching it); the big one grows out of the small one.
-   stage 0–1: small bubble · 1–2: big bubble. Light = a label capsule. Heavy = a card, shown as a card from the start. */
-function tip(c,stage,label,card){let o='';const top=c.y-c.r,rs=5,sy=top-14-rs;
- const a=ez(cl(stage,0,1)),k=cl(stage-1,0,1);if(a<=.01)return o;
- o+=`<circle cx="${c.x}" cy="${sy}" r="${rs*a}" fill="${INK}"/>`;
- if(k>.01){const W=card?card.w:tw(label)+30,H=card?card.h:34,e=ez(k),w=L(12,W,e),h=L(12,H,e),bot=sy-rs-5,cy=bot-h/2,R=card?Math.min(L(6,28,e),h/2):h/2;
-  const x=c.x-w/2,y=cy-h/2;o+=`<path d="M${x+R} ${y}H${x+w-R}A${R} ${R} 0 0 1 ${x+w} ${y+R}V${y+h-R}A${R} ${R} 0 0 1 ${x+w-R} ${y+h}H${x+R}A${R} ${R} 0 0 1 ${x} ${y+h-R}V${y+R}A${R} ${R} 0 0 1 ${x+R} ${y}Z" fill="${INK}"/>`;
-  const t=cl((k-.6)/.4,0,1);if(t>0){if(!card)o+=T(c.x,cy+4.5,label,{c:ACCI,op:t});
-   else{const x0=c.x-W/2+20,y0=cy-H/2;o+=T(x0,y0+30,card.sub,{fs:11.5,w:400,c:ACCI,op:.6*t,a:'start'})+T(x0,y0+54,card.title,{fs:17,c:ACCI,op:t,a:'start'});
-    const bw=W-28,bh=40,byy=y0+H-14-bh;o+=`<path d="${cap(c.x,byy+bh/2,bw,bh)}" fill="${ACC}" fill-opacity="${t}"/>`+T(c.x,byy+bh/2+5,card.act,{c:ACCI,op:t})}}}
- return o}
-
-/* one tip per bar. it appears once; moving to another item it travels there instead of appearing again; it leaves 300 ms after you leave the bar.
-   light: appears at once (small 40 ms, big 60 ms). heavy: waits 0.12 s so passing over doesn't open it, then small 40 ms, card 100 ms. */
-function tipCtl(br,cards){const heavy=!!cards,T={i:-1,x:0,top:0,stage:0,grace:0,wait:0};const D1=.04,D2=heavy?.1:.06;return {
+/* tooltip — same spring as the nav: answers at once, settles slowly, no overshoot.
+   the bubble stays and travels between items; only the words change: the old label drifts up and fades, the new one rises in. */
+const SPK=.16,SPD=.62;
+const spr=(o,k,t,K=SPK,D=SPD)=>{const v=k+'_v';o[v]=((o[v]||0)+(t-o[k])*K)*D;o[k]+=o[v];return o[k]};
+const rr=(x,y,w,h,R)=>`M${x+R} ${y}H${x+w-R}A${R} ${R} 0 0 1 ${x+w} ${y+R}V${y+h-R}A${R} ${R} 0 0 1 ${x+w-R} ${y+h}H${x+R}A${R} ${R} 0 0 1 ${x} ${y+h-R}V${y+R}A${R} ${R} 0 0 1 ${x+R} ${y}Z`;
+function tipCtl(br,cards){const heavy=!!cards;const Q={i:-1,x:0,top:0,s:0,g:0,w:12,h:12,grace:0,wait:0,L:[]};return {
  step(st,dt){let hv=br.step(st);const C=br.C||br.lay();
-  if(hv<0&&heavy&&T.stage>1.5&&T.i>=0){const c=C[T.i],K=cards[T.i],cy=c.y-c.r-24-K.h/2;if(Math.abs(st.mx-T.x)<K.w/2&&st.my>cy-K.h/2&&st.my<c.y)hv=T.i}
-  if(hv>=0){T.grace=0;if(T.stage<.05){if(T.i!==hv){T.i=hv;T.wait=0}T.x=C[hv].x;T.top=C[hv].y-C[hv].r;T.wait+=dt}else T.i=hv;
-   if(!heavy||T.stage>0||T.wait>.12)T.stage=Math.min(2,T.stage+dt/(T.stage<1?D1:D2))}
-  else{T.grace+=dt;T.wait=0;if(T.grace>.3)T.stage=Math.max(0,T.stage-dt/.08)}
-  if(T.i>=0){const c=C[T.i];T.x+=(c.x-T.x)*.28;T.top+=((c.y-c.r)-T.top)*.28}return hv},
- draw(){if(T.i<0||T.stage<=.01)return '';const c=br.C[T.i];return tip({x:T.x,y:T.top+c.r,r:c.r},T.stage,br.B[T.i].l,cards?cards[T.i]:null)}}}
+  if(hv<0&&heavy&&Q.g>.5&&Q.i>=0){const c=C[Q.i],K=cards[Q.i];if(Math.abs(st.mx-Q.x)<K.w/2&&st.my>c.y-c.r-40-K.h&&st.my<c.y)hv=Q.i}
+  const vis=Q.s>.05;
+  if(hv>=0){Q.grace=0;
+   if(!vis){if(Q.i!==hv){Q.i=hv;Q.wait=0;Q.L=[{i:hv,a:1}]}Q.x=C[hv].x;Q.top=C[hv].y-C[hv].r;Q.wait+=dt}
+   else if(hv!==Q.i){Q.i=hv;Q.L.forEach(l=>l.out=1);Q.L.push({i:hv,a:0})}
+   const go=!heavy||vis||Q.wait>.12;spr(Q,'s',go?1:0);spr(Q,'g',go&&Q.s>.55?1:0,.14,.64)}
+  else{Q.grace+=dt;Q.wait=0;if(Q.grace>.3){spr(Q,'g',0,.2,.6);spr(Q,'s',Q.g<.3?0:Q.s,.2,.6)}}
+  if(Q.i>=0){const c=C[Q.i];spr(Q,'x',c.x,.12,.66);spr(Q,'top',c.y-c.r,.12,.66);
+   const K=cards?cards[Q.i]:null,wT=K?K.w:tw(br.B[Q.i].l)+30,hT=K?K.h:34;spr(Q,'w',L(12,wT,Q.g),.14,.66);spr(Q,'h',L(12,hT,Q.g),.14,.66)}
+  {const busy=Q.L.some(l=>l.out&&l.a>.35);Q.L.forEach(l=>{if(!l.out&&busy)return;l.a+=((l.out?0:1)-l.a)*(l.out?.22:.1)})}Q.L=Q.L.filter(l=>!(l.out&&l.a<.02));return hv},
+ draw(){if(Q.i<0||Q.s<.02)return '';const rs=5,sy=Q.top-14-rs;let o=`<circle cx="${Q.x.toFixed(1)}" cy="${sy.toFixed(1)}" r="${(rs*Math.min(1,Q.s)).toFixed(2)}" fill="${INK}"/>`;
+  if(Q.g<.02)return o;const w=Math.max(12,Q.w),h=Math.max(12,Q.h),bot=sy-rs-5,cy=bot-h/2,R=cards?Math.min(28,h/2):h/2;o+=`<path d="${rr(Q.x-w/2,cy-h/2,w,h,R)}" fill="${INK}"/>`;
+  const show=cl((Q.g-.55)/.45,0,1);if(show<=0)return o;
+  Q.L.forEach(l=>{const op=l.a*show,dy=(1-l.a)*(l.out?-6:6);if(op<.01)return;
+   if(!cards){o+=T_(Q.x,cy+4.5+dy,br.B[l.i].l,op)}
+   else{const K=cards[l.i],x0=Q.x-w/2+20,y0=cy-h/2+dy;o+=T(x0,y0+30,K.sub,{fs:11.5,c:ACCI,op:.6*op,a:'start'})+T(x0,y0+54,K.title,{fs:17,c:ACCI,op:op,a:'start'});
+    const bw=w-28,bh=40,byy=cy+h/2-14-bh;o+=`<path d="${cap(Q.x,byy+bh/2,bw,bh)}" fill="${ACC}" fill-opacity="${op}"/>`+T(Q.x,byy+bh/2+5+dy*0,K.act,{c:ACCI,op:op})}});
+  return o}}}
+const T_=(x,y,s,op)=>T(x,y,s,{c:ACCI,op});
+/* auto pointer for the presentation: rests on each item in turn; a real pointer takes over */
+const autoTip=(br,per=1.9,gap=1.2)=>{let real=0,t=0;return {real:()=>real,set:v=>real=v,drive(st,dt){if(real)return;t+=dt;const C=br.C||br.lay(),n=C.length,cyc=n*per+gap,k=t%cyc,i=Math.floor(k/per);if(i<n){st.mx=C[i].x;st.my=C[i].y;st.in=true}else{st.mx=st.my=-1;st.in=false}}}};
+function mountTip(id,br,tc,extra){const A=autoTip(br);const sv=document.getElementById(id);if(sv){sv.addEventListener('pointermove',()=>A.set(1));sv.addEventListener('pointerleave',()=>A.set(0))}
+ mount(id,{step(st,dt){A.drive(st,dt);tc.step(st,dt)},draw(st){const hv=br.hit(st);return br.draw(hv)+(extra?extra():'')+tc.draw()},cur:st=>br.hit(st)>=0?'pointer':''})}
 
-/* ── UI 1 · plain tooltip: label only, travels between items ── */
-{const br=bar([['Calm down','leaf'],['Focus','focus'],['Fall asleep','moon'],['Energize','bolt']],250),tc=tipCtl(br,null);
- mount('u1',{step(st,dt){tc.step(st,dt)},draw(st){const hv=br.hit(st);return br.draw(hv)+tc.draw()},cur:st=>br.hit(st)>=0?'pointer':''});}
+/* ── light tooltip + badge: three items; the badge shares a wall with its icon bubble ── */
+{const br=bar([['Calm down','leaf'],['Focus','focus'],['Fall asleep','moon']],250),tc=tipCtl(br,null);
+ const badge=()=>{const c=(br.C||br.lay())[1];const bx=c.x+c.r*.72,by=c.y-c.r*.72,r=10;return `<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="${r+2.5}" fill="${BAG}"/><circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="${r}" fill="${ACC}"/>`+T(bx,by+4,'2',{fs:11,c:ACCI})};
+ mountTip('u1',br,tc,badge);}
 
-/* ── UI 2 · rich tooltip: the same capsule, and if you stay 0.4 s it inflates into a card you can use ── */
-{const br=bar([['Calm down','leaf'],['Evening mask','mask'],['Fall asleep','moon']],270);
- const CARDS=[{w:260,h:150,sub:'Now · 6 breaths a minute',title:'Calm down, 3 min',act:'Start'},{w:280,h:150,sub:'Thu · 9:30 pm · 10 min',title:'Rhassoul clay mask',act:'Add to tonight'},{w:260,h:150,sub:'Tonight · 10:30 pm',title:'Fall asleep, 9 min',act:'Set reminder'}];
- const tc=tipCtl(br,CARDS);
- mount('u2',{step(st,dt){tc.step(st,dt)},draw(st){const hv=br.hit(st);return br.draw(hv)+tc.draw()},cur:st=>br.hit(st)>=0?'pointer':''});}
+/* ── heavy tooltip: grows out of the same small bubble into a card you can use ── */
+{const br=bar([['Calm down','leaf'],['Evening mask','mask']],270);
+ const CARDS=[{w:250,h:150,sub:'Now · 6 breaths a minute',title:'Calm down, 3 min',act:'Start'},{w:270,h:150,sub:'Thu · 9:30 pm · 10 min',title:'Rhassoul clay mask',act:'Add to tonight'}];
+ const tc=tipCtl(br,CARDS);mountTip('u2',br,tc);}
 }
 
 {
