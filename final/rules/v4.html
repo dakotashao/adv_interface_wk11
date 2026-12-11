@@ -104,10 +104,33 @@ a.link,.link{background:#dce48c!important;color:#1d1912!important;border-radius:
 .cg{grid-auto-flow:dense}.cc.w2{grid-column:span 2}.cc.w3{grid-column:span 3}.cc.w3 .crop{height:220px!important}
 .refs .ref{text-align:left}
 .ref .cap{font-size:11px!important;letter-spacing:.08em;text-transform:uppercase;color:rgba(236,228,216,.45)!important}.ref{gap:12px!important}
-.fb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:40px}.fbc{position:relative;aspect-ratio:4/3.2;border-radius:30px;background:rgba(255,240,225,.045);overflow:hidden}.fbc svg{position:absolute;left:6%;top:6%;width:88%;height:calc(94% - 46px)}.fbc b{position:absolute;left:22px;bottom:18px;font-weight:400;font-size:16px;color:#ece4d8}
+.fb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:40px}.fbc{position:relative;aspect-ratio:4/3.2;border-radius:30px;background:rgba(255,240,225,.045);overflow:hidden}.fbc svg{position:absolute;left:6%;top:6%;width:88%;height:calc(94% - 46px)}.fbc b{position:absolute;left:22px;bottom:18px;font-weight:400;font-size:16px;color:#ece4d8}
 .rh .from{margin-left:auto;align-self:center}
 .rh .cond{font-size:15px;color:rgba(236,228,216,.55);margin-left:18px}
 .rr .cell svg{display:block}
+.emb .w{width:calc(100% - 160px)!important;max-width:1180px!important;margin:0 auto!important}
+</style><style id="scale2">
+.emb .w{width:calc(100% - 200px)!important;max-width:960px!important;margin:0 auto!important;padding-top:56px!important}
+.big1{font-size:clamp(44px,5.4vw,80px)!important;margin-bottom:28px!important}
+.sec{margin:128px 0 28px!important}
+.sec h2{font-size:clamp(34px,3.6vw,54px)!important}
+.rh,.ch{margin:52px 0 14px!important}
+.rh h3,.ch h3{font-size:26px!important}
+.rh .cond{font-size:13.5px!important}
+.rr{grid-template-columns:repeat(3,1fr)!important}
+.rr,.rr .cell{min-height:230px!important}
+.cc .crop{height:250px!important}
+.row{gap:12px!important;margin-bottom:12px!important}
+.cc .crop{height:290px!important}
+.cc.w3 .crop{height:170px!important}
+.cg,.fb,.refs{gap:12px!important}
+.fb{margin-top:28px!important}
+.fbc b{font-size:14px!important;left:18px!important;bottom:14px!important}
+.ref{min-height:170px!important;padding:24px 24px 20px!important}
+.ref b{font-size:22px!important}
+.ref em{font-size:15px!important}
+.lede{font-size:17px!important}
+.meta{font-size:13.5px!important}
 </style></head><body><nav class="side" id="side">
  <div class="nb">Foam<span>Component Library</span></div>
  <a href="#top">Overview</a>
@@ -152,7 +175,7 @@ a.link,.link{background:#dce48c!important;color:#1d1912!important;border-radius:
 </div>
 
 <div class="sec" id="foam"><div class="cap">01 · How foam behaves</div><h2>How foam behaves</h2></div>
-<div class="fb"><div class="fbc"><svg id="g-round" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid meet"></svg><b>Round</b></div><div class="fbc"><svg id="g-wall" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid meet"></svg><b>Share a wall</b></div><div class="fbc"><svg id="g-120" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid meet"></svg><b>Meet at 120°</b></div><div class="fbc"><svg id="g-push" viewBox="-40 -10 400 260" preserveAspectRatio="xMidYMid meet"></svg><b>Push</b></div><div class="fbc"><svg id="g-room" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid meet"></svg><b>Make room</b></div><div class="fbc"><svg id="g-rest" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid meet"></svg><b>Rest</b></div><div class="fbc"><svg id="g-breathe" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid meet"></svg><b>Breathe</b></div><div class="fbc"><svg id="g-bud" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid meet"></svg><b>Bud</b></div><div class="fbc"><svg id="g-blow" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid meet"></svg><b>Blow</b></div><div class="fbc"><svg id="g-gather" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid meet"></svg><b>Gather</b></div><div class="fbc"><svg id="g-pop" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid meet"></svg><b>Pop</b></div><div class="fbc"><svg id="g-shrink" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid meet"></svg><b>Shrink</b></div></div>
+<div class="fb"><div class="fbc"><svg id="g-wall" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid meet"></svg><b>Share a wall</b></div><div class="fbc"><svg id="g-120" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid meet"></svg><b>Meet at 120°</b></div><div class="fbc"><svg id="g-push" viewBox="-40 -10 400 260" preserveAspectRatio="xMidYMid meet"></svg><b>Push</b></div><div class="fbc"><svg id="g-room" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid meet"></svg><b>Make room</b></div><div class="fbc"><svg id="g-rest" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid meet"></svg><b>Rest</b></div><div class="fbc"><svg id="g-breathe" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid meet"></svg><b>Breathe</b></div><div class="fbc"><svg id="g-blow" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid meet"></svg><b>Blow</b></div><div class="fbc"><svg id="g-gather" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid meet"></svg><b>Gather</b></div><div class="fbc"><svg id="g-pop" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid meet"></svg><b>Pop</b></div></div>
 <div class="bento" style="display:none">
  <div class="tile"><h3>Round</h3><p>The film pulls every bubble into the smallest shape it can.</p><svg id="f1" viewBox="0 0 400 260"></svg><span class="hint">drag it</span><a class="for" href="#r01">Circles and capsules only</a></div>
  <div class="tile"><h3>Share a wall</h3><p>Touching bubbles don’t overlap. They meet on one flat wall.</p><svg id="f2" viewBox="0 0 400 260"></svg><span class="hint">click to add one</span><a class="for" href="#r01">→ 01 Shared walls</a></div>
@@ -167,9 +190,9 @@ a.link,.link{background:#dce48c!important;color:#1d1912!important;border-radius:
 
 <div class="sec" id="rules"><div class="cap">02 · System</div><h2>When foam moves</h2></div>
 
-<div class="rh" id="t1"><span class="cap">01</span><h3>Shape</h3><span class="cond">Every component · always · still</span><span class="tg from"><i>Round</i><i>Share a wall</i><i>Meet at 120°</i></span></div>
+<div class="rh" id="t1"><span class="cap">01</span><h3>Shape</h3><span class="cond">Every component · always · still</span><span class="tg from"><i>Share a wall</i><i>Meet at 120°</i></span></div>
 <div class="row rr" style="grid-template-columns:repeat(2,1fr)">
-<div class="cell demo minic"><span class="lb">Shared walls</span><svg class="mini" id="m01" viewBox="0 0 400 260"></svg></div>
+<div class="cell demo"><span class="lb">Share a wall</span><svg id="t-wall" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid meet" style="width:100%;height:100%"></svg></div>
 <div class="cell demo"><span class="lb">Bar</span><iframe src="a2.html#k1r" loading="lazy"></iframe></div>
 </div>
 <div class="rh" id="t2"><span class="cap">02</span><h3>Respond</h3><span class="cond">One control is touched</span><span class="tg from"><i>Rest</i></span></div>
@@ -182,16 +205,18 @@ a.link,.link{background:#dce48c!important;color:#1d1912!important;border-radius:
 <div class="cell demo minic"><span class="lb">Make room</span><svg class="mini" id="m02" viewBox="0 0 400 260"></svg></div>
 <div class="cell demo"><span class="lb">Sidebar</span><iframe src="a2.html" loading="lazy"></iframe></div>
 </div>
-<div class="rh" id="t4"><span class="cap">04</span><h3>Change</h3><span class="cond">Items are added, removed, merged or re-weighted</span><span class="tg from"><i>Bud</i><i>Blow</i><i>Pop</i><i>Shrink</i><i>Gather</i></span></div>
-<div class="row rr" style="grid-template-columns:repeat(4,1fr)">
+<div class="rh" id="t4"><span class="cap">04</span><h3>Change</h3><span class="cond">Items are added, removed, merged or re-weighted</span><span class="tg from"><i>Blow</i><i>Pop</i><i>Gather</i></span></div>
+<div class="row rr" style="grid-template-columns:repeat(3,1fr)">
 <div class="cell demo minic"><span class="lb">Add</span><svg class="mini" id="m04" viewBox="0 0 400 260"></svg></div>
 <div class="cell demo"><span class="lb">Badge · light tooltip</span><svg id="u1" viewBox="160 150 280 140" preserveAspectRatio="xMidYMid meet"></svg></div>
-<div class="cell demo"><span class="lb">Heavy tooltip</span><svg id="u2" viewBox="130 70 340 240" preserveAspectRatio="xMidYMid meet"></svg></div>
-<div class="cell demo"><span class="lb">Remove · pop</span><svg id="x1" viewBox="0 0 400 340"></svg></div>
+<div class="cell demo"><span class="lb">Heavy tooltip</span><svg id="u2" viewBox="110 0 380 310" preserveAspectRatio="xMidYMid meet"></svg></div>
 </div>
-<div class="row rr" style="grid-template-columns:repeat(4,1fr)">
+<div class="row rr" style="grid-template-columns:repeat(3,1fr)">
+<div class="cell demo"><span class="lb">Remove · pop</span><svg id="x1" viewBox="0 0 400 340"></svg></div>
 <div class="cell demo crop" data-src="oth/code_wrong.html" data-r="486,350,308,456" style="background:#110d0a"><span class="lb">Remove · wrong code</span><div class="clip"><iframe loading="lazy"></iframe></div></div>
 <div class="cell demo"><span class="lb">Remove · shrink</span><svg id="x3" viewBox="0 0 400 340"></svg></div>
+</div>
+<div class="row rr" style="grid-template-columns:repeat(3,1fr)">
 <div class="cell demo"><span class="lb">Merge</span><svg id="t-merge" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid meet" style="width:100%;height:100%"></svg></div>
 <div class="cell demo crop" data-src="../../soapwort/weeks_pure.html" data-r="150,6242,350,310" data-tall="1" data-css=".ct,.ct>div,.st,.o{background:transparent!important}"><span class="lb">Ratio</span><div class="clip"><iframe loading="lazy"></iframe></div></div>
 </div>
@@ -382,7 +407,7 @@ function tipCtl(br,cards){const heavy=!!cards;const Q={i:-1,x:0,top:0,s:0,g:0,w:
   return o}}}
 const T_=(x,y,s,op)=>T(x,y,s,{c:ACCI,op});
 /* auto pointer for the presentation: rests on each item in turn; a real pointer takes over */
-const autoTip=(br,per=1.9,gap=1.2)=>{let real=0,t=0;return {real:()=>real,set:v=>real=v,drive(st,dt){if(real)return;t+=dt;const C=br.C||br.lay(),n=C.length,cyc=n*per+gap,k=t%cyc,i=Math.floor(k/per);if(i<n){st.mx=C[i].x;st.my=C[i].y;st.in=true}else{st.mx=st.my=-1;st.in=false}}}};
+const autoTip=(br,per=1.9,gap=1.2)=>{let real=0,t=0;return {real:()=>real,set:v=>real=v,drive(st,dt){if(real)return;t+=dt;const C=br.C||br.lay(),n=C.length,cyc=n*per+gap,k=t%cyc,i=Math.floor(k/per);if(i<n&&C[i]){st.mx=C[i].x;st.my=C[i].y;st.in=true}else{st.mx=st.my=-1;st.in=false}}}};
 function mountTip(id,br,tc,extra){const A=autoTip(br);const sv=document.getElementById(id);if(sv){sv.addEventListener('pointermove',()=>A.set(1));sv.addEventListener('pointerleave',()=>A.set(0))}
  mount(id,{step(st,dt){A.drive(st,dt);tc.step(st,dt)},draw(st){const hv=br.hit(st);return br.draw(hv)+(extra?extra():'')+tc.draw()},cur:st=>br.hit(st)>=0?'pointer':''})}
 
@@ -721,4 +746,4 @@ document.querySelectorAll('.crop').forEach(t=>{const f=t.querySelector('iframe')
   const w=done?150:52;$('upp').setAttribute('x',cx-w/2);$('upp').setAttribute('width',w);$('upp').setAttribute('opacity',on?1:0);$('upl').setAttribute('opacity',on?1:0);$('upl').textContent=done?'Calendula · added':Math.round(prog*100)+'%';
   $('ups').setAttribute('opacity',on&&!done?1:0);$('upd').setAttribute('opacity',on?0:.75+.25*h);requestAnimationFrame(fr)})(last)}}
 </script>
-<script>document.querySelectorAll('.rr iframe:not(.clip iframe)').forEach(f=>{const go=()=>{try{const st=f.contentDocument.createElement('style');st.textContent='html,body,.stage,.wrap,.page{background:transparent!important}';f.contentDocument.head.appendChild(st)}catch(e){}};f.addEventListener('load',go);go()})</script><script src="foambehave4.js?v=1797021847"></script></body></html>
+<script>document.querySelectorAll('.rr iframe:not(.clip iframe)').forEach(f=>{const go=()=>{try{const st=f.contentDocument.createElement('style');st.textContent='html,body,.stage,.wrap,.page{background:transparent!important}';f.contentDocument.head.appendChild(st)}catch(e){}};f.addEventListener('load',go);go()})</script><script src="foambehave4.js?v=1797022232"></script></body></html>

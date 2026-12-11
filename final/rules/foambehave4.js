@@ -124,6 +124,11 @@ function startAll(){
  fm('t-merge',{step(st,dt){tm+=dt;const big=B[0];B.forEach((b,i)=>{if(i){b.x=L(b.x,big.x,.02);b.y=L(b.y,big.y,.02);if(Math.hypot(b.x-big.x,b.y-big.y)<big.r+b.r*.3){big.r=Math.sqrt(big.r*big.r+b.r*b.r);b.dead=1}}});B=B.filter(b=>!b.dead);big.h=L(big.h||0,B.length===1?1:.3,.05);if(B.length===1&&tm>4.5){tm=0;reset()}},
   draw(){return cells(B,4)}});}
 
+
+/* Shape tier: the same share-a-wall as in How foam behaves */
+{const A={x:0,y:130,r:58},B={x:0,y:130,r:46};
+ fm('t-wall',{step(st){const d=(A.r+B.r)*(.82+.18*Math.sin(st.t*.9));A.x=200-d*.45;B.x=200+d*.55;const touch=d<A.r+B.r;A.h=L(A.h||0,touch?.6:0,.08);B.h=A.h},draw(){return cells([A,B],4)}});}
+
 }
 if(document.readyState==="complete")startAll();else addEventListener("load",startAll);
 })();
