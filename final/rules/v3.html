@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Plateau — Foam component library</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Foam Component Library</title>
 <style>
 @font-face{font-family:IT;font-weight:400;src:url(fonts/inter-tight-latin-400-normal.woff2)}
 @font-face{font-family:IT;font-weight:500;src:url(fonts/inter-tight-latin-500-normal.woff2)}
@@ -103,8 +103,9 @@ a.link,.link{background:#dce48c!important;color:#1d1912!important;border-radius:
 .tg i{font-style:normal;font-size:11.5px;color:rgba(236,228,216,.6);background:rgba(255,240,225,.06);border-radius:99px;padding:4px 10px}
 .cg{grid-auto-flow:dense}.cc.w2{grid-column:span 2}.cc.w3{grid-column:span 3}.cc.w3 .crop{height:220px!important}
 .refs .ref{text-align:left}
+.ref .cap{font-size:11px!important;letter-spacing:.08em;text-transform:uppercase;color:rgba(236,228,216,.45)!important}.ref{gap:12px!important}
 </style></head><body><nav class="side" id="side">
- <div class="nb">Plateau<span>Foam component library</span></div>
+ <div class="nb">Foam<span>Component Library</span></div>
  <a href="#top">Overview</a>
  <a href="#material">Material</a>
  <a href="#foam">How foam behaves</a>
@@ -126,7 +127,7 @@ a.link,.link{background:#dce48c!important;color:#1d1912!important;border-radius:
  <a href="#w8"><i>·</i>Other explorations</a>
 </nav>
 <div class="w" id="top">
-<h1 class="big1"><span>Plateau</span><span class="dim">Foam component library</span></h1>
+<h1 class="big1"><span>Foam</span><span class="dim">Component Library</span></h1>
 <div class="hero"><svg id="hero" viewBox="0 0 1200 560"></svg><span class="hint">move through it · click to pop</span></div>
 <div class="meta">
  <div><b>Course</b>Advanced Interface Design · IXD-404</div>
@@ -134,15 +135,15 @@ a.link,.link{background:#dce48c!important;color:#1d1912!important;border-radius:
  <div><b>Timeline</b>3 weeks · Fall 2026</div>
  <div><b>Tags</b>Interaction design · Motion · Design systems</div>
 </div>
-<p class="lede">Plateau is a UI component library that builds upon Material Design’s physical metaphor by adopting the behavioral properties of a real material. It translates the physical laws of foam, including surface tension, 120° junctions, deformation, coalescence, and rupture, into principles governing interaction, motion, and state transitions.</p>
+<p class="lede">Foam is a UI component library that builds upon Material Design’s physical metaphor by adopting the behavioral properties of a real material. It translates the physical laws of foam, including surface tension, 120° junctions, deformation, coalescence, and rupture, into principles governing interaction, motion, and state transitions.</p>
 
 
 <div class="sec" id="material"><div class="cap">00 · Material</div><h2>Material</h2>
 <div class="refs">
- <a class="ref" href="https://m3.material.io/foundations" target="_blank"><b>Material as metaphor</b><em>A single physical material serves as the source of every visual and behavioural rule.</em><i>Google, Material Design, 2014 ↗</i></a>
- <a class="ref" href="https://m3.material.io/styles/motion/overview" target="_blank"><b>Spring physics</b><em>Motion is defined by stiffness and damping rather than fixed easing curves.</em><i>Google, Material 3 Expressive, 2025 ↗</i></a>
- <a class="ref" href="https://developer.apple.com/videos/play/wwdc2018/803/" target="_blank"><b>Fluid response</b><em>Direct manipulation responds within 100 ms and remains interruptible mid-motion.</em><i>Apple, Designing Fluid Interfaces, WWDC 2018 ↗</i></a>
- <a class="ref" href="https://en.wikipedia.org/wiki/Plateau%27s_laws" target="_blank"><b>Plateau’s laws</b><em>Soap films form minimal surfaces that meet in threes at 120°; any other junction is unstable.</em><i>Joseph Plateau, Statique expérimentale, 1873 ↗</i></a>
+ <a class="ref" href="https://m3.material.io/foundations" target="_blank"><span class="cap">Google · Material Design · 2014</span><b>Material as metaphor</b><em>A physical material serves as the source of every visual and behavioural rule.</em></a>
+ <a class="ref" href="https://carbondesignsystem.com/elements/motion/overview/" target="_blank"><span class="cap">IBM · Carbon Design System</span><b>Productive and expressive motion</b><em>Productive motion stays quick and quiet for frequent, task-focused moments. Expressive motion is reserved for significant moments.</em></a>
+ <a class="ref" href="https://en.wikipedia.org/wiki/Principles_of_grouping" target="_blank"><span class="cap">Stephen Palmer · 1992</span><b>Common region</b><em>Elements enclosed in one region are perceived as one group.</em></a>
+ <a class="ref" href="https://www.nngroup.com/articles/response-times-3-important-limits/" target="_blank"><span class="cap">Jakob Nielsen · 1993</span><b>Response time limits</b><em>A response within 0.1 second is perceived as instantaneous.</em></a>
 </div>
 </div>
 
@@ -584,7 +585,7 @@ popShrink('m05');
 <script>
 /* hero: the Soapwort site field, without photos or names. 30 bubbles drift; your cursor is a bubble that pushes through; click pops one */
 {const el=document.getElementById('hero');if(el){
-const CELL='#4b3e36',CUR='#eaa3b0',TAU=Math.PI*2;
+const CELL='#4b3e36',CUR='#dce48c',TAU=Math.PI*2;
 const calm=(o,key,target,k=.06,d=.6)=>sp(o,key,target,Math.min(k,.07),Math.min(d,.62));
 function relax(B,o){const n=B.length,ov=o.ov||.9,g=(o.grav||0);
  for(const b of B){if(b.vx==null){b.vx=0;b.vy=0;b.dr=(Math.random()<.5?1:-1)}if(g>0){b.vx+=(o.cx-b.x)*Math.min(.02,g*.6);b.vy+=(o.cy-b.y)*Math.min(.02,g*.6)}}
