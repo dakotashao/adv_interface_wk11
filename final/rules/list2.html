@@ -19,6 +19,8 @@ text{font-family:"Inter Tight",Helvetica,Arial,sans-serif;pointer-events:none}
  <div class="t"><b><i>C</i>Swell · one line to two</b><svg id="C" viewBox="0 0 400 600"></svg></div>
  <div class="t"><b><i>D</i>Bubble list · a cluster, not rows</b><svg id="D" viewBox="0 0 400 600"></svg></div>
  <div class="t"><b><i>E</i>Wheel · the list turns on a curve</b><svg id="E" viewBox="0 0 400 600"></svg></div>
+ <div class="t"><b><i>F</i>Deal · a hand of rows</b><svg id="F" viewBox="0 0 400 600"></svg></div>
+ <div class="t"><b><i>G</i>Stack · rows in depth</b><svg id="G" viewBox="0 0 400 600"></svg></div>
 </div>
 <script>
 const IMG='../../soapwort/img/',INK='#ece4d8',DIM='rgba(236,228,216,.5)',ACC='#dce48c',ROW='#3a2f28',ROWH='#4a3c31',MEM='rgba(255,244,230,.05)';
@@ -36,7 +38,7 @@ const lead=(r,x,y,R)=>{if(r.img){const id=PFX+'c'+(uid++);return `<clipPath id="
 function mount(id,M){const sv=document.getElementById(id),s={mx:-1,my:-1,down:0,t:0};M.init(s);
  const pt=e=>{const m=sv.getScreenCTM(),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());return[p.x,p.y]};
  sv.addEventListener('pointermove',e=>{[s.mx,s.my]=pt(e)});sv.addEventListener('pointerleave',()=>{s.mx=s.my=-1;s.down=0});
- sv.addEventListener('pointerdown',e=>{[s.mx,s.my]=pt(e);s.down=1;s.dt=s.t;M.down&&M.down(s)});sv.addEventListener('pointerup',()=>{M.up&&M.up(s);s.down=0});sv.addEventListener('turn',e=>{if(s.tA!=null){if(s.B&&s.mx>200)s.tB=cl(s.tB+Math.sign(e.detail),0,s.B.length-1);else s.tA=cl(s.tA+Math.sign(e.detail),0,s.A.length-1);s.wheelT=s.t}});
+ sv.addEventListener('pointerdown',e=>{[s.mx,s.my]=pt(e);s.down=1;s.dt=s.t;M.down&&M.down(s)});sv.addEventListener('pointerup',()=>{M.up&&M.up(s);s.down=0});sv.addEventListener('turn',e=>{if(s.list&&s.tA!=null&&!s.A){s.tA=cl(s.tA+Math.sign(e.detail),0,s.list.length-1);return}if(s.tA!=null){if(s.B&&s.mx>200)s.tB=cl(s.tB+Math.sign(e.detail),0,s.B.length-1);else s.tA=cl(s.tA+Math.sign(e.detail),0,s.A.length-1);s.wheelT=s.t}});
  let last=performance.now();(function fr(now){const dt=Math.min(.05,(now-last)/1000);last=now;s.t+=dt;uid=0;PFX=id;sv.innerHTML=M.draw(s,dt);
   const h=M.hit?M.hit(s):null;sv.style.cursor=h?'pointer':'';requestAnimationFrame(fr)})(last)}
 /* rows in one membrane: each row is a capsule, rows share a 3 px wall, the hovered row swells and the others give way */
@@ -177,5 +179,57 @@ mount('E',{init(s){const I=(t,hue,ic,sub,right,kids)=>({t,hue,ic,s:sub,right,kid
    else o+=T(side>0?n.x+n.r+10:n.x-n.r-10,n.y+4,it.t,12,{a:side>0?'start':'end',c:DIM,op:cl(1-fr*2,0,1)*.9});
    return o+'</g>'};
   s.LA.forEach(n=>g+=draw(n,1));if(s.LB)s.LB.forEach(n=>g+=draw(n,-1));return g}});
-const svE=document.getElementById('E');svE.addEventListener('wheel',e=>{e.preventDefault();svE.dispatchEvent(new CustomEvent('turn',{detail:e.deltaY}))},{passive:false});
+
+
+/* F · Deal: the rows are a hand of cards held at the bottom. Point at the hand and it fans out; the row you point at lifts.
+   Tap a row and it is dealt up to the top as the header, and its own rows are dealt into a new hand. Tap the header to put it back. */
+mount('F',{init(s){const I=(t,hue,ic,sub,right,kids)=>({t,hue,ic,s:sub,right,kids,a:0,lift:0,pos:0});
+  const bt=()=>[I('No. 215','#c9b8a6','drop','Now · Silt','18 nights'),I('No. 214','#9fbf5a','leaf','Oct 30 · Leaf','30 nights'),I('No. 213','#4f8f9a','drop','Sep 30 · Kelp','30 nights')];
+  s.root=[I('Calendula','#e8913a','sun','Soothes','40%',bt()),I('Aloe','#8fc25a','leaf','Calms redness','30%',bt().slice(0,2)),I('Jojoba','#d6a23a','drop','Softens','20%',bt().slice(1)),I('Squalane','#e9dcb8','drop','Light, sinks in','10%',bt().slice(0,1)),I('Rose','#d98aa8','sun','Scents','',bt()),I('Night 13','#6a63c9','moon','Skin notes','2')];
+  s.hand=s.root;s.head=null;s.fan=0;s.hh=0},
+ W:250,H:58,PX:-110,PY:340,R0:300,
+ tf(s,c){const ang=c.a*Math.PI/180;return {ang,ox:this.PX,oy:this.PY}},
+ local(s,c,x,y){const ang=-c.a*Math.PI/180,dx=x-this.PX,dy=y-this.PY;return [dx*Math.cos(ang)-dy*Math.sin(ang),dx*Math.sin(ang)+dy*Math.cos(ang)]},
+ hit(s){if(s.mx<0)return null;if(s.head&&Math.abs(s.mx-200)<this.W/2&&Math.abs(s.my-190)<this.H/2)return 'head';
+  for(let i=s.hand.length-1;i>=0;i--){const c=s.hand[i],[lx,ly]=this.local(s,c,s.mx,s.my);if(Math.abs(lx-this.R0-c.lift)<this.W/2&&Math.abs(ly)<this.H/2)return c}
+  if(s.mx>40&&s.my>150&&s.my<560)return 'hand';return null},
+ down(s){const h=this.hit(s);if(!h||h==='hand')return;
+  if(h==='head'){s.hand.forEach(c=>{c.a=0});s.hand=s.prev;s.head.pos=0;s.hand.forEach(c=>c.out=0);s.head=null;return}
+  if(h.kids){s.prev=s.hand;s.head=h;s.hand=h.kids;s.hand.forEach((c,i)=>{c.a=-90;c.lift=0;c.deal=i*.08});s.dealT=s.t;return}h.sel=!h.sel},
+ draw(s,dt){SPIN+=dt*30;const hov=this.hit(s),inHand=!!hov&&hov!=='head';sp(s,'fan',inHand?1:0,.14,.64);const n=s.hand.length;
+  let g=ORBDEFS()+head(s.head?s.head.t:'Ingredients',s.head?'Tap the card on top to put it back':'Point at the hand · tap a row to deal it');
+  const card=(c,x,y,a,on,op=1)=>{const W=this.W,H=this.H,x0=x-W/2,y0=y-H/2,tc=c.sel?'#1d1912':INK,dc=c.sel?'rgba(29,25,18,.6)':DIM;
+   return `<g transform="rotate(${a.toFixed(2)} ${this.PX} ${this.PY})" opacity="${op.toFixed(2)}"><path d="${cap(x0,y0,W,H)}" fill="${c.sel?ACC:on?ROWH:ROW}"/><path d="${cap(x0,y0,W,H)}" fill="none" stroke="#000" stroke-opacity=".25"/>`+
+    orb(c,x0+H/2,y,H/2-6,0,on?1:0)+T(x0+H+8,y-2,c.t,14.5,{c:tc})+T(x0+H+8,y+15,c.s,11,{c:dc})+(c.right?T(x0+W-(c.kids?32:18),y+4.5,c.right,12,{a:'end',c:dc}):'')+(c.kids?chev(x0+W-18,y,'>',tc):'')+'</g>'};
+  // the dealt header, flown up from the hand
+  if(s.head){const c=s.head;sp(c,'pos',1,.14,.64);const y=L(this.PY,190,c.pos),x=L(this.PX+this.R0,200,c.pos);g+=`<g>`+card(c,x,y,0,hov==='head').replace(/rotate\([^)]*\)/,'rotate(0)')+'</g>'}
+  s.hand.forEach((c,i)=>{const mid=(n-1)/2,rest=(i-mid)*1.6,open=(i-mid)*(s.head?8.5:9.8)+(s.head?6:0);const ta=c.deal!=null&&s.t-s.dealT<c.deal?-90:L(rest,open,s.fan);sp(c,'a',ta,.13,.66);sp(c,'lift',hov===c?22:0,.2,.6);
+   g+=card(c,this.PX+this.R0+c.lift,this.PY,c.a,hov===c)});
+  return g}});
+
+/* G · Stack: the rows stand one behind another along a curve. The front row is full size; the ones above and below
+   step back, shrink and slide left until only their bubble is left. Drag or scroll to bring the next one forward.
+   Tap the front row to go deeper: the stack flies off to the right and its children come in from the left. Tap the bubble top left to come back. */
+mount('G',{init(s){const I=(t,hue,ic,sub,right,kids)=>({t,hue,ic,s:sub,right,kids});
+  const bt=()=>[I('No. 215','#c9b8a6','drop','Now · Silt','18 nights'),I('No. 214','#9fbf5a','leaf','Oct 30 · Leaf','30 nights'),I('No. 213','#4f8f9a','drop','Sep 30 · Kelp','30 nights'),I('No. 212','#d6a23a','drop','Aug 31 · Amber','30 nights')];
+  s.tA=s.oA=3;s.list=[I('Calendula','#e8913a','sun','Soothes','40%',bt()),I('Aloe','#8fc25a','leaf','Calms redness','30%',bt().slice(0,2)),I('Jojoba','#d6a23a','drop','Softens','20%',bt().slice(1)),I('Squalane','#e9dcb8','drop','Light, sinks in','10%',bt().slice(0,1)),
+   I('Green clay','#8f9c6a','drop','Draws out oil','',bt().slice(2)),I('Rose','#d98aa8','sun','Scents','',bt()),I('Oat','#cdbb8e','leaf','Eases itch','',bt().slice(1,3)),I('Sunflower','#e0b040','sun','Feeds the barrier','',bt())];
+  s.stack=[];s.sw=0},
+ L(s){return (s.list.map((it,i)=>{const d=i-s.oA,ad=Math.abs(d),sc=1/(1+.42*ad),y=350+Math.sign(d)*(1-Math.exp(-ad*.7))*175,x=200-(1-sc)*170+s.sw*420,w=L(46,270,cl((sc-.35)/.65,0,1)),h=64*sc;
+   return {it,i,d,ad,sc,x,y,w,h,op:cl(1.3-ad*.18,0,1)*cl(1-Math.abs(s.sw)*1.6,0,1)*cl((y-150)/25,0,1)}})).sort((a,b)=>b.ad-a.ad)},
+ hit(s){if(s.mx<0)return null;if(s.stack.length&&Math.hypot(s.mx-56,s.my-150)<22)return 'back';const Ls=s.Ls||[];for(let k=Ls.length-1;k>=0;k--){const n=Ls[k];if(Math.abs(s.mx-n.x)<n.w/2&&Math.abs(s.my-n.y)<n.h/2)return n}return null},
+ down(s){s.drag=s.my;s.dragged=0},
+ up(s){if(s.dragged>6)return;const h=this.hit(s);if(!h)return;
+  if(h==='back'){const p=s.stack.pop();s.list=p.list;s.tA=s.oA=p.at;s.sw=-1;return}
+  if(Math.round(s.tA)!==h.i){s.tA=h.i;return}if(h.it.kids){s.stack.push({list:s.list,at:h.i,t:h.it.t});s.list=h.it.kids;s.tA=s.oA=0;s.sw=-1;return}h.it.sel=!h.it.sel},
+ draw(s,dt){SPIN+=dt*30;const hov=this.hit(s);
+  if(s.down&&s.drag!=null){const d=s.my-s.drag;s.dragged+=Math.abs(d);s.tA=cl(s.tA-d/60,0,s.list.length-1);s.drag=s.my}if(!s.down)s.tA=Math.round(s.tA);
+  sp(s,'oA',s.tA,.16,.62);s.sw+=(0-s.sw)*.14;
+  const deep=s.stack.length;let g=ORBDEFS()+head(deep?s.stack[deep-1].t:'Ingredients',deep?'Tap the bubble to go back':'Drag to bring one forward · tap it to go in');
+  if(deep)g+=`<circle cx="56" cy="150" r="20" fill="${hov==='back'?ROWH:ROW}"/>`+chev(56,150,'<',INK,180);
+  s.Ls=this.L(s);s.Ls.forEach(n=>{const it=n.it,on=hov===n,front=n.ad<.5,x0=n.x-n.w/2,R=n.h/2,tc=it.sel?'#1d1912':INK,dc=it.sel?'rgba(29,25,18,.6)':DIM;
+   g+=`<g opacity="${n.op.toFixed(2)}"><path d="${cap(x0,n.y-R,n.w,n.h)}" fill="${it.sel?ACC:on?ROWH:front?'#43362d':ROW}"/><path d="${cap(x0,n.y-R,n.w,n.h)}" fill="none" stroke="#000" stroke-opacity=".3"/>`+orb(it,x0+R,n.y,R-5*n.sc,0,front?1:0);
+   const e=cl((n.w-120)/150,0,1);if(e>.05){const fs=L(10,15,n.sc);g+=`<g opacity="${e.toFixed(2)}">`+T(x0+2*R+6,n.y-2*n.sc,it.t,fs,{c:tc})+T(x0+2*R+6,n.y+14*n.sc,it.s,fs*.75,{c:dc})+(it.right?T(x0+n.w-(it.kids?30:16)*n.sc,n.y+4,it.right,fs*.82,{a:'end',c:dc}):'')+(it.kids&&front?chev(x0+n.w-16,n.y,'>',tc):'')+'</g>'}
+   g+='</g>'});return g}});
+['E','G'].forEach(id=>{const v=document.getElementById(id);v.addEventListener('wheel',e=>{e.preventDefault();v.dispatchEvent(new CustomEvent('turn',{detail:e.deltaY}))},{passive:false})});
 </script></body></html>
