@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>List · options</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:radial-gradient(120% 70% at 30% 0%,#3a2b22 0%,#22180f 40%,#140d09 100%) fixed;color:#ece4d8;font:400 15px "Inter Tight",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;padding:56px 4vw}
+.g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:1300px;margin:0 auto}
+.t{position:relative;aspect-ratio:400/600;border-radius:34px;background:rgba(255,240,225,.035);overflow:hidden}
+.t b{position:absolute;left:22px;top:16px;font-weight:300;color:rgba(236,228,216,.42);z-index:2}
+.t b i{font-style:normal;color:#dce48c;margin-right:8px}
+.t svg{position:absolute;inset:0;width:100%;height:100%;user-select:none;-webkit-user-select:none;touch-action:none}
+text{font-family:"Inter Tight",Helvetica,Arial,sans-serif;pointer-events:none}
+@media(max-width:900px){.g{grid-template-columns:1fr}}
+</style></head><body>
+<div class="g">
+ <div class="t"><b><i>A</i>Bud open · expand</b><svg id="A" viewBox="0 0 400 600"></svg></div>
+ <div class="t"><b><i>B</i>Swallow · go deeper</b><svg id="B" viewBox="0 0 400 600"></svg></div>
+ <div class="t"><b><i>C</i>Swell · one line to two</b><svg id="C" viewBox="0 0 400 600"></svg></div>
+</div>
+<script>
+const IMG='../../soapwort/img/',INK='#ece4d8',DIM='rgba(236,228,216,.5)',ACC='#dce48c',ROW='#3a2f28',ROWH='#4a3c31',MEM='rgba(255,244,230,.05)';
+const L=(a,b,t)=>a+(b-a)*t,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+/* the nav's spring: answers at once, settles in ~0.5 s, no overshoot */
+const sp=(o,k,t,K=.2,D=.6)=>{o[k+'v']=((o[k+'v']||0)+(t-(o[k]??t))*K)*D;o[k]=(o[k]??t)+o[k+'v'];return o[k]};
+const cap=(x,y,w,h,r)=>{r=Math.min(r??h/2,h/2,w/2);return `M${x+r},${y}H${x+w-r}A${r},${r} 0 0 1 ${x+w},${y+r}V${y+h-r}A${r},${r} 0 0 1 ${x+w-r},${y+h}H${x+r}A${r},${r} 0 0 1 ${x},${y+h-r}V${y+r}A${r},${r} 0 0 1 ${x+r},${y}Z`};
+const T=(x,y,s,fs,o={})=>`<text x="${x}" y="${y}" font-size="${fs}" fill="${o.c||INK}" text-anchor="${o.a||'start'}" font-weight="${o.w||400}" opacity="${o.op??1}">${s}</text>`;
+const IC={moon:'M15.5 12.2A6 6 0 0 1 7.8 4.5a6 6 0 1 0 7.7 7.7z',box:'M4 6.5h12v9H4zM4 6.5l2-2.5h8l2 2.5',leaf:'M4.5 15.5C4.5 8.5 9 4.5 16 4.5c0 7-4 11-11 11zM4.5 15.5l6-6',drop:'M10 3.5C14 8 14.5 11 14.5 12.5a4.5 4.5 0 0 1-9 0C5.5 11 6 8 10 3.5z',sun:'M10 6.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7M10 2v2M10 16v2M2 10h2M16 10h2'};
+const ic=(k,x,y,c=INK,s=1)=>`<path d="${IC[k]}" transform="translate(${x-10*s},${y-10*s}) scale(${s})" fill="none" stroke="${c}" stroke-width="${1.4/s}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const chev=(x,y,dir,c=DIM,rot=0)=>`<path d="M-3,-6L3,0L-3,6" transform="translate(${x},${y}) rotate(${dir==='v'?90+rot:rot})" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+let uid=0,PFX='';
+const lead=(r,x,y,R)=>{if(r.img){const id=PFX+'c'+(uid++);return `<clipPath id="${id}"><circle cx="${x}" cy="${y}" r="${R}"/></clipPath><image href="${IMG+r.img}" x="${x-R}" y="${y-R}" width="${2*R}" height="${2*R}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/>`}
+ return `<circle cx="${x}" cy="${y}" r="${R}" fill="rgba(255,244,230,.08)"/>`+(r.ic?ic(r.ic,x,y,INK,R/17):T(x,y+5,r.av||'',14,{a:'middle'}))};
+function mount(id,M){const sv=document.getElementById(id),s={mx:-1,my:-1,down:0,t:0};M.init(s);
+ const pt=e=>{const m=sv.getScreenCTM(),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());return[p.x,p.y]};
+ sv.addEventListener('pointermove',e=>{[s.mx,s.my]=pt(e)});sv.addEventListener('pointerleave',()=>{s.mx=s.my=-1;s.down=0});
+ sv.addEventListener('pointerdown',e=>{[s.mx,s.my]=pt(e);s.down=1;s.dt=s.t;M.down&&M.down(s)});sv.addEventListener('pointerup',()=>{s.down=0;M.up&&M.up(s)});
+ let last=performance.now();(function fr(now){const dt=Math.min(.05,(now-last)/1000);last=now;s.t+=dt;uid=0;PFX=id;sv.innerHTML=M.draw(s,dt);
+  const h=M.hit?M.hit(s):null;sv.style.cursor=h?'pointer':'';requestAnimationFrame(fr)})(last)}
+/* rows in one membrane: each row is a capsule, rows share a 3 px wall, the hovered row swells and the others give way */
+const X0=36,W=328,GAP=3,PAD=6;
+function stack(s,rows,y0,hov,base){let y=y0+PAD;const out=[];rows.forEach(r=>{const tg=(r.gone?0:(r.hb||base))*(hov===r?1.16:hov&&!r.kid?.97:1)*(s.down&&hov===r?.97:1);
+  const h=sp(r,'h',tg);const a=sp(r,'a',r.gone?0:1,.16,.62);if(h<.6){return}out.push({r,y,h,a});y+=h+GAP});return {out,y1:y-GAP+PAD}}
+const hitRow=(s,out)=>s.mx<0?null:(out.find(o=>s.my>=o.y&&s.my<=o.y+o.h&&s.mx>=X0&&s.mx<=X0+W)||{}).r||null;
+function drawRow(o,hov,s,opt={}){const {r,y,h,a}=o,on=hov===r,x=X0+PAD+(r.kid?18:0),w=W-2*PAD-(r.kid?18:0),k=cl((h-14)/40,0,1);
+ let g=`<path d="${cap(x,y,w,h,Math.min(h/2,26))}" fill="${r.sel?ACC:on?ROWH:ROW}" opacity="${a.toFixed(2)}"/>`;if(k<.25)return g;
+ const tc=r.sel?'#1d1912':INK,dc=r.sel?'rgba(29,25,18,.6)':DIM,cy=y+h/2,R=Math.min(h/2-7,r.kid?12:19)*(on?1.08:1),lx=x+8+R;
+ g+=`<g opacity="${(a*k).toFixed(2)}">`+lead(r,lx,cy,R);const tx=lx+R+12,two=opt.two!=null?opt.two:!!r.s;
+ if(two&&r.s){const tw=opt.tw??1;g+=T(tx,cy-2-5*tw+5,r.t,r.kid?13:15,{c:tc})+T(tx,cy+14,r.s,11.5,{c:dc,op:tw})}else g+=T(tx,cy+5,r.t,r.kid?13:15,{c:tc});
+ const rx=x+w-16;if(r.badge)g+=`<circle cx="${rx-22}" cy="${cy}" r="9" fill="${INK}"/>`+T(rx-22,cy+4,r.badge,10.5,{a:'middle',c:'#1d1912',w:500});
+ if(r.right)g+=T(rx-(r.chev?14:0),cy+4.5,r.right,12.5,{a:'end',c:dc});if(r.chev)g+=chev(rx,cy,r.chev,r.sel?'#1d1912':on?INK:DIM,r.chev==='v'?(r.open?180:0):0);
+ return g+'</g>'}
+const mem=(y0,y1,a=1)=>`<path d="${cap(X0,y0,W,y1-y0,30)}" fill="${MEM}" opacity="${a}"/>`;
+const head=(t,s)=>T(36,96,t,26,{w:300})+T(36,120,s,12.5,{c:DIM});
+
+/* A · Bud open: a row with sub-items opens by budding them out of its bottom edge; small bubbles first, then rows */
+mount('A',{init(s){s.rows=[{img:'sw2_clay3.jpg',t:'No. 215',s:'Now · Silt',right:'18 nights',chev:'>'},
+  {ic:'moon',t:'Night 13',s:'Skin notes',badge:'2',chev:'v',kids:[{ic:'drop',t:'Tight after rinse'},{ic:'sun',t:'Red on the cheeks'}]},
+  {ic:'leaf',t:'In this bottle',s:'4 ingredients',chev:'v',kids:[{img:'sw3_calendula.jpg',t:'Calendula',right:'40%'},{img:'sw3_aloe.jpg',t:'Aloe',right:'30%'},{img:'sw3_jojoba.jpg',t:'Jojoba',right:'20%'},{img:'sw3_squalane.jpg',t:'Squalane',right:'10%'}]},
+  {ic:'box',t:'Next delivery',right:'Dec 12'}];s.list=[];s.rows.forEach(r=>{r.hb=58;s.list.push(r);(r.kids||[]).forEach((k,i)=>{k.kid=1;k.hb=42;k.gone=1;k.h=0;k.p=r;k.i=i;s.list.push(k)})})},
+ hit(s){return hitRow(s,s.out||[])},
+ down(s){const r=this.hit(s);if(!r)return;if(r.kids){r.open=!r.open;r.kids.forEach((k,i)=>setTimeout(()=>k.gone=!r.open,r.open?i*70:(r.kids.length-1-i)*40));if(r.open)r.badge=''}else r.sel=!r.sel},
+ draw(s){const hov=this.hit(s);const {out,y1}=stack(s,s.list,150,hov,58);s.out=out;let g=head('Bottle','Rows bud open · tap the arrows')+mem(150,y1);
+  out.forEach(o=>{if(o.r.kid){const p=o.a;if(p<.55){const cx=X0+W/2,cy=o.y+o.h/2;return g+=`<circle cx="${cx-40+o.r.i*26}" cy="${cy}" r="${(10*p/.55).toFixed(1)}" fill="${ROW}"/>`}}g+=drawRow(o,hov,s)});return g}});
+
+/* B · Swallow: tap a row and it swells to swallow the list; the others pop; its children bud inside. The parent waits as a small bubble you tap to go back */
+mount('B',{init(s){const mk=(t,ic,img,right,kids)=>({t,ic,img,right,chev:'>',kids,hb:60});
+  s.top=[mk('Bottles',null,'sw2_clay3.jpg','3',[['No. 215','Now · Silt','sw2_clay3.jpg'],['No. 214','Oct 30 · Leaf','sw2_herb3.jpg'],['No. 213','Sep 30 · Kelp','sw2_tide2.jpg']]),
+   mk('Ingredients','leaf',null,'11',[['Calendula','Soothes','sw3_calendula.jpg'],['Aloe','Calms','sw3_aloe.jpg'],['Jojoba','Softens','sw3_jojoba.jpg'],['Green clay','Draws out oil','sw3_greenclay.jpg']]),
+   mk('Rituals','moon',null,'2',[['Evening','6 breaths a minute',null],['Morning','Wake the skin',null]]),
+   {t:'Next delivery',ic:'box',right:'Dec 12',hb:60}];s.lvl=null;s.d=0;s.kids=[];s.dots=[]},
+ hit(s){if(s.lvl&&Math.hypot(s.mx-58,s.my-170)<22)return 'back';return hitRow(s,s.out||[])},
+ down(s){const r=this.hit(s);if(!r)return;
+  if(r==='back'){s.kids.forEach((k,i)=>setTimeout(()=>k.gone=1,i*40));setTimeout(()=>{s.lvl=null;s.top.forEach((o,i)=>setTimeout(()=>o.gone=0,i*60))},160);return}
+  if(r.kids&&!s.lvl){s.lvl=r;s.top.forEach(o=>{if(o!==r){o.gone=1;const y=(o.yy||300);for(let j=0;j<6;j++){const a=j/6*6.28;s.dots.push({x:X0+W/2+Math.cos(a)*40,y:y+Math.sin(a)*12,vx:Math.cos(a)*120,vy:Math.sin(a)*40,t:0})}}});
+   s.kids=r.kids.map(([t,sub,img],i)=>({t,s:sub,img,ic:img?null:'moon',chev:'>',hb:60,gone:1,h:0}));s.kids.forEach((k,i)=>setTimeout(()=>k.gone=0,220+i*80));return}
+  if(!r.kids)r.sel=!r.sel},
+ draw(s,dt){const hov=this.hit(s);let g='';const deep=!!s.lvl;s.d=sp(s,'dd',deep?1:0,.16,.62);
+  g+=head(deep?s.lvl.t:'Soapwort',deep?s.lvl.right+' · tap the bubble to go back':'Tap a row to go deeper');
+  // the parent row shrinks into the back bubble
+  if(deep||s.d>.02){const R=L(0,22,cl(s.d,0,1));g+=`<circle cx="58" cy="170" r="${R.toFixed(1)}" fill="${hov==='back'?ROWH:ROW}"/>`+(R>14?chev(58,170,'<',INK,180):'')}
+  const list=deep?s.kids:s.top;const {out,y1}=stack(s,list,deep?205:150,hov==='back'?null:hov,60);s.out=out;out.forEach(o=>o.r.yy=o.y+o.h/2);
+  if(out.length)g+=mem(deep?205:150,y1);out.forEach(o=>g+=drawRow(o,hov,s));
+  s.dots.forEach(p=>{p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt});s.dots=s.dots.filter(p=>p.t<.3);g+=s.dots.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="2" fill="${ROWH}" opacity="${1-p.t/.3}"/>`).join('');return g}});
+
+/* C · Swell: rows rest on one line; the one you point at swells to two lines and shows its photo, the rest give way. Tap selects */
+mount('C',{init(s){s.rows=[['Calendula','Soothes · 40% of No. 215','sw3_calendula.jpg','Plant'],['Aloe','Calms redness','sw3_aloe.jpg','Plant'],['Jojoba','Softens · stays put','sw3_jojoba.jpg','Oil'],['Green clay','Draws out oil','sw3_greenclay.jpg','Clay'],['Squalane','Light, sinks in','sw3_squalane.jpg','Oil'],['Sunflower','Feeds the skin barrier','sw3_sunflower.jpg','Oil']].map(([t,sub,img,right])=>({t,s:sub,img,right,hb:46}))},
+ hit(s){return hitRow(s,s.out||[])},down(s){const r=this.hit(s);if(r)r.sel=!r.sel},
+ draw(s){const hov=this.hit(s);s.rows.forEach(r=>r.hb=r===hov?72:hov?42:48);let y=150+PAD;const out=[];
+  s.rows.forEach(r=>{const h=sp(r,'h',r.hb*(s.down&&hov===r?.97:1));sp(r,'a',1);r.tw=sp(r,'tw2',hov===r?1:0,.18,.62);out.push({r,y,h,a:1});y+=h+GAP});s.out=out;
+  let g=head('Ingredients','Point at one · tap to pick')+mem(150,y-GAP+PAD);out.forEach(o=>g+=drawRow(o,hov,s,{two:o.r.tw>.05,tw:o.r.tw}));return g}});
+</script></body></html>
