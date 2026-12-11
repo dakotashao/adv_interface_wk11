@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Foam → rules → UI</title>
+<style>
+@font-face{font-family:IT;font-weight:400;src:url(fonts/inter-tight-latin-400-normal.woff2)}
+@font-face{font-family:IT;font-weight:500;src:url(fonts/inter-tight-latin-500-normal.woff2)}
+*{box-sizing:border-box}
+body{margin:0;background:#120c08;color:#ece4d8;font-family:IT,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;font-size:13.5px;line-height:1.5}
+.w{width:min(1320px,96vw);margin:0 auto;padding:56px 0 96px}
+.cap{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:rgba(236,228,216,.5)}
+h1{font-weight:400;font-size:30px;letter-spacing:-.02em;margin:10px 0 8px}
+.lead{max-width:720px;color:rgba(236,228,216,.72);margin:0 0 28px}
+.head{display:grid;grid-template-columns:260px 1fr 2fr;gap:8px;margin-bottom:8px}
+.head span{padding:0 6px}
+.row{display:grid;grid-template-columns:380px 1fr 1fr;scroll-margin-top:24px;gap:8px;margin-bottom:8px}
+.cell{border-radius:22px;background:#1f1712;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.txt{padding:20px;gap:10px}
+.txt h2{font-weight:400;font-size:20px;margin:0}
+.txt p{margin:0;color:rgba(236,228,216,.8)}
+.txt b{font-weight:500;color:#ece4d8}
+.txt .use{margin-top:auto;color:rgba(236,228,216,.5);font-size:12px}
+.demo{background:#45372f}
+.demo{justify-content:center}.demo svg{display:block;width:100%;height:auto;max-height:360px;user-select:none;-webkit-user-select:none;touch-action:none}
+.demo iframe{display:block;width:100%;height:100%;min-height:300px;border:0}
+.demo .lb{position:absolute;left:14px;top:12px;z-index:2;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.6);pointer-events:none}
+.demo .hint{position:absolute;left:14px;bottom:12px;z-index:2;font-size:11px;color:rgba(255,255,255,.45);pointer-events:none}
+.s2{grid-column:span 2}
+.sep{margin:48px 0 14px}
+.zoom{height:440px;overflow:hidden;position:relative}
+.zoom iframe{position:absolute;left:0;top:0;width:200%!important;height:200%!important;min-height:0!important;transform:scale(.5);transform-origin:0 0}
+.zoom .lb{background:rgba(0,0,0,.45);padding:4px 9px;border-radius:99px;top:10px}
+.open{position:absolute;right:12px;top:10px;z-index:3;font-size:10.5px;letter-spacing:.08em;color:rgba(255,255,255,.7);text-decoration:none;background:rgba(0,0,0,.35);padding:5px 10px;border-radius:99px}
+.tag2{display:inline-block;align-self:flex-start;font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;border-radius:99px;background:rgba(236,228,216,.1);color:rgba(236,228,216,.7)}
+@media(max-width:1000px){.row,.head{grid-template-columns:1fr}.s2{grid-column:auto}}
+body{padding-left:220px}
+.w{width:min(1240px,calc(100vw - 280px))}
+.side{position:fixed;left:0;top:0;bottom:0;width:220px;padding:56px 18px 28px 26px;display:flex;flex-direction:column;gap:2px;overflow:auto;scrollbar-width:none}
+.side .nb{font-size:16px;margin:0 10px 24px}.side .nb span{display:block;font-size:11.5px;color:rgba(236,228,216,.45);margin-top:2px}
+.side .ng{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:rgba(236,228,216,.35);margin:20px 10px 6px}
+.side a{display:flex;gap:8px;padding:8px 10px;border-radius:12px;color:rgba(236,228,216,.6);text-decoration:none;font-size:13.5px;transition:background .15s,color .15s}
+.side a i{font-style:normal;width:26px;color:rgba(236,228,216,.35);font-variant-numeric:tabular-nums}
+.side a:hover{color:#ece4d8;background:rgba(255,244,230,.05)}.side a.on{color:#ece4d8;background:rgba(255,244,230,.09)}
+.sec{margin:72px 0 18px;scroll-margin-top:32px}.sec h2{font-weight:400;font-size:26px;letter-spacing:-.02em;margin:8px 0 4px}.sec>p{margin:0;color:rgba(236,228,216,.6)}
+.intro{display:grid;grid-template-columns:1.6fr 1fr;gap:40px;align-items:end;margin-top:14px}.intro p{margin:0}.intro .big{font-size:34px;line-height:1.2;letter-spacing:-.02em;color:#ece4d8}.intro .sm{font-size:15px;line-height:1.55;color:rgba(236,228,216,.6);max-width:24em}
+.bento{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{position:relative;background:#1f1712;border-radius:26px;padding:24px 26px 20px;display:flex;flex-direction:column;min-height:400px}
+.tile h3{font-weight:400;font-size:22px;letter-spacing:-.01em;margin:0}
+.tile p{margin:6px 0 0;color:rgba(236,228,216,.6);max-width:30em}
+.tile svg{display:block;width:100%;height:auto;margin:auto 0;user-select:none;-webkit-user-select:none;touch-action:none}
+.tile .for{color:rgba(236,228,216,.45);font-size:12px;text-decoration:none;align-self:flex-start}.tile .for:hover{color:#ece4d8}
+.tile .hint{position:absolute;right:26px;bottom:20px;font-size:11px;color:rgba(236,228,216,.3)}
+@media(max-width:1000px){body{padding-left:0}.side{display:none}.w{width:94vw}.bento{grid-template-columns:1fr}.intro{grid-template-columns:1fr}}
+.hero{position:relative;background:#1f1712;border-radius:36px;margin-top:22px;overflow:hidden}.hero svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}.hero .hint{position:absolute;right:28px;bottom:20px;font-size:11px;color:rgba(236,228,216,.3)}
+.refs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:36px}.ref{background:#1f1712;border-radius:22px;padding:20px 20px 18px;display:flex;flex-direction:column;gap:8px;text-decoration:none;color:#ece4d8;transition:background .15s}.ref:hover{background:#2a2019}.ref b{font-weight:400;font-size:18px}.ref em{font-style:normal;color:rgba(236,228,216,.62);font-size:13.5px}.ref i{font-style:normal;margin-top:auto;padding-top:10px;font-size:12.5px;color:#ece4d8}
+@media(max-width:1000px){.refs{grid-template-columns:1fr 1fr}}
+.txt .mini{display:block;width:100%;height:auto;margin-top:6px;background:#1a130f;border-radius:16px;user-select:none;-webkit-user-select:none;touch-action:none}
+.txt .link{font-size:12.5px;color:#ece4d8;text-decoration:none;align-self:flex-start;background:rgba(236,228,216,.1);padding:7px 12px;border-radius:99px;margin-top:4px}.txt .link:hover{background:rgba(236,228,216,.18)}
+.one{background:#1f1712;border-radius:22px;padding:24px 26px 26px;margin-bottom:8px;scroll-margin-top:24px}.one .oh{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}.one .oh h2{font-weight:400;font-size:20px;margin:0;flex:1}.one .oh .cap{flex-basis:100%}.oc{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:22px}.oc b{font-weight:500;display:block;margin-bottom:8px}.oc p{margin:0;color:rgba(236,228,216,.72);line-height:1.65}.oc .no p,.oc .no b{color:rgba(236,228,216,.45)}.oc i{font-style:normal;color:#ece4d8}.one .link{font-size:12.5px;color:#ece4d8;text-decoration:none;background:rgba(236,228,216,.1);padding:7px 12px;border-radius:99px}.one .link.big{display:inline-block;margin-top:24px;font-size:14px;padding:12px 20px;background:#ece4d8;color:#1d1912}.one .link.big:hover{background:#fff}.one .link:hover{background:rgba(236,228,216,.18)}
+@media(max-width:1000px){.oc{grid-template-columns:1fr 1fr}}
+.demo iframe.fixed{position:absolute;left:0;top:0;width:1400px!important;height:900px!important;min-height:0!important;transform-origin:0 0}
+.txt .spec{display:grid;grid-template-columns:96px 1fr;gap:6px 12px;margin:4px 0 0;padding:14px 0 0;border-top:1px solid rgba(236,228,216,.08);font-size:12.5px}.txt .spec dt{color:rgba(236,228,216,.45)}.txt .spec dd{margin:0;color:#ece4d8;font-variant-numeric:tabular-nums}
+.crop{min-height:460px;padding:0}.crop .clip{position:absolute;overflow:hidden;border-radius:14px}.crop iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;min-height:0!important}
+</style><style>#exploring,#exploring~*:not(script){display:none!important}</style><script>if(/[?&]embed/.test(location.search))document.documentElement.classList.add("emb")</script><style>.emb body{padding-left:0!important}.emb .side{display:none!important}.emb .w{width:calc(100% - 72px)!important;padding-top:40px}</style></head><body><nav class="side" id="side">
+ <div class="nb">Foam<span>Design system</span></div>
+ <a href="#top">Overview</a>
+ <a href="#material">Material</a>
+ <a href="#foam">How foam behaves</a>
+ <div class="ng">Rules</div>
+ <a href="#r01"><i>01</i>Shared walls</a>
+ <a href="#r02"><i>02</i>Make room</a>
+ <a href="#r02b"><i>02b</i>Buttons · hover</a>
+ <a href="#r03"><i>03</i>Still at rest</a>
+ <a href="#r04"><i>04</i>Appear · Blow</a>
+ <a href="#r05"><i>05</i>Leave · Pop, Shrink</a>
+</nav>
+<div class="w" id="top">
+<div class="cap">Foam design system</div>
+<h1>Foam → rule → where it shows up</h1>
+<div class="hero"><svg id="hero" viewBox="0 0 1200 560"></svg><span class="hint">move through it · click to pop</span></div>
+
+<div class="sec" id="material"><div class="cap">00 · Material</div>
+<div class="intro">
+ <p class="big">Material Design is built on paper.<br>This system is built on foam.</p>
+ <p class="sm">We don’t draw foam. We take what it does and make each behaviour a rule. The idea is borrowed; the sources are below.</p>
+</div>
+<div class="refs">
+ <a class="ref" href="https://m3.material.io/foundations" target="_blank"><span class="cap">Google · 2014</span><b>Material Design</b><em>“Material is the metaphor.” Interface surfaces behave like paper and ink.</em><i>We borrow: one physical material as the source of every rule.</i></a>
+ <a class="ref" href="https://m3.material.io/styles/motion/overview" target="_blank"><span class="cap">Google · 2025</span><b>Material 3 Expressive</b><em>Motion physics: springs set by stiffness and damping replace fixed easing curves.</em><i>We borrow: springs. Ours are damped, no overshoot.</i></a>
+ <a class="ref" href="https://developer.apple.com/videos/play/wwdc2018/803/" target="_blank"><span class="cap">Apple · WWDC 2018</span><b>Designing Fluid Interfaces</b><em>A fluid interface reacts at once and can be interrupted and redirected mid-motion.</em><i>We borrow: respond within 100 ms, never block a gesture.</i></a>
+ <a class="ref" href="https://en.wikipedia.org/wiki/Plateau%27s_laws" target="_blank"><span class="cap">Joseph Plateau · 1873</span><b>Plateau’s laws</b><em>Soap films are smooth and meet in threes at 120°; other shapes are unstable.</em><i>We borrow: the physics in section 01.</i></a>
+</div>
+</div>
+
+<div class="sec" id="foam"><div class="cap">01 · How foam behaves</div><h2>The material</h2><p>Nine behaviours of real foam. Each tile is live.</p></div>
+<div class="bento">
+ <div class="tile"><h3>Round</h3><p>The film pulls every bubble into the smallest shape it can.</p><svg id="f1" viewBox="0 0 400 260"></svg><span class="hint">drag it</span><a class="for" href="#r01">Circles and capsules only</a></div>
+ <div class="tile"><h3>Share a wall</h3><p>Touching bubbles don’t overlap. They meet on one flat wall.</p><svg id="f2" viewBox="0 0 400 260"></svg><span class="hint">click to add one</span><a class="for" href="#r01">→ 01 Shared walls</a></div>
+ <div class="tile"><h3>Meet at 120°</h3><p>Three walls always meet at equal angles, however the sizes change.</p><svg id="f3" viewBox="0 0 400 260"></svg><span class="hint">hover one</span><a class="for" href="#r01">→ 01 Shared walls</a></div>
+ <div class="tile"><h3>Make room</h3><p>The air inside is kept. One grows, its neighbours give way.</p><svg id="f4" viewBox="0 0 400 260"></svg><span class="hint">hover one</span><a class="for" href="#r02">→ 02 Make room</a></div>
+ <div class="tile"><h3>Rest</h3><p>Left alone, foam doesn’t move. Touched, it settles fast.</p><svg id="f5" viewBox="0 0 400 260"></svg><span class="hint">click</span><a class="for" href="#r03">→ 03 Still at rest</a></div>
+ <div class="tile"><h3>Breathe</h3><p>A large mass swells and drains slowly; small ones stick and let go.</p><svg id="f6" viewBox="0 0 400 260"></svg><a class="for" href="#r03">→ 03 One expressive element</a></div>
+ <div class="tile"><h3>Bud</h3><p>A new bubble grows out of the surface you touch, small first.</p><svg id="f7" viewBox="0 0 400 260"></svg><span class="hint">point around it</span><a class="for" href="#r04">→ 04 Appear</a></div>
+ <div class="tile"><h3>Pop</h3><p>A bubble is gone at once. The rest close the gap.</p><svg id="f8" viewBox="0 0 400 260"></svg><span class="hint">click one</span><a class="for" href="#r05">→ 05 Leave</a></div>
+ <div class="tile"><h3>Merge</h3><p>Small bubbles empty into the big one. The big one only grows.</p><svg id="f9" viewBox="0 0 400 260"></svg><span class="hint">runs on its own · click to speed up</span><a class="for" href="https://dakotashao.github.io/adv_interface_wk11/othership/code.html" target="_blank">In use · code entry: the boxes merge into one check ↗</a></div>
+</div>
+
+<div class="sec" id="rules"><div class="cap">02 · Rules</div><h2>What we decided</h2><p>Each row: the rule on the left, the rule in our components on the right.</p></div>
+
+<div class="row" id="r01">
+ <div class="cell txt"><span class="cap">01</span><h2>Shared walls</h2><p><b>Foam</b> · bubbles that touch don’t overlap; they share one flat wall.</p><p><b>Rule</b> · things in one group touch and share walls, inside one membrane. No divider lines.</p><dl class="spec"><dt>Wall</dt><dd>3 px gap, no stroke</dd></dl><p class="use">Bars · button groups · tag groups</p><svg class="mini" id="m01" viewBox="0 0 400 260"></svg></div>
+ <div class="cell demo s2"><span class="lb">Bar · horizontal</span><iframe src="a2.html#k1r" loading="lazy"></iframe></div>
+</div>
+
+<div class="row" id="r02">
+ <div class="cell txt"><span class="cap">02</span><h2>Make room</h2><p><b>Foam</b> · volume is kept. When one bubble grows, its neighbours get smaller.</p><p><b>Rule</b> · the hovered item swells, its group gives way inside the membrane; the container itself never moves.</p><dl class="spec"><dt>Respond</dt><dd>&lt; 100 ms</dd><dt>Settle</dt><dd>400–700 ms, no overshoot</dd></dl><p class="use">Navigation · lists · menus · toolbars — chosen from three rule sets</p><svg class="mini" id="m02" viewBox="0 0 400 260"></svg></div>
+ <div class="cell demo s2"><span class="lb">Sidebar · tap « to collapse</span><iframe src="a2.html" loading="lazy"></iframe></div>
+</div>
+
+<div class="one" id="r02b">
+ <div class="oh"><span class="cap">02b · Decided</span><h2>Buttons, button sets, hover</h2></div>
+ <div class="oc">
+  <div><b>Button</b><p>Hover · swells and lightens.<br>Press · a quick shrink, then springs back. No dent.<br>Selected · solid accent fill.</p></div>
+  <div><b>Button set</b><p>Buttons in a bar share walls inside one membrane.<br>Hover one and its neighbours shrink to make room.<br>One selected per set.</p></div>
+  <div><b>Container</b><p>The bar never moves or resizes.<br>Only the bubbles inside it change.</p></div>
+  <div class="no"><b>Dropped</b><p><i>B</i> · the target shrinks away from the cursor. Real foam, but it reads as disabled.<br><i>C</i> · a dimple on press. Reads as a dark stain.</p></div>
+ </div>
+ <a class="link big" href="https://claude.ai/artifact/28tPbTeCHsJ6KySRxVppEm" target="_blank">Open the exploration — A · B · C ↗</a>
+</div>
+
+<div class="row" id="r03">
+ <div class="cell txt"><span class="cap">03</span><h2>Still at rest</h2><p><b>Foam</b> · never fully still. Left alone it keeps drifting slightly as it drains and swells.</p><p><b>Rule</b> · in our system nothing moves by itself. The one exception is an expressive component whose motion means something, like a breathing picker that swells at the pace you chose.</p><dl class="spec"><dt>Expressive</dt><dd>1 per screen, moves at the rhythm it shows</dd></dl><p class="use">Breathing picker · timers · loading heroes</p><svg class="mini" id="m03" viewBox="0 0 320 240"></svg></div>
+ <div class="cell demo s2"><span class="lb">Expressive · the breathing picker</span><iframe class="fixed" src="br.html" loading="lazy"></iframe></div>
+</div>
+
+<div class="row" id="r04">
+ <div class="cell txt"><span class="cap">04</span><h2>Appear · Blow</h2><p><b>Foam</b> · a bubble swells out of the film, pinches off and floats free.</p><p><b>Rule</b> · a tooltip blows out of what you touched: a small bubble pinches off first, then the big one, words last.</p><dl class="spec"><dt>Form</dt><dd>a small bubble + a big bubble · the small one floats 14 px above the button, clear of the bar</dd><dt>Light</dt><dd>a label · appears at once: small 40 ms, big 60 ms</dd><dt>Heavy</dt><dd>a card with one action · its own component, never a light one grown up · opens after 0.12 s, card 100 ms</dd><dt>Both</dt><dd>appear once, then travel between items · leave 300 ms after you leave</dd></dl><p class="use">Tooltips · menus · cards · new items · results</p><a class="link" href="https://claude.ai/artifact/DuT3H8E7jVmcN1KZPQnbgh" target="_blank">Open the exploration — Bud, Blow, Gather → tooltips ↗</a><svg class="mini" id="m04" viewBox="0 0 400 260"></svg></div>
+ <div class="cell demo"><span class="lb">Light tooltip · a label</span><svg id="u1" viewBox="0 0 600 340"></svg></div>
+ <div class="cell demo"><span class="lb">Heavy tooltip · a card with an action</span><svg id="u2" viewBox="0 0 600 340"></svg></div>
+</div>
+
+<div class="row" id="r05" style="grid-template-columns:380px 1fr 1fr 1fr">
+ <div class="cell txt"><span class="cap">05</span><h2>Leave · Pop or Shrink</h2><p><b>Foam</b> · a bubble bursts in an instant; its neighbours rush in, then the film tightens around what’s left.</p><p><b>Rule</b> · two ways to leave. Deleting or an error pops — gone at once. Removing, dismissing or closing shrinks back into where it came from. Either way the neighbours close the gap and the membrane follows last.</p><dl class="spec"><dt>Pop</dt><dd>delete · error · 120 ms</dd><dt>Shrink</dt><dd>remove · dismiss · close · back into its source</dd></dl><p class="use">Pop: delete, failed upload, wrong code · Shrink: remove a tag, dismiss a tooltip, close a card</p><a class="link" href="https://dakotashao.github.io/adv_interface_wk11/othership/code.html" target="_blank">Open the code flow — wrong code pops, right code merges ↗</a><svg class="mini" id="m05" viewBox="0 0 400 260"></svg><div style="display:flex;justify-content:space-around;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:rgba(236,228,216,.45);margin-top:-4px"><span>Pop · click</span><span>Shrink · click</span></div></div>
+ <div class="cell demo"><span class="lb">Delete · pop</span><svg id="x1" viewBox="0 0 400 340"></svg><span class="hint">tap × · + brings one back</span></div>
+ <div class="cell demo crop" data-src="oth/code_wrong.html" data-r="486,350,308,456" style="background:#110d0a"><span class="lb">Wrong code · pop — type any 6 digits</span><div class="clip"><iframe loading="lazy"></iframe></div></div>
+ <div class="cell demo"><span class="lb">Close · shrink</span><svg id="x3" viewBox="0 0 400 340"></svg><span class="hint">tap − · + adds one back</span></div>
+</div>
+
+
+<div class="sec" id="exploring"><div class="cap">03 · Exploring</div><h2>Containers, type, sizes</h2><p>Not decided yet. Each row shows the options on the table.</p></div>
+<div class="row" id="r06">
+ <div class="cell txt"><span class="cap">06</span><h2>Membrane &amp; nesting</h2><span class="tag2">Exploring</span><p><b>Foam</b> · a cluster is held by one film; the film follows the bubbles at a steady distance.</p><p><b>Rule</b> · every container is a membrane. Inner radius = outer radius − gap, so every edge runs parallel. No strokes, only fill.</p><p class="use">Still open: outer corner size, gaps, how content sits inside</p></div>
+ <div class="cell demo zoom"><span class="lb">Option · large containers</span><a class="open" href="c1/index.html" target="_blank">Open ↗</a><iframe src="c1/index.html" loading="lazy"></iframe></div>
+ <div class="cell demo zoom"><span class="lb">Option · nested, more content</span><a class="open" href="c2/index.html" target="_blank">Open ↗</a><iframe src="c2/index.html" loading="lazy"></iframe></div>
+</div>
+<div class="row" id="r07">
+ <div class="cell txt"><span class="cap">07</span><h2>Type &amp; air</h2><span class="tag2">Exploring</span><p><b>Foam</b> · small bubbles gather at the edges, big ones hold the middle; between clusters, open air.</p><p><b>Rule</b> · small labels sit in the corners, one large number or word per surface, wide gaps between groups. One family, few sizes.</p><p class="use">Still open: typeface (Geist · Instrument Sans · Outfit), the size scale, spacing steps</p></div>
+ <div class="cell demo zoom s2"><span class="lb">Option · scale and spacing</span><a class="open" href="t1/index.html" target="_blank">Open ↗</a><iframe src="t1/index.html" loading="lazy"></iframe></div>
+ 
+</div>
+
+<div class="row" id="r06c">
+ <div class="cell txt"><span class="cap">06c</span><h2>Corners, outside in</h2><span class="tag2">Proposed</span><p><b>Foam</b> · a film around a cluster keeps the same distance all the way round.</p><p><b>Rule</b> · whatever sits in a corner takes the corner minus the gap. Whatever floats is a capsule and stays clear of the corners.</p><dl class="spec"><dt>Ladder</dt><dd>card 72 → panel 60 → row / button capsule · × 24</dd></dl><p class="use">Cards · sheets · settings · anything nested</p></div>
+ <div class="cell demo zoom s2" style="height:520px;background:#f4f4f4"><span class="lb">The ladder</span><a class="open" href="cr/index.html" target="_blank">Open ↗</a><iframe src="cr/index.html" loading="lazy"></iframe></div>
+</div>
+
+<div class="row" id="r06b">
+ <div class="cell txt"><span class="cap">06b</span><h2>Only what you press is a bubble</h2><span class="tag2">Proposed</span><p><b>Foam</b> · foam sits only where air is; the rest of the surface stays flat liquid.</p><p><b>Rule</b> · text, numbers and dates sit straight on the container. Only things you can press get a capsule. Long lists are plain rows inside one membrane; a row’s capsule appears only when you touch it.</p><dl class="spec"><dt>Outline</dt><dd>superellipse · n 4.4 square cards (A) · n 6 tall cards (B)</dd><dt>Hero</dt><dd>one per card: a foam, one photo, or one number</dd><dt>Corners</dt><dd>tag top-left · name bottom-left · figure bottom-right</dd></dl><p class="use">Cards · settings · history · any long list</p></div>
+ <div class="cell demo zoom s2" style="height:920px;background:#f4f4f4"><span class="lb">Cards · square A, tall B, mixed</span><a class="open" href="c4/index.html" target="_blank">Open ↗</a><iframe src="c4/index.html" loading="lazy"></iframe></div>
+</div>
+<div class="row" id="r08">
+ <div class="cell txt" style="grid-row:span 2"><span class="cap">08</span><h2>Sizes</h2><span class="tag2">Proposed</span><p><b>Foam</b> · small bubbles are tight and quick; big ones are slow and soft.</p><p><b>Rule</b> · five sizes, radius always half the height. The bigger the size, the slower it settles. XL is the expressive drop target — one per screen.</p><dl class="spec"><dt>Settle</dt><dd>XS 120 · S 180 · M 260 · L 360 · XL 600 ms</dd></dl><p class="use">XS × and badges · S icon buttons, chips · M buttons, rows · L fields, main action · XL upload</p></div>
+ <div class="cell demo s2" style="background:#f4f4f4"><span class="lb" style="color:rgba(17,18,20,.5)">Ladder · press all to compare the settle</span><div id="ladder" style="height:100%;min-height:320px;display:flex;align-items:center;justify-content:center;gap:22px;padding:30px"></div></div>
+ <div class="cell demo" style="background:#151413"><span class="lb">XL · upload — one per screen</span><svg id="up" viewBox="0 0 600 520"></svg><span class="hint">tap the bubble</span></div>
+ <div class="cell demo crop" data-src="sw/checkfeel.html" data-r="40,40,360,720"><span class="lb">L · a choice you make with your thumb</span><div class="clip"><iframe loading="lazy"></iframe></div></div>
+</div>
+<div class="sec" id="otherways"><div class="cap">04 · How things appear</div><h2>Bud, and two we tried</h2><p>Bud is the default. Blow and Gather were explored and kept for special cases.</p></div>
+<div class="bento">
+ <div class="tile"><span class="tag2">Default</span><h3 style="margin-top:10px">Bud</h3><p>Grows out of the surface you touch and stays joined. For menus, cards, new items.</p><svg id="a1" viewBox="0 0 400 260"></svg><span class="hint">point around it</span><a class="for" href="#r04">→ 04 Appear</a></div>
+ <div class="tile"><span class="tag2">Tooltips</span><h3 style="margin-top:10px">Blow</h3><p>One after another, each bubble swells while still joined, pinches off and drifts away. For tooltips.</p><svg id="a2b" viewBox="0 0 400 260"></svg><span class="hint">point to steer</span></div>
+ <div class="tile"><span class="tag2">Special case</span><h3 style="margin-top:10px">Gather</h3><p>Many tiny bubbles merge into one. For many things becoming one result.</p><svg id="p3" viewBox="0 0 400 280"></svg><span class="hint">click</span></div>
+</div>
+</div>
+<script src="foam.js"></script>
+<script>
+
+{
+const INK='#ece4d8',CELL='#5a4b41',HOV='#857c72',ACC='#dce48c',ACCI='#1d1912',BAG='#30261f',SURF='#2c231d';
+const L=(a,b,t)=>a+(b-a)*t,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),ez=t=>1-Math.pow(1-cl(t,0,1),3);
+const pa=P=>P.length<3?'':'M'+P.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L')+'Z';
+const MC=document.createElement('canvas').getContext('2d');const tw=(t,s=13)=>{MC.font=`500 ${s}px IT, Helvetica, Arial`;return MC.measureText(t).width};
+const T=(x,y,s,o={})=>`<text x="${x}" y="${y}" font-size="${o.fs||13}" font-weight="${o.w||500}" fill="${o.c||INK}" fill-opacity="${o.op??1}" text-anchor="${o.a||'middle'}">${s}</text>`;
+const cap=(cx,cy,w,h)=>{const r=Math.min(h,w)/2,x=cx-w/2,y=cy-h/2;return `M${x+r} ${y}H${x+w-r}A${r} ${r} 0 0 1 ${x+w-r} ${y+h}H${x+r}A${r} ${r} 0 0 1 ${x+r} ${y}Z`};
+function mount(id,o){const sv=document.getElementById(id);if(!sv)return;const vb=sv.viewBox.baseVal,st={mx:-1,my:-1,in:false,down:false,t:0};
+ const pt=e=>{const r=sv.getBoundingClientRect();return [(e.clientX-r.left)*vb.width/r.width,(e.clientY-r.top)*vb.height/r.height]};
+ sv.addEventListener('pointermove',e=>{[st.mx,st.my]=pt(e);st.in=true});sv.addEventListener('pointerleave',()=>{st.in=false;st.down=false;st.mx=st.my=-1;o.up&&o.up(st)});
+ sv.addEventListener('pointerdown',e=>{[st.mx,st.my]=pt(e);st.down=true;e.preventDefault();o.down&&o.down(st)});window.addEventListener('pointerup',()=>{if(st.down){st.down=false;o.up&&o.up(st)}});
+ let last=performance.now();(function fr(now){const dt=Math.min(.05,(now-last)/1000);last=now;st.t+=dt;o.step&&o.step(st,dt);sv.innerHTML=o.draw(st);sv.style.cursor=o.cur?o.cur(st):'';requestAnimationFrame(fr)})(last)}
+
+/* ── 1 · Bud: a bubble grows out of the surface at the point you touch, and stays attached ── */
+{const B=[];const SY=210;
+ mount('p1',{step(st,dt){if(st.in&&st.my>SY-40&&st.my<280&&st.mx>20&&st.mx<380){const near=B.find(b=>Math.abs(b.x-st.mx)<40&&b.live);if(!near)B.push({x:st.mx,r:0,tr:26+Math.random()*14,live:true})}
+   B.forEach(b=>{const hold=Math.abs(b.x-st.mx)<60&&st.in;b.live=hold;b.r+=((hold?b.tr:0)-b.r)*(hold?.12:.25)});for(let i=B.length-1;i>=0;i--)if(!B[i].live&&B[i].r<.6)B.splice(i,1)},
+  draw(st){let o=`<rect x="0" y="${SY}" width="400" height="${280-SY}" fill="${SURF}"/>`;
+   /* the bud sits on the surface: its lower part is cut by the shared flat wall */
+   B.forEach(b=>{const r=b.r,cy=SY-r*.72;if(r<.5)return;o+=`<clipPath id="bc${Math.round(b.x)}"><rect x="0" y="0" width="400" height="${SY-1.5}"/></clipPath><circle clip-path="url(#bc${Math.round(b.x)})" cx="${b.x}" cy="${cy}" r="${r}" fill="${CELL}"/>`});
+   return o+T(200,250,'surface',{fs:10.5,op:.35,w:400})},cur:st=>st.my>170?'crosshair':''});}
+
+/* ── 2 · Blow: hold to inflate out of the ring, let go and it pinches off ── */
+{const RX=90,RY=140,RH=44;let s={r:0,x:RX,held:false,free:null};
+ mount('p2',{down(st){if(Math.hypot(st.mx-RX,st.my-RY)<70&&!s.free){s.held=true}},up(){if(s.held){s.held=false;if(s.r>14)s.free={x:s.x,y:RY,r:s.r,vx:1.2,vy:-.25,w:0,t:0};s.r=0}},
+  step(st,dt){if(s.held)s.r=Math.min(58,s.r+dt*34);s.x=RX+s.r*.92;
+   if(s.free){const f=s.free;f.t+=dt;f.x+=f.vx;f.y+=f.vy;f.vx*=.992;f.vy*=.99;f.w=Math.sin(f.t*9)*Math.exp(-f.t*3);if(f.x-f.r>420||f.t>6)s.free=null}},
+  draw(st){let o='';
+   if(s.r>1){/* film from the ring's rim to the growing bubble: the neck */const r=s.r,cx=s.x,ty=Math.min(RH/2,r*.9);o+=`<path d="M${RX} ${RY-ty}L${cx} ${RY-r}A${r} ${r} 0 0 1 ${cx} ${RY+r}L${RX} ${RY+ty}Z" fill="#4b3e36"/><circle cx="${cx}" cy="${RY}" r="${r}" fill="#4b3e36"/>`}
+   if(s.free){const f=s.free;o+=`<ellipse cx="${f.x}" cy="${f.y}" rx="${f.r*(1+.06*f.w)}" ry="${f.r*(1-.06*f.w)}" fill="#4b3e36"/>`}
+   o+=`<ellipse cx="${RX}" cy="${RY}" rx="9" ry="${RH/2+6}" fill="none" stroke="#ece4d8" stroke-opacity=".35" stroke-width="3"/>`;
+   return o},cur:st=>Math.hypot(st.mx-RX,st.my-RY)<70?'pointer':''});}
+
+/* ── 3 · Gather: a spray of small bubbles, touching ones merge until one remains ── */
+{let P=[],tm=0;const spray=(x,y)=>{P=[];for(let i=0;i<14;i++){const a=Math.random()*6.28,d=Math.random()*46;P.push({x:x+Math.cos(a)*d,y:y+Math.sin(a)*d,r:0,tr:7+Math.random()*7})}tm=.5};let idle=4;
+ mount('p3',{down(st){idle=0;P=[];for(let i=0;i<14;i++){const a=Math.random()*6.28,d=Math.random()*46;P.push({x:st.mx+Math.cos(a)*d,y:st.my+Math.sin(a)*d,r:0,tr:7+Math.random()*7})}tm=.5},
+  step(st,dt){idle+=dt;if(idle>4.5){idle=0;spray(200,140)}P.forEach(p=>p.r+=(p.tr-p.r)*.25);tm-=dt;
+   /* drift together, then the first touching pair merges (area kept) */
+   if(P.length>1){const cx=P.reduce((a,p)=>a+p.x,0)/P.length,cy=P.reduce((a,p)=>a+p.y,0)/P.length;P.forEach(p=>{p.x+=(cx-p.x)*.02;p.y+=(cy-p.y)*.02});
+    if(tm<0){outer:for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j];if(Math.hypot(a.x-b.x,a.y-b.y)<a.r+b.r+2){const A=a.tr*a.tr+b.tr*b.tr,w=a.tr*a.tr/A;P.splice(j,1);a.x=a.x*w+b.x*(1-w);a.y=a.y*w+b.y*(1-w);a.tr=Math.sqrt(A);tm=.09;break outer}}}}},
+  draw(st){if(!P.length)return '';const C=P.map(p=>({x:p.x,y:p.y,r:Math.max(.5,p.r)}));let o='';C.forEach((c,i)=>o+=`<path d="${pa(cell2(C,i,2))}" fill="#4b3e36"/>`);return o},cur:()=> 'pointer'});}
+
+/* ── shared bar for the UI demos: Current rules (A) — hovered bubble swells, neighbours give a little ── */
+function bar(items,Y){const B=items.map(([l,ic])=>({l,ic,r:24,h:0}));return {B,Y,
+ step(st){const hv=this.hit(st);B.forEach((b,i)=>{b.h+=((hv===i?1:0)-b.h)*(hv===i?.35:.1)});return hv},
+ lay(){const want=B.map((b,i)=>{let r=24+8*b.h;B.forEach((o,j)=>{if(j!==i)r-=2*o.h*(Math.abs(i-j)===1?1:.35)});return r});const tot=want.reduce((a,r,i)=>a+(i?(want[i-1]+r)*.86:0),0);let x=300-tot/2;this.C=want.map((r,i)=>{if(i)x+=(want[i-1]+r)*.86;return {x,y:Y,r}});return this.C},
+ hit(st){const C=this.C||this.lay();for(let i=0;i<C.length;i++)if(Math.hypot(st.mx-C[i].x,st.my-C[i].y)<C[i].r)return i;return -1},
+ draw(hv){const C=this.lay();const pts=[];C.forEach(c=>{for(let k=0;k<28;k++){const a=k/28*6.283;pts.push([c.x+(c.r+6)*Math.cos(a),c.y+(c.r+6)*Math.sin(a)])}});
+  let o=`<path d="${hullPath(pts)}" fill="${BAG}"/>`;C.forEach((c,i)=>{o+=`<path d="${pa(cell2(C,i,2.2))}" fill="${i===hv?HOV:CELL}"/>`+ICON(B[i].ic,c.x,c.y)});return o}}}
+function hullPath(pts){pts=pts.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[],up=[];for(const p of pts){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}for(const p of pts.reverse()){while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}const h=lo.slice(0,-1).concat(up.slice(0,-1)),m=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];let d='M'+m(h[h.length-1],h[0]).join(',');for(let i=0;i<h.length;i++){const q=h[(i+1)%h.length];d+=`Q${h[i][0]},${h[i][1]} ${m(h[i],q).join(',')}`}return d}
+const IP={leaf:'M4.5 15.5C4.5 8.5 9 4.5 16 4.5c0 7-4 11-11 11zM4.5 15.5l6-6',focus:'M10 13.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM10 3.5v2M10 14.5v2M3.5 10h2M14.5 10h2',moon:'M15.5 12.2A6 6 0 0 1 7.8 4.5a6 6 0 1 0 7.7 7.7z',bolt:'M11 3.5 5.5 11h4L9 16.5l5.5-7.5h-4z',mask:'M4 7c2-2 10-2 12 0v4c0 3-3 5-6 5s-6-2-6-5zM7.5 10h1M11.5 10h1'};
+const ICON=(k,x,y)=>`<path d="${IP[k]}" transform="translate(${x-9},${y-9}) scale(.9)" fill="none" stroke="${INK}" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+/* tooltip = a small bubble + a big bubble. The small one floats 14 px above the button, clear of the bar (never touching it); the big one grows out of the small one.
+   stage 0–1: small bubble · 1–2: big bubble. Light = a label capsule. Heavy = a card, shown as a card from the start. */
+function tip(c,stage,label,card){let o='';const top=c.y-c.r,rs=5,sy=top-14-rs;
+ const a=ez(cl(stage,0,1)),k=cl(stage-1,0,1);if(a<=.01)return o;
+ o+=`<circle cx="${c.x}" cy="${sy}" r="${rs*a}" fill="${INK}"/>`;
+ if(k>.01){const W=card?card.w:tw(label)+30,H=card?card.h:34,e=ez(k),w=L(12,W,e),h=L(12,H,e),bot=sy-rs-5,cy=bot-h/2,R=card?Math.min(L(6,28,e),h/2):h/2;
+  const x=c.x-w/2,y=cy-h/2;o+=`<path d="M${x+R} ${y}H${x+w-R}A${R} ${R} 0 0 1 ${x+w} ${y+R}V${y+h-R}A${R} ${R} 0 0 1 ${x+w-R} ${y+h}H${x+R}A${R} ${R} 0 0 1 ${x} ${y+h-R}V${y+R}A${R} ${R} 0 0 1 ${x+R} ${y}Z" fill="${INK}"/>`;
+  const t=cl((k-.6)/.4,0,1);if(t>0){if(!card)o+=T(c.x,cy+4.5,label,{c:ACCI,op:t});
+   else{const x0=c.x-W/2+20,y0=cy-H/2;o+=T(x0,y0+30,card.sub,{fs:11.5,w:400,c:ACCI,op:.6*t,a:'start'})+T(x0,y0+54,card.title,{fs:17,c:ACCI,op:t,a:'start'});
+    const bw=W-28,bh=40,byy=y0+H-14-bh;o+=`<path d="${cap(c.x,byy+bh/2,bw,bh)}" fill="${ACC}" fill-opacity="${t}"/>`+T(c.x,byy+bh/2+5,card.act,{c:ACCI,op:t})}}}
+ return o}
+
+/* one tip per bar. it appears once; moving to another item it travels there instead of appearing again; it leaves 300 ms after you leave the bar.
+   light: appears at once (small 40 ms, big 60 ms). heavy: waits 0.12 s so passing over doesn't open it, then small 40 ms, card 100 ms. */
+function tipCtl(br,cards){const heavy=!!cards,T={i:-1,x:0,top:0,stage:0,grace:0,wait:0};const D1=.04,D2=heavy?.1:.06;return {
+ step(st,dt){let hv=br.step(st);const C=br.C||br.lay();
+  if(hv<0&&heavy&&T.stage>1.5&&T.i>=0){const c=C[T.i],K=cards[T.i],cy=c.y-c.r-24-K.h/2;if(Math.abs(st.mx-T.x)<K.w/2&&st.my>cy-K.h/2&&st.my<c.y)hv=T.i}
+  if(hv>=0){T.grace=0;if(T.stage<.05){if(T.i!==hv){T.i=hv;T.wait=0}T.x=C[hv].x;T.top=C[hv].y-C[hv].r;T.wait+=dt}else T.i=hv;
+   if(!heavy||T.stage>0||T.wait>.12)T.stage=Math.min(2,T.stage+dt/(T.stage<1?D1:D2))}
+  else{T.grace+=dt;T.wait=0;if(T.grace>.3)T.stage=Math.max(0,T.stage-dt/.08)}
+  if(T.i>=0){const c=C[T.i];T.x+=(c.x-T.x)*.28;T.top+=((c.y-c.r)-T.top)*.28}return hv},
+ draw(){if(T.i<0||T.stage<=.01)return '';const c=br.C[T.i];return tip({x:T.x,y:T.top+c.r,r:c.r},T.stage,br.B[T.i].l,cards?cards[T.i]:null)}}}
+
+/* ── UI 1 · plain tooltip: label only, travels between items ── */
+{const br=bar([['Calm down','leaf'],['Focus','focus'],['Fall asleep','moon'],['Energize','bolt']],250),tc=tipCtl(br,null);
+ mount('u1',{step(st,dt){tc.step(st,dt)},draw(st){const hv=br.hit(st);return br.draw(hv)+tc.draw()},cur:st=>br.hit(st)>=0?'pointer':''});}
+
+/* ── UI 2 · rich tooltip: the same capsule, and if you stay 0.4 s it inflates into a card you can use ── */
+{const br=bar([['Calm down','leaf'],['Evening mask','mask'],['Fall asleep','moon']],270);
+ const CARDS=[{w:260,h:150,sub:'Now · 6 breaths a minute',title:'Calm down, 3 min',act:'Start'},{w:280,h:150,sub:'Thu · 9:30 pm · 10 min',title:'Rhassoul clay mask',act:'Add to tonight'},{w:260,h:150,sub:'Tonight · 10:30 pm',title:'Fall asleep, 9 min',act:'Set reminder'}];
+ const tc=tipCtl(br,CARDS);
+ mount('u2',{step(st,dt){tc.step(st,dt)},draw(st){const hv=br.hit(st);return br.draw(hv)+tc.draw()},cur:st=>br.hit(st)>=0?'pointer':''});}
+}
+
+{
+const INK='#ece4d8',CELL='#5a4b41',BAG='#30261f',HOV='#857c72';
+const MC=document.createElement('canvas').getContext('2d');const tw=(t,sz=13)=>{MC.font=`500 ${sz}px IT, Helvetica, Arial`;return MC.measureText(t).width};
+const T=(x,y,s,o={})=>`<text x="${x}" y="${y}" font-size="${o.fs||13}" font-weight="${o.w||500}" fill="${o.c||INK}" fill-opacity="${o.op??1}" text-anchor="${o.a||'middle'}">${s}</text>`;
+const cap=(cx,cy,w,h)=>{const r=Math.min(h,w)/2,x=cx-w/2,y=cy-h/2;return `M${x+r} ${y}H${x+w-r}A${r} ${r} 0 0 1 ${x+w-r} ${y+h}H${x+r}A${r} ${r} 0 0 1 ${x+r} ${y}Z`};
+const pa=P=>P.length<3?'':'M'+P.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L')+'Z';
+function hullD(C,pad){const pts=[];C.forEach(c=>{for(let k=0;k<28;k++){const a=k/28*6.283;pts.push([c.x+(c.r+pad)*Math.cos(a),c.y+(c.r+pad)*Math.sin(a)])}});return hullPath(pts)}
+function mount2(id,o){const sv=document.getElementById(id);if(!sv)return;const vb=sv.viewBox.baseVal,st={mx:-1,my:-1,in:false};
+ const pt=e=>{const r=sv.getBoundingClientRect(),s=Math.max(vb.width/r.width,vb.height/r.height),ox=(r.width*s-vb.width)/2,oy=(r.height*s-vb.height)/2;return [(e.clientX-r.left)*s-ox,(e.clientY-r.top)*s-oy]};
+ sv.addEventListener('pointermove',e=>{[st.mx,st.my]=pt(e);st.in=true});sv.addEventListener('pointerleave',()=>{st.in=false;st.mx=st.my=-1});
+ sv.addEventListener('pointerdown',e=>{[st.mx,st.my]=pt(e);e.preventDefault();o.down&&o.down(st)});
+ (function fr(){o.step&&o.step(st);sv.innerHTML=o.draw(st);sv.style.cursor=o.cur?o.cur(st):'';requestAnimationFrame(fr)})()}
+/* relax: push apart bubbles that overlap more than "share a wall" allows */
+function settle(B,o){for(let it=0;it<3;it++){for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],b=B[j];let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.01;const t=(a.r+b.r)*.86;if(d<t){const m=(t-d)/d*.5;a.x-=dx*m;a.y-=dy*m;b.x+=dx*m;b.y+=dy*m}}
+ B.forEach(b=>{if(o.floor!=null)b.y=Math.min(b.y,o.floor-b.r*.9);if(o.cx!=null){b.x+=(o.cx-b.x)*o.g;b.y+=(o.cy-b.y)*o.g}b.x=Math.max(b.r,Math.min(400-b.r,b.x))})}}
+
+/* 01 real · drop bubbles into a heap; they share flat walls */
+{const B=[];for(let i=0;i<7;i++)B.push({x:120+i*26,y:200,r:18+Math.random()*16});
+ mount2('r1',{down(st){if(B.length>22)B.shift();B.push({x:st.mx,y:st.my,r:12+Math.random()*20,vy:0})},
+  step(){B.forEach(b=>{b.vy=(b.vy||0)+.35;b.y+=b.vy;b.vy*=.6});settle(B,{floor:290,cx:200,cy:240,g:.004})},
+  draw(){let o='';B.forEach((b,i)=>o+=`<path d="${pa(cell2(B,i,2.2))}" fill="${CELL}"/>`);return o},cur:()=> 'pointer'});}
+
+/* 02 real · a row in a tube of fixed length: one grows, the rest shrink */
+{const N=5,R=[30,30,30,30,30],H=[0,0,0,0,0];let C=[];
+ mount2('r2',{step(st){let hv=-1;C.forEach((c,i)=>{if(Math.hypot(st.mx-c.x,st.my-c.y)<c.r)hv=i});H.forEach((h,i)=>H[i]+=((hv===i?1:0)-h)*(hv===i?.3:.08));
+   const want=H.map(h=>30+16*h),tot=want.reduce((a,b)=>a+b,0),k=150/tot,rs=want.map(w=>w*k);let span=0;for(let i=1;i<rs.length;i++)span+=(rs[i-1]+rs[i])*.86;let x=200-span/2;const nc=[];rs.forEach((r,i)=>{if(i)x+=(rs[i-1]+r)*.86;nc.push({x,y:150,r})});C=nc},
+  draw(){let o=`<path d="${hullD(C,7)}" fill="${BAG}"/>`;C.forEach((c,i)=>o+=`<path d="${pa(cell2(C,i,2.2))}" fill="${CELL}"/>`);return o}});}
+
+/* 03 real · a still cluster: nothing moves unless touched */
+{const B=[[160,140,40],[228,128,34],[196,196,30],[130,200,26],[262,188,28],[200,82,24]].map(([x,y,r])=>({x,y,r,r0:r,h:0}));
+ mount2('r3',{step(st){B.forEach(b=>{const on=Math.hypot(st.mx-b.x,st.my-b.y)<b.r;b.h+=((on?1:0)-b.h)*(on?.3:.08);b.r=b.r0*(1+.15*b.h)})},
+  draw(){let o='';B.forEach((b,i)=>o+=`<path d="${pa(cell2(B,i,2.2))}" fill="${b.h>.05?HOV:CELL}"/>`);return o}});}
+
+/* 05 real · click a bubble: it pops at once, neighbours rush in, film tightens last */
+{let B=[],F=[];const reset=()=>{B=[[160,150,34],[222,140,30],[196,198,26],[132,200,24],[262,196,26],[200,96,24],[262,104,20],[146,96,20]].map(([x,y,r])=>({x,y,r,tr:r,pop:0}))};reset();let film=null;
+ mount2('r5',{down(st){const i=B.findIndex(b=>!b.pop&&Math.hypot(st.mx-b.x,st.my-b.y)<b.r);if(i>=0)B[i].pop=1;else if(B.filter(b=>!b.pop).length<3)reset()},
+  step(){B.forEach(b=>{if(b.pop){b.r*=.55;}});B=B.filter(b=>!b.pop||b.r>.6);
+   /* neighbours close in quickly */B.forEach(b=>{b.x+=(200-b.x)*.03;b.y+=(150-b.y)*.03});settle(B,{});
+   const tgt=B.map(b=>({x:b.x,y:b.y,r:b.r}));if(!film)film=tgt.map(t=>({...t}));
+   /* the film follows slower */film=tgt.map((t,i)=>{const f=film[i]||t;return {x:f.x+(t.x-f.x)*.06,y:f.y+(t.y-f.y)*.06,r:f.r+(t.r-f.r)*.06}})},
+  draw(){let o=film&&film.length?`<path d="${hullD(film,8)}" fill="${BAG}"/>`:'';B.forEach((b,i)=>o+=`<path d="${pa(cell2(B,i,2.2))}" fill="${CELL}"/>`);if(B.length<3)o+=T(200,272,'click to refill',{fs:11,w:400,op:.4});return o},cur:()=> 'pointer'});}
+
+/* 05 UI · a tag group: × pops one, neighbours slide in, the membrane tightens after, left edge pinned */
+{const all=['Calendula','Aloe','Jojoba','Squalane','Green clay'];let items=all.map(t=>({t,w:0,tw:tw(t)+56,h:0,pop:0}));items.forEach(it=>it.w=it.tw);let memW=0,hov=-1,geo=[],plus=null;
+ const X0=40,Y=150,H=44;
+ mount2('u5',{down(st){if(plus&&Math.hypot(st.mx-plus.x,st.my-plus.y)<22){const have=items.map(i=>i.t);const t=all.find(a=>!have.includes(a));if(t)items.push({t,w:0,tw:tw(t)+56,h:0,pop:0});return}
+   const i=geo.findIndex(g=>st.mx>=g[0]&&st.mx<=g[1]&&Math.abs(st.my-Y)<H/2);if(i>=0&&st.mx>geo[i][1]-34)items[i].pop=1},
+  step(st){hov=geo.findIndex(g=>st.mx>=g[0]&&st.mx<=g[1]&&Math.abs(st.my-Y)<H/2);
+   items.forEach((it,i)=>{if(it.pop){it.w+=(0-it.w)*.45}else{it.w+=(it.tw-it.w)*.14};it.h+=((hov===i&&!it.pop?1:0)-it.h)*(hov===i?.35:.1)});items=items.filter(it=>!it.pop||it.w>1)},
+  draw(st){let x=X0,o='';geo=[];const pills=[];items.forEach(it=>{const w=it.w;geo.push([x,x+w]);pills.push({x,w,it});x+=w+4});
+   const full=x-X0+ (items.length<all.length?44:0);memW+=(full-memW)*.06; // membrane follows last, slowly
+   o+=`<path d="${cap(X0-6+(memW+8)/2,Y,memW+8,H+12)}" fill="${BAG}"/>`;
+   pills.forEach(({x,w,it})=>{if(w<2)return;const s=it.pop?Math.max(.2,w/it.tw):1;o+=`<path d="${cap(x+w/2,Y,w,H*s)}" fill="${it.h>.05?HOV:CELL}"/>`;if(w>it.tw*.7&&!it.pop){o+=T(x+18,Y+5,it.t,{a:'start',op:Math.min(1,(w/it.tw-.7)/.3)});o+=`<path d="M${x+w-26} ${Y-4}l8 8M${x+w-18} ${Y-4}l-8 8" stroke="${INK}" stroke-opacity="${.35+.5*it.h}" stroke-width="1.4" stroke-linecap="round"/>`}});
+   plus=items.length<all.length?{x:x+18,y:Y}:null;if(plus)o+=`<circle cx="${plus.x}" cy="${Y}" r="19" fill="${CELL}"/><path d="M${plus.x-6} ${Y}h12M${plus.x} ${Y-6}v12" stroke="${INK}" stroke-width="1.5" stroke-linecap="round"/>`;
+   return o},cur:st=>geo.some(g=>st.mx>=g[0]&&st.mx<=g[1]&&Math.abs(st.my-Y)<H/2)||(plus&&Math.hypot(st.mx-plus.x,st.my-plus.y)<22)?'pointer':''});}
+
+/* 06 real · a cluster held by one film, the film keeps a steady distance */
+{const B=[[170,150,38],[236,140,30],[204,206,28],[136,206,24],[266,200,24],[214,86,24]].map(([x,y,r])=>({x,y,r,r0:r,h:0}));
+ mount2('r6',{step(st){B.forEach(b=>{const on=Math.hypot(st.mx-b.x,st.my-b.y)<b.r;b.h+=((on?1:0)-b.h)*(on?.3:.08);b.r=b.r0*(1+.2*b.h)});settle(B,{cx:200,cy:150,g:.01})},
+  draw(){let o=`<path d="${hullD(B,10)}" fill="${BAG}"/>`;B.forEach((b,i)=>o+=`<path d="${pa(cell2(B,i,2.2))}" fill="${CELL}"/>`);return o}});}
+/* 07 real · small bubbles gather at the edge, one big one holds the middle, air between clusters */
+{const big={x:150,y:160,r:70};const sm=[];for(let i=0;i<9;i++)sm.push({x:300+Math.cos(i)*30,y:70+Math.sin(i*1.7)*24,r:6+Math.random()*7});
+ mount2('r7',{step(){settle(sm,{cx:318,cy:72,g:.02})},draw(){let o=`<circle cx="${big.x}" cy="${big.y}" r="${big.r}" fill="${CELL}"/>`;sm.forEach((b,i)=>o+=`<path d="${pa(cell2(sm,i,1.6))}" fill="${CELL}"/>`);return o}});}
+
+/* 06b real · flat liquid, foam only in one place */
+{const B=[[200,206,22],[226,200,16],[178,212,14],[214,186,12],[240,214,11],[192,190,10]].map(([x,y,r])=>({x,y,r}));
+ mount2('r6b',{draw(){let o=`<rect x="0" y="214" width="400" height="86" fill="#2c231d"/>`;B.forEach((b,i)=>o+=`<path d="${pa(cell2(B,i,1.8))}" fill="${CELL}"/>`);return o}});}
+/* 08 real · press: small ones spring back fast, big ones slowly */
+{const B=[{x:60,r:10},{x:110,r:16},{x:180,r:26},{x:268,r:36},{x:340,r:22}].map(b=>({...b,y:150,p:0,dn:false}));
+ mount2('r8',{down(st){B.forEach(b=>{if(Math.hypot(st.mx-b.x,st.my-b.y)<b.r+6){b.dn=true;setTimeout(()=>b.dn=false,160)}})},
+  step(){B.forEach(b=>{const k=b.dn?.5:Math.max(.04,.4/(b.r/10));b.p+=((b.dn?1:0)-b.p)*k})},
+  draw(){let o='';B.forEach(b=>o+=`<circle cx="${b.x}" cy="${b.y}" r="${b.r*(1-.15*b.p)}" fill="${CELL}"/>`);return o},cur:()=> 'pointer'});}
+/* 08 UI · the ladder: radius = height / 2; bigger settles slower */
+{const L=document.getElementById('ladder');const S=[['XS',24,'×',.12],['S',36,'+',.18],['M',52,'Add to bottle',.26],['L',64,'Mix my bottle',.36]];
+ L.innerHTML=S.map(([n,h,t,d])=>`<div style="display:flex;flex-direction:column;align-items:center;gap:12px"><button class="lad" data-d="${d}" style="height:${h}px;min-width:${h}px;padding:0 ${t.length>1?h/2:0}px;border-radius:${h/2}px;border:0;background:#111214;color:#fff;font:500 ${Math.round(11+h/12)}px IT,Helvetica,Arial;cursor:pointer;transition:transform ${d}s cubic-bezier(.2,1,.3,1),filter .1s">${t}</button><span style="font-size:10px;letter-spacing:.12em;color:rgba(17,18,20,.5);text-align:center;line-height:1.6">${n} · ${h}<br>${Math.round(d*1000)} ms</span></div>`).join('')+
+ `<div style="display:flex;flex-direction:column;align-items:center;gap:12px"><button class="lad" data-d=".6" style="width:150px;height:150px;border-radius:75px;border:0;background:#e4e4e4;color:#111214;font:400 13px IT,Helvetica,Arial;cursor:pointer;transition:transform .6s cubic-bezier(.2,1,.3,1)">Drop photos</button><span style="font-size:10px;letter-spacing:.12em;color:rgba(17,18,20,.5);text-align:center;line-height:1.6">XL · drop target<br>600 ms</span></div>`;
+ const pa=document.createElement('button');pa.textContent='Press all';pa.style.cssText='position:absolute;right:14px;top:12px;border:0;border-radius:99px;padding:7px 14px;background:#111214;color:#fff;font:500 12px IT,Helvetica,Arial;cursor:pointer;z-index:3';L.parentElement.appendChild(pa);pa.onclick=()=>{const bs=[...L.querySelectorAll('.lad')];bs.forEach(b=>{b.style.transitionDuration='.06s';b.style.transform='scale(.92)'});setTimeout(()=>bs.forEach(b=>{b.style.transitionDuration=b.dataset.d+'s';b.style.transform=''}),180)};
+ L.querySelectorAll('.lad').forEach(b=>{b.addEventListener('pointerdown',()=>{b.style.transitionDuration='.06s';b.style.transform='scale(.92)'});const up=()=>{b.style.transitionDuration=b.dataset.d+'s';b.style.transform=''};b.addEventListener('pointerup',up);b.addEventListener('pointerleave',up);b.addEventListener('pointerenter',()=>b.style.filter='brightness(1.3)');b.addEventListener('pointerleave',()=>b.style.filter='')});}
+}
+</script><script>
+/* ── The material: nine foam behaviours, one colour ── */
+{
+const C0=[75,62,54],C1=[104,89,79],INK='#ece4d8';
+const col=h=>`rgb(${C0.map((c,i)=>Math.round(c+(C1[i]-c)*Math.max(0,Math.min(1,h)))).join(',')})`;
+const L=(a,b,t)=>a+(b-a)*t;
+function fm(id,o){const sv=document.getElementById(id);if(!sv)return;const vb=sv.viewBox.baseVal,st={mx:-999,my:-999,in:false,down:false,t:0};
+ const pt=e=>{const r=sv.getBoundingClientRect();return [(e.clientX-r.left)*vb.width/r.width,(e.clientY-r.top)*vb.height/r.height]};
+ sv.addEventListener('pointermove',e=>{[st.mx,st.my]=pt(e);st.in=true});
+ sv.addEventListener('pointerleave',()=>{if(!st.down){st.in=false;st.mx=st.my=-999}});
+ sv.addEventListener('pointerdown',e=>{[st.mx,st.my]=pt(e);st.down=true;try{sv.setPointerCapture(e.pointerId)}catch(_){};o.down&&o.down(st)});
+ sv.addEventListener('pointerup',()=>{st.down=false;o.up&&o.up(st)});
+ sv.style.cursor=o.cur||'';
+ let last=performance.now();(function fr(now){const dt=Math.min(.05,(now-last)/1000);last=now;st.t+=dt;o.step&&o.step(st,dt);sv.innerHTML=o.draw(st);requestAnimationFrame(fr)})(last)}
+function pack(B,cx,cy,g=.02,ov=.86){B.forEach(b=>{if(b.pin)return;b.x+=(cx-b.x)*g;b.y+=(cy-b.y)*g});
+ for(let k=0;k<3;k++)for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],c=B[j];const dx=c.x-a.x,dy=c.y-a.y,d=Math.hypot(dx,dy)||.01,t=(a.r+c.r)*ov;
+  if(d<t){const wa=a.pin?0:1,wc=c.pin?0:1,s=(wa+wc)||1,m=(t-d)/d/s;a.x-=dx*m*wa;a.y-=dy*m*wa;c.x+=dx*m*wc;c.y+=dy*m*wc}}}
+const cells=(B,g=4)=>B.map((b,i)=>b.r>.5?`<path d="${pth(cell2(B,i,g))}" fill="${col(b.h||0)}"/>`:'').join('');
+const hit=(B,st)=>B.findIndex(b=>Math.hypot(st.mx-b.x,st.my-b.y)<b.r);
+const hover=(B,st)=>{const i=st.in?hit(B,st):-1;B.forEach((b,j)=>b.h=L(b.h||0,j===i?1:0,j===i?.3:.1));return i};
+
+/* 1 · Round: stretch it, the film pulls it back */
+{const b={x:200,y:130,r:62,s:1,vs:0,a:0};
+ fm('f1',{cur:'grab',step(st){if(st.down){const dx=st.mx-b.x,dy=st.my-b.y,d=Math.hypot(dx,dy);b.a=Math.atan2(dy,dx);const ts=1+Math.min(.55,Math.max(0,d-20)/220);b.s=L(b.s,ts,.25);b.vs=0}
+   else{b.vs=(b.vs+(1-b.s)*.12)*.74;b.s+=b.vs}},
+  draw(){return `<ellipse cx="${b.x}" cy="${b.y}" rx="${b.r*b.s}" ry="${b.r/b.s}" transform="rotate(${b.a*180/Math.PI} ${b.x} ${b.y})" fill="${col(0)}"/>`}});}
+
+/* 2 · Share a wall: drop bubbles, they pack and meet on flat walls */
+function T2(id){const B=[56,42,44,36,30].map((r,i)=>({x:200+Math.cos(i*1.3)*60,y:130+Math.sin(i*1.3)*50,r:0,tr:r}));
+ fm(id,{cur:'copy',down(st){if(B.length>10)B.shift();B.push({x:st.mx,y:st.my,r:0,tr:18+Math.random()*22})},
+  step(st){B.forEach(b=>b.r=L(b.r,b.tr,.15));hover(B,st);pack(B,200,130,.02,.86)},draw(){return cells(B)}});}
+T2('f2');T2('m01');
+
+/* 3 · 120°: three walls meet at equal angles */
+{const B=[[62,150,100],[56,250,105],[50,200,185]].map(([r,x,y])=>({x,y,r,r0:r}));
+ fm('f3',{step(st){const i=hover(B,st);B.forEach((b,j)=>b.r=L(b.r,b.r0*(j===i?1.28:1),.15));pack(B,200,135,.02,.78)},
+  draw(){const [a,b,c]=B,k=q=>q.x*q.x+q.y*q.y-q.r*q.r,A1=2*(b.x-a.x),B1=2*(b.y-a.y),C1=k(b)-k(a),A2=2*(c.x-a.x),B2=2*(c.y-a.y),C2=k(c)-k(a),D=A1*B2-A2*B1;
+   let o=cells(B);if(Math.abs(D)>1){const px=(C1*B2-C2*B1)/D,py=(A1*C2-A2*C1)/D;B.forEach(q=>{const dx=q.x-px,dy=q.y-py,d=Math.hypot(dx,dy)||1;o+=`<text x="${(px+dx/d*36).toFixed(1)}" y="${(py+dy/d*36+4).toFixed(1)}" font-size="10" fill="${INK}" fill-opacity=".4" text-anchor="middle">120°</text>`})}
+   return o}});}
+
+/* 4 · Make room: the air inside is kept */
+function T4(id){const R0=46,A=3*R0*R0,B=[0,1,2].map(i=>({x:120+i*80,y:130,r:R0}));
+ fm(id,{step(st){const i=st.in?hit(B,st):-1;B.forEach((b,j)=>{const tr=i<0?R0:j===i?62:Math.sqrt((A-62*62)/2);b.r=L(b.r,tr,.18);b.h=L(b.h||0,j===i?1:0,.2)});
+   const w=B.reduce((s,b)=>s+b.r*2*.9,0)-(B[0].r+B[2].r)*.9;let x=200-w/2;B.forEach((b,j)=>{if(j)x+=(B[j-1].r+b.r)*.9;b.x=x})},draw(){return cells(B)}});}
+T4('f4');T4('m02');
+
+/* 5 · Rest: nothing moves until touched; a touch dies out fast */
+function T5(id){const B=[50,40,38,34,30,28,24].map((r,i)=>({x:200+Math.cos(i*2.4)*i*14,y:130+Math.sin(i*2.4)*i*12,r,r0:r}));for(let k=0;k<400;k++)pack(B,200,130,.03,.86);
+ B.forEach(b=>{b.x0=b.x;b.y0=b.y});let hitAt=null;
+ fm(id,{down(st){hitAt={x:st.mx,y:st.my,t:0}},step(st,dt){if(hitAt)hitAt.t+=dt;
+   B.forEach(b=>{if(!hitAt){b.x=b.x0;b.y=b.y0;b.r=b.r0;return}const dx=b.x0-hitAt.x,dy=b.y0-hitAt.y,d=Math.hypot(dx,dy)||1,t=Math.max(0,hitAt.t-d/900),w=Math.exp(-t*9)*Math.sin(t*34)*Math.exp(-d/140)*(t>0);
+    b.x=b.x0+dx/d*w*7;b.y=b.y0+dy/d*w*7;b.r=b.r0*(1-w*.05)});if(hitAt&&hitAt.t>1.2)hitAt=null},draw(){return cells(B)}});}
+T5('f5');
+
+/* 6 · Breathe: a large mass swells at 6 breaths a minute; small ones stick and let go */
+{const big={x:190,y:130,r:62,pin:true},S=[{a:.4,r:20,p:7},{a:2.1,r:16,p:9},{a:3.6,r:22,p:11},{a:5.0,r:14,p:8}].map(s=>({...s,x:0,y:0,k:0}));
+ fm('f6',{step(st){big.r=62*(1+.1*Math.sin(st.t*Math.PI*2/10));S.forEach((s,i)=>{const stuck=Math.sin(st.t*Math.PI*2/s.p+i*1.7)>-.2;s.k=L(s.k,stuck?1:0,.02);s.a+=.0012*(i%2?1:-1);
+   const d=big.r+s.r*L(1.35,.82,s.k);const tx=big.x+Math.cos(s.a)*d,ty=big.y+Math.sin(s.a)*d;s.x=s.x?L(s.x,tx,.06):tx;s.y=s.y?L(s.y,ty,.06):ty})},
+  draw(){return cells([big,...S],3)}});}
+
+/* 7 · Bud: a new bubble grows out of the cell nearest you, sharing a wall with it */
+function budTile(id){const C=[50,38,34,30,26].map((r,i)=>({x:200+Math.cos(i*2.4)*i*12,y:130+Math.sin(i*2.4)*i*10,r}));for(let q=0;q<400;q++)pack(C,200,130,.03,.86);C.forEach(c=>c.pin=true);
+ const b={x:200,y:130,r:0,p:0,a:0,tr:0};
+ fm(id,{step(st){let best=-1,bd=1e9;if(st.in)C.forEach((c,i)=>{const d=Math.hypot(st.mx-c.x,st.my-c.y)-c.r;if(d<bd){bd=d;best=i}});
+   const on=best>=0&&bd>2;
+   if(on&&best!==b.p&&b.r>2){b.tr=0}else if(on){b.p=best;const c=C[b.p],ta=Math.atan2(st.my-c.y,st.mx-c.x);let da=ta-b.a;da=Math.atan2(Math.sin(da),Math.cos(da));b.a=b.r<2?ta:b.a+da*.15;b.tr=22}else b.tr=0;
+   b.r=L(b.r,b.tr,b.tr?.16:.28);const c=C[b.p];let dd=c.r+b.r*.55;b.x=c.x+Math.cos(b.a)*dd;b.y=c.y+Math.sin(b.a)*dd;
+   /* push the bud off other cells so it only touches its parent */
+   C.forEach((o,i)=>{if(i===b.p)return;const dx=b.x-o.x,dy=b.y-o.y,d=Math.hypot(dx,dy)||1,t=(o.r+b.r)*.92;if(d<t){b.x+=dx/d*(t-d);b.y+=dy/d*(t-d)}})},
+  draw(){return cells(b.r>.8?[...C,b]:C,3)}})}
+budTile('f7');budTile('a1');
+/* Blow, the physics: bubbles come out of the film one after another — each swells while still joined, pinches off, and drifts away. Point to blow them your way */
+function blowTile(id){const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),ez=t=>1-Math.pow(1-cl(t,0,1),3);const C=[46,34,30,26].map((r,i)=>({x:120+Math.cos(i*2.4)*i*12,y:150+Math.sin(i*2.4)*i*10,r}));for(let q=0;q<400;q++)pack(C,120,150,.03,.86);C.forEach(c=>c.pin=true);
+ const M=C[0];let F=[],cur=null,tm=0,dir=-.6;
+ fm(id,{step(st,dt){if(st.in)dir+=(Math.atan2(st.my-M.y,st.mx-M.x)-dir)*.1;tm+=dt;
+   if(!cur&&tm>.5){cur={t:0,R:14+Math.random()*16,a:dir+(Math.random()-.5)*.35};tm=0}
+   if(cur){cur.t+=dt;const k=ez(cur.t/.45);cur.r=cur.R*k;const d=M.r+cur.r*.55;cur.x=M.x+Math.cos(cur.a)*d;cur.y=M.y+Math.sin(cur.a)*d;
+    if(cur.t>.5){F.push({x:cur.x,y:cur.y,r:cur.r,vx:Math.cos(cur.a)*95,vy:Math.sin(cur.a)*95,life:0});cur=null}}
+   F.forEach(f=>{f.life+=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.985;f.vy=f.vy*.985-6*dt});F=F.filter(f=>f.life<4&&f.x<440&&f.x>-40&&f.y>-40&&f.y<300)},
+  draw(){let o=cells(cur&&cur.r>.8?[...C,cur]:C,3);F.forEach((f,i)=>{const fade=Math.min(1,(4-f.life)/.6);o+=`<path d="${pth(cell2(F,i,3))}" fill="${col(0)}" fill-opacity="${fade}"/>`});return o}})}
+blowTile('m04');blowTile('a2b');
+
+
+/* 8 · Pop: gone at once, the rest close in */
+function T8(id){let B=[],D=[];const reset=()=>{B=[46,38,36,32,30,28,26,22].map((r,i)=>({x:200+Math.cos(i*2.4)*i*12,y:130+Math.sin(i*2.4)*i*10,r:0,tr:r}))};reset();
+ fm(id,{cur:'pointer',down(st){const i=B.findIndex(b=>!b.pop&&Math.hypot(st.mx-b.x,st.my-b.y)<b.r);if(i>=0){const b=B[i];b.pop=1;for(let k=0;k<7;k++){const a=k/7*6.28+Math.random()*.4;D.push({x:b.x+Math.cos(a)*b.r*.8,y:b.y+Math.sin(a)*b.r*.8,vx:Math.cos(a)*90,vy:Math.sin(a)*90,t:0})}}else if(B.filter(b=>!b.pop).length<4)reset()},
+  step(st,dt){B.forEach(b=>{if(b.pop)b.r=Math.max(0,b.r-b.tr*dt/.12);else b.r=L(b.r,b.tr,.15)});B=B.filter(b=>!(b.pop&&b.r<=0));hover(B,st);pack(B,200,130,.03,.86);
+   D.forEach(p=>{p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt});D=D.filter(p=>p.t<.3)},
+  draw(){return cells(B)+D.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="2" fill="${col(0)}" fill-opacity="${1-p.t/.3}"/>`).join('')}});}
+T8('f8');
+/* row 05 mini: left pops, right shrinks — the shrinking bubble's air goes into the neighbour it touches */
+function popShrink(id){const mk=cx=>{const B=[34,28,26,22,20].map((r,i)=>({x:cx+Math.cos(i*2.4)*i*8,y:130+Math.sin(i*2.4)*i*7,r,tr:r}));return B};let A=mk(110),S=mk(290),D=[];
+ fm(id,{cur:'pointer',down(st){const hitA=A.find(b=>!b.gone&&Math.hypot(st.mx-b.x,st.my-b.y)<b.r),hitS=S.find(b=>!b.gone&&Math.hypot(st.mx-b.x,st.my-b.y)<b.r);
+   if(hitA){hitA.gone=1;for(let k=0;k<7;k++){const a=k/7*6.28;D.push({x:hitA.x+Math.cos(a)*hitA.r*.8,y:hitA.y+Math.sin(a)*hitA.r*.8,vx:Math.cos(a)*90,vy:Math.sin(a)*90,t:0})}}
+   else if(hitS){let n=null,bd=1e9;S.forEach(o=>{if(o!==hitS&&!o.gone){const d=Math.hypot(o.x-hitS.x,o.y-hitS.y)-o.r;if(d<bd){bd=d;n=o}}});hitS.gone=1;hitS.into=n;hitS.give=hitS.tr}
+   else{if(st.mx<200&&A.filter(b=>!b.gone).length<3)A=mk(110);if(st.mx>=200&&S.filter(b=>!b.gone).length<3)S=mk(290)}},
+  step(st,dt){A.forEach(b=>{if(b.gone)b.r=Math.max(0,b.r-b.tr*dt/.12)});
+   S.forEach(b=>{if(b.gone&&b.r>0){const r0=b.r;b.r=Math.max(0,b.r-b.give*dt/.32);if(b.into){const n=b.into;n.tr=Math.sqrt(n.tr*n.tr+r0*r0-b.r*b.r);b.x+=(n.x-b.x)*.12;b.y+=(n.y-b.y)*.12}}else if(!b.gone)b.r+=(b.tr-b.r)*.2});
+   A=A.filter(b=>!(b.gone&&b.r<=0));S=S.filter(b=>!(b.gone&&b.r<=0));A.forEach(b=>{if(!b.gone)b.r+=(b.tr-b.r)*.2});
+   pack(A.filter(b=>!b.gone),110,130,.03,.86);pack(S.filter(b=>!b.gone),290,130,.03,.86);D.forEach(d=>{d.t+=dt;d.x+=d.vx*dt;d.y+=d.vy*dt});D=D.filter(d=>d.t<.3)},
+  draw(){return cells(A,3)+cells(S,3)+D.map(d=>`<circle cx="${d.x}" cy="${d.y}" r="2" fill="${col(0)}" fill-opacity="${1-d.t/.3}"/>`).join('')}})}
+popShrink('m05');
+
+/* 9 · Merge: on its own, one small bubble after another breaks its wall and empties into the big one; the big one only grows */
+{let big,S,done=0,tick=0;const reset=()=>{big={x:200,y:130,r:0,tr:52,pin:true};S=Array.from({length:6},(_,i)=>{const a=i/6*6.28+.4,r=26+Math.random()*14;return {x:200+Math.cos(a)*100,y:130+Math.sin(a)*80,r:0,tr:r,m:0}});done=0;tick=-.8};reset();
+ const absorb=q=>{if(q&&!q.m)q.m=.001};
+ fm('f9',{cur:'pointer',down(st){absorb(S.find(q=>!q.m&&Math.hypot(st.mx-q.x,st.my-q.y)<q.r+4));tick=0},
+  step(st,dt){tick+=dt;if(tick>1.1){tick=0;const live=S.filter(q=>!q.m);absorb(live[(Math.random()*live.length)|0])}
+   S.forEach(q=>{if(!q.m)return;q.m+=dt;const k=Math.min(1,q.m/.3);q.x=L(q.x,big.x,.14*k);q.y=L(q.y,big.y,.14*k);
+     const r0=q.tr;q.tr=Math.max(0,q.tr-q.tr*dt/.3-dt*6);big.tr=Math.sqrt(big.tr*big.tr+(r0*r0-q.tr*q.tr))});
+   S.forEach(q=>q.r=L(q.r,q.tr,q.m?.3:.12));S=S.filter(q=>!(q.m&&q.tr<=0&&q.r<.6));big.tr=Math.min(big.tr,112);big.r=L(big.r,big.tr,.14);
+   if(!S.length){done+=dt;if(done>1.4)reset()}pack([big,...S.filter(q=>!q.m)],200,130,.03,.86)},
+  draw(){let o=cells([big,...S.filter(q=>!q.m)],3);S.filter(q=>q.m).forEach(q=>o+=`<circle cx="${q.x}" cy="${q.y}" r="${q.r}" fill="${col(0)}"/>`);return o}});}
+
+/* nav: highlight the section in view */
+{const L2=[...document.querySelectorAll('.side a')],T=L2.map(a=>document.querySelector(a.getAttribute('href')));
+ const f=()=>{let k=0;T.forEach((el,i)=>{if(el&&el.getBoundingClientRect().top<160)k=i});L2.forEach((a,i)=>a.classList.toggle('on',i===k))};addEventListener('scroll',f,{passive:true});f()}
+}
+</script>
+<script>
+/* hero: the Soapwort site field, without photos or names. 30 bubbles drift; your cursor is a bubble that pushes through; click pops one */
+{const el=document.getElementById('hero');if(el){
+const CELL='#4b3e36',CUR='#eaa3b0',TAU=Math.PI*2;
+const calm=(o,key,target,k=.06,d=.6)=>sp(o,key,target,Math.min(k,.07),Math.min(d,.62));
+function relax(B,o){const n=B.length,ov=o.ov||.9,g=(o.grav||0);
+ for(const b of B){if(b.vx==null){b.vx=0;b.vy=0;b.dr=(Math.random()<.5?1:-1)}if(g>0){b.vx+=(o.cx-b.x)*Math.min(.02,g*.6);b.vy+=(o.cy-b.y)*Math.min(.02,g*.6)}}
+ for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const p=B[i],q=B[j];let dx=q.x-p.x,dy=q.y-p.y;const want=(p.r+q.r)*ov;if(Math.abs(dx)>want||Math.abs(dy)>want)continue;let d=Math.hypot(dx,dy);if(d>=want)continue;if(d<.01){dx=Math.random()-.5;dy=Math.random()-.5;d=Math.hypot(dx,dy)}
+  let nx=dx/d,ny=dy/d;nx+=.35*q.dr*Math.abs(ny)*.3;const f=(want-d)*.16,ma=p.r*p.r,mb=q.r*q.r,wa=mb/(ma+mb+.01),wb=ma/(ma+mb+.01);if(!p.pin){p.vx-=nx*f*wa;p.vy-=ny*f*wa}if(!q.pin){q.vx+=nx*f*wb;q.vy+=ny*f*wb}}
+ for(const b of B){if(b.pin){b.vx=b.vy=0;continue}b.vx*=.6;b.vy*=.6;b.x+=b.vx;b.y+=b.vy}}
+function clampRect(B,x0,x1,y0,y1,k){B.forEach(b=>{const m=b.r*k,cx=clamp(b.x,x0+m,x1-m),cy=clamp(b.y,y0+m,y1-m);b.x+=(cx-b.x)*.25;b.y+=(cy-b.y)*.25})}
+const s={t:0,px:-999,py:-999,B:[]};for(let i=0;i<30;i++)s.B.push({x:rnd(60,1140),y:rnd(60,500),r:0,tr:i<6?rnd(70,96):rnd(26,62),ph:rnd(0,TAU)});
+s.cur={x:-300,y:-300,r:0,c:CUR};
+const vb=el.viewBox.baseVal,pt=e=>{const r=el.getBoundingClientRect();return [(e.clientX-r.left)*vb.width/r.width,(e.clientY-r.top)*vb.height/r.height]};
+el.addEventListener('pointermove',e=>{[s.px,s.py]=pt(e)});el.addEventListener('pointerleave',()=>{s.px=s.py=-999});
+el.addEventListener('pointerdown',e=>{const [x,y]=pt(e);let h=-1,bd=1e9;s.B.forEach((b,i)=>{const d=Math.hypot(x-b.x,y-b.y);if(d<b.r&&d<bd){bd=d;h=i}});if(h>=0){const b=s.B[h];b.tr=0;setTimeout(()=>{b.x=rnd(100,1100);b.y=rnd(80,480);b.tr=rnd(30,70)},600)}});
+let last=performance.now();(function fr(now){const dt=Math.min(.05,(now-last)/1000);last=now;s.t+=dt;
+ s.B.forEach(b=>{b.r=calm(b,'r',b.tr,.05,.86);b.x+=Math.sin(s.t*.12+b.ph)*.09;b.y+=Math.cos(s.t*.1+b.ph)*.07});
+ const on=s.px>-900;s.cur.x=calm(s.cur,'x',on?s.px:s.cur.x,.06,.82);s.cur.y=calm(s.cur,'y',on?s.py:s.cur.y,.06,.82);s.cur.r=calm(s.cur,'r',on?46:0);
+ relax([s.cur,...s.B],{grav:.0025,cx:600,cy:280,ov:.97});clampRect(s.B,-20,1220,-20,580,.4);
+ const A=[s.cur,...s.B],P=cellsOf(A.map(b=>({x:b.x,y:b.y,r:Math.max(.3,b.r),seg:64})),3);
+ el.innerHTML=A.map((b,i)=>b.r<.5?'':`<path d="${pth(P[i])}" fill="${b.c||CELL}"/>`).join('');requestAnimationFrame(fr)})(last);
+}}
+</script>
+<script>
+/* row 03 mini: after the site's Breathe tile — one foam that swells and drains slowly; every bubble keeps its walls */
+{const el=document.getElementById('m03');if(el){const TAU=Math.PI*2,t0=performance.now();
+ (function fr(now){const t=(now-t0)/1000,c=.5+.5*Math.sin(t*.45),R=42+10*c;
+  const B=[{x:160,y:120,r:R}];for(let i=0;i<6;i++){const a=i/6*TAU,k=.5+.5*Math.sin(t*.45-i*.7),r=33+7*k,d=(R+r)*.9;B.push({x:160+Math.cos(a)*d,y:120+Math.sin(a)*d,r})}
+  const P=cellsOf(B.map(b=>({x:b.x,y:b.y,r:b.r,seg:64})),3);el.innerHTML=B.map((b,i)=>`<path d="${pth(P[i])}" fill="#4b3e36"/>`).join('');requestAnimationFrame(fr)})(t0)}}
+</script>
+<script>{const F=[...document.querySelectorAll('iframe.fixed')];const fit=()=>F.forEach(f=>{const c=f.parentElement,w=c.clientWidth,h=c.clientHeight,k=Math.max(w/1400,h/900);f.style.transform=`translate(${(w-1400*k)/2}px,${(h-900*k)/2}px) scale(${k})`});new ResizeObserver(fit).observe(document.body);fit()}</script>
+<script>/* in-page links scroll without changing the address, so the viewer never navigates away */
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;e.preventDefault();const t=document.querySelector(a.getAttribute('href'));if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});</script>
+<script>
+/* ── row 05 · how things leave, in the UI ── */
+{const INK='#ece4d8',CELL='#5a4b41',HOV='#857c72',BAG='#30261f',ACC='#dce48c',ACCI='#1d1912';
+const L=(a,b,t)=>a+(b-a)*t,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),ez=t=>1-Math.pow(1-cl(t,0,1),3);
+const cap=(x,y,w,h)=>{const r=Math.min(w,h)/2;return `M${x+r} ${y}H${x+w-r}A${r} ${r} 0 0 1 ${x+w-r} ${y+h}H${x+r}A${r} ${r} 0 0 1 ${x+r} ${y}Z`};
+const T=(x,y,t,o={})=>`<text x="${x}" y="${y}" font-size="${o.fs||14}" font-weight="${o.w||400}" fill="${o.c||INK}" fill-opacity="${o.op??1}" text-anchor="${o.a||'start'}">${t}</text>`;
+const sp=(o,k,t,K=.1,D=.6)=>{o[k+'v']=((o[k+'v']||0)+(t-o[k])*K)*D;o[k]+=o[k+'v']};
+function M(id,o){const sv=document.getElementById(id);if(!sv)return;const vb=sv.viewBox.baseVal,st={mx:-1,my:-1};const pt=e=>{const r=sv.getBoundingClientRect();return [(e.clientX-r.left)*vb.width/r.width,(e.clientY-r.top)*vb.height/r.height]};
+ sv.addEventListener('pointermove',e=>{[st.mx,st.my]=pt(e)});sv.addEventListener('pointerleave',()=>{st.mx=st.my=-1});sv.addEventListener('pointerdown',e=>{[st.mx,st.my]=pt(e);o.down&&o.down(st)});
+ if(o.key){sv.tabIndex=0;sv.addEventListener('pointerenter',()=>sv.focus({preventScroll:true}));sv.addEventListener('keydown',e=>o.key(e))}
+ let last=performance.now();(function fr(now){const dt=Math.min(.05,(now-last)/1000);last=now;o.step&&o.step(dt,st);sv.innerHTML=o.draw(st);sv.style.cursor=o.cur?o.cur(st):'';requestAnimationFrame(fr)})(last)}
+const pa=P=>P.length<3?"":"M"+P.map(q=>q[0].toFixed(1)+" "+q[1].toFixed(1)).join("L")+"Z";const drops=(D,x,y,r)=>{for(let k=0;k<7;k++){const a=k/7*6.28;D.push({x:x+Math.cos(a)*r*.8,y:y+Math.sin(a)*r*.8,vx:Math.cos(a)*90,vy:Math.sin(a)*90,t:0})}};
+const drawDrops=D=>D.map(d=>`<circle cx="${d.x}" cy="${d.y}" r="2" fill="${INK}" fill-opacity="${.7*(1-d.t/.3)}"/>`).join('');
+
+/* 1 · delete: the row pops in 120 ms, the rows below slide up, the membrane follows last */
+{const ALL=['Calendula','Aloe','Jojoba','Squalane','Green clay'];let R=ALL.slice(0,4).map(n=>({n,y:0,p:0,s:1}));const W=240,H=44,G=6,X=80;let bagH=0,D=[],bagS=1,bagPopped=false;
+ const lay=()=>{let y=0;R.forEach(r=>{r.ty=y;if(!r.p)y+=H+G});return y-G};
+ M('x1',{down(st){const top=170-bagH/2;R.forEach(r=>{const cy=top+r.y+H/2,cx=X+W-H/2;if(!r.p&&Math.hypot(st.mx-cx,st.my-cy)<16){r.p=.001;drops(D,cx,cy,14)}});
+   const live=R.filter(r=>!r.p);if(live.length<5&&Math.hypot(st.mx-200,st.my-(170+bagH/2+34))<20){const n=ALL.find(a=>!live.some(r=>r.n===a));if(n)R.push({n,y:lay()+H+G,p:0,s:0})}},
+  step(dt){R.forEach(r=>{if(r.p)r.p+=dt;r.s=r.p?Math.max(0,1-r.p/.12):Math.min(1,r.s+dt/.15)});R=R.filter(r=>!(r.p&&r.p>.12));const h=Math.max(0,lay());R.forEach(r=>{if(r.ty!=null)r.y+=(r.ty-r.y)*.28});bagH+=(h-bagH)*.1;const live=R.filter(r=>!r.p).length;
+   /* the last one gone: the empty membrane pops too */
+   if(!live&&!R.length&&!bagPopped&&bagH<40){bagPopped=true;drops(D,X+W/2,170,30)}if(live&&bagPopped)bagPopped=false;bagS=bagPopped?Math.max(0,bagS-dt/.12):Math.min(1,bagS+dt/.15);D.forEach(d=>{d.t+=dt;d.x+=d.vx*dt;d.y+=d.vy*dt});D=D.filter(d=>d.t<.3)},
+  draw(st){const top=170-bagH/2;let o=`<path d="${cap(X-8,top-8,W+16,bagH+16)}" fill="${BAG}"/>`.replace(/A(\d+(\.\d+)?) /g,(m,r)=>'A'+Math.min(+r,30)+' ');
+   o=bagS>.01?`<g transform="translate(${X+W/2} 170) scale(${bagS}) translate(${-(X+W/2)} -170)"><rect x="${X-8}" y="${top-8}" width="${W+16}" height="${Math.max(0,bagH+16)}" rx="${Math.min(30,(bagH+16)/2)}" fill="${BAG}"/></g>`:'';
+   R.forEach(r=>{const cy=top+r.y+H/2,s=r.s;if(s<=.01)return;o+=`<g transform="translate(${X+W/2} ${cy}) scale(${s}) translate(${-(X+W/2)} ${-cy})"><path d="${cap(X,cy-H/2,W,H)}" fill="${CELL}"/>${T(X+20,cy+5,r.n)}<circle cx="${X+W-H/2}" cy="${cy}" r="13" fill="${Math.hypot(st.mx-(X+W-H/2),st.my-cy)<16?HOV:'rgba(255,255,255,.08)'}"/>${T(X+W-H/2,cy+5,'×',{a:'middle',fs:15})}</g>`});
+   const live=R.filter(r=>!r.p).length;if(live<5)o+=`<circle cx="200" cy="${170+bagH/2+34}" r="17" fill="${CELL}"/>${T(200,170+bagH/2+40,'+',{a:'middle',fs:18})}`;
+   return o+drawDrops(D)},cur:st=>'pointer'});}
+
+/* 2 · wrong code: the digits pop one after another, last first, 60 ms apart; the empty bubbles come back */
+{const N=4,B=Array.from({length:N},()=>({d:'',s:1,p:0}));let D=[],err=0,msg=0;const cx=i=>200+(i-(N-1)/2)*58,cy=165;
+ const type=()=>{if(err)return;const i=B.findIndex(b=>!b.d);if(i<0)return;B[i].d=String((Math.random()*10)|0);B[i].pop=1;if(i===N-1)err=.001};
+ M('x2',{down:type,key(e){if(/^[0-9]$/.test(e.key)){const i=B.findIndex(b=>!b.d);if(i>=0&&!err){B[i].d=e.key;B[i].pop=1;if(i===N-1)err=.001}}},
+  step(dt){B.forEach(b=>{if(b.pop)b.pop=Math.max(0,b.pop-dt/.15)});
+   if(err){err+=dt;const t=err-.35;B.forEach((b,i)=>{const at=(N-1-i)*.06;if(t>at&&b.d&&!b.p){b.p=.001;drops(D,cx(i),cy,26)}if(b.p)b.p+=dt;b.s=b.p?Math.max(0,1-b.p/.12):b.s});
+    if(t>(N-1)*.06+.25){B.forEach(b=>{b.d='';b.p=0;b.s=0});err=0;msg=1.6}}
+   B.forEach(b=>{if(!err&&b.s<1)b.s=Math.min(1,b.s+dt/.15)});if(msg)msg=Math.max(0,msg-dt);D.forEach(d=>{d.t+=dt;d.x+=d.vx*dt;d.y+=d.vy*dt});D=D.filter(d=>d.t<.3)},
+  draw(){const C=B.map((b,i)=>({x:cx(i),y:cy,r:Math.max(.5,30*b.s*(1+.08*(b.pop||0)))}));let o=`<rect x="${cx(0)-38}" y="${cy-38}" width="${cx(N-1)-cx(0)+76}" height="76" rx="38" fill="${BAG}"/>`;
+   C.forEach((c,i)=>{if(B[i].s<=.01)return;o+=`<path d="${pa(cell2(C,i,2.4))}" fill="${B[i].d?INK:CELL}"/>`;if(B[i].d)o+=T(c.x,c.y+8,B[i].d,{a:'middle',fs:22,c:ACCI,w:500})});
+   o+=T(200,cy+72,msg>0?'That code didn’t work. Try again.':'Enter the 4-digit code',{a:'middle',fs:13,op:msg>0?.9:.45});
+   return o+drawDrops(D)},cur:()=>'pointer'});}
+
+/* 3 · close by shrinking: the row folds back like the sidebar (label first, then the capsule into a circle),
+   the circle slides back into the + it came from; the rows close the gap. Adding plays it backwards and the rows above get squeezed for a moment, like the nav bar.
+   fold 0.25 s · travel 0.25 s */
+{const ALL=['Calendula','Aloe','Jojoba','Squalane','Green clay'],W=240,H=44,G=6,X=80,F=.25,TR=.25;let R=ALL.slice(0,3).map(n=>({n,t:9,y:0,q:0,st:'in'})),bagH=0,plus=0;
+ const lay=()=>{let y=0;R.forEach(r=>{r.ty=y;if(r.st!=='out'||r.t<F)y+=H+G});return Math.max(0,y-G)};
+ const squeeze=skip=>R.forEach(r=>{if(r!==skip&&r.st==='in')r.qv=(r.qv||0)+.1});
+ M('x3',{down(st){const top=170-bagH/2;let hit=false;R.forEach(r=>{const cy=top+r.y+H/2,cx=X+W-H/2;if(r.st==='in'&&Math.hypot(st.mx-cx,st.my-cy)<16){r.st='out';r.t=0;hit=true;squeeze(r)}});
+   const py=170+bagH/2+34;if(!hit&&Math.hypot(st.mx-200,st.my-py)<20){const n=ALL.find(a=>!R.some(r=>r.n===a));if(n){const r={n,t:0,y:lay()+H+G,q:0,st:'grow'};R.push(r);plus=1;squeeze(r)}}},
+  step(dt){R.forEach(r=>{r.t+=dt;if(r.st==='grow'&&r.t>F+TR)r.st='in';r.qv=((r.qv||0)-r.q*.25)*.6;r.q+=r.qv});
+   R=R.filter(r=>{if(r.st==='out'&&r.t>F+TR){plus=1;return false}return true});const h=lay();R.forEach(r=>{if(r.st!=='out'||r.t<F)r.y+=(r.ty-r.y)*.25});bagH+=(h-bagH)*.12;plus=Math.max(0,plus-dt/.3)},
+  draw(st){const top=170-bagH/2,py=170+bagH/2+34;let o=bagH>4?`<rect x="${X-8}" y="${top-8}" width="${W+16}" height="${bagH+16}" rx="30" fill="${BAG}"/>`:'';
+   R.forEach(r=>{/* u: 1 = open row, 0 = inside the + */
+    let u=1;if(r.st==='out')u=1-cl(r.t/(F+TR),0,1);if(r.st==='grow')u=cl(r.t/(F+TR),0,1);
+    const fold=cl((u-.5)/.5,0,1),move=cl(u/.5,0,1);/* u .5–1: fold · 0–.5: travel */
+    const lab=cl((fold-.65)/.35,0,1),w=L(H,W,ez(cl(fold/.65,0,1))),sq=1-r.q;
+    let cx=X+w/2,cy=top+r.y+H/2;if(u<.5){cx=L(200,X+H/2,ez(move));cy=L(py,cy,ez(move))}
+    const rr=u<.5?L(10,H/2,ez(move)):H/2,ww=Math.max(2*rr,w*sq),hh=2*rr*(1-.6*r.q);
+    o+=`<path d="${cap(cx-ww/2,cy-hh/2,ww,hh)}" fill="${CELL}"/>`;
+    if(lab>0)o+=T(cx-ww/2+20,cy+5,r.n,{op:lab})+`<circle cx="${cx+ww/2-H/2}" cy="${cy}" r="13" fill="${Math.hypot(st.mx-(cx+ww/2-H/2),st.my-cy)<16?HOV:'rgba(255,255,255,.08)'}" opacity="${lab}"/>`+T(cx+ww/2-H/2,cy+5,'−',{a:'middle',fs:16,op:lab})});
+   if(R.filter(r=>r.st!=='out').length<5||R.some(r=>r.st==='out'))o+=`<circle cx="200" cy="${py}" r="${17*(1+.25*plus)}" fill="${CELL}"/>${T(200,py+6,'+',{a:'middle',fs:18})}`;
+   return o},cur:()=>'pointer'});}
+}
+</script>
+<script>
+/* crops of the real pages (same method as the component showcase): load the page at 1280, scroll to the part, scale it into the cell */
+document.querySelectorAll('.crop').forEach(t=>{const f=t.querySelector('iframe'),cl=t.querySelector('.clip');
+ const fit=()=>{const [x,y,w,h]=t.dataset.r.split(',').map(Number),BW=t.clientWidth-40,BH=t.clientHeight-60,k=Math.min(BW/w,BH/h,1.2);
+  cl.style.width=w*k+'px';cl.style.height=h*k+'px';cl.style.left=(t.clientWidth-w*k)/2+'px';cl.style.top=(36+(t.clientHeight-36-h*k)/2)+'px';
+  f.style.width='1280px';f.style.height=(y+h+60)+'px';f.style.transform=`scale(${k}) translate(${-x}px,${-y}px)`};
+ f.addEventListener('load',()=>{try{const d=f.contentDocument,st=d.createElement('style');st.textContent='.cap,.ct>.cl{visibility:hidden!important}html,body{overflow:hidden!important;scrollbar-width:none}::-webkit-scrollbar{display:none}#backbtn{display:none!important}';d.head.appendChild(st)}catch(e){}fit();[300,800,1600,3000].forEach(n=>setTimeout(fit,n))});
+ f.src=t.dataset.src;fit();new ResizeObserver(fit).observe(t)});
+</script>
+<script>
+/* XL upload, after the Soapwort garden: one big bubble; tap → a line runs round its edge while it reads; the photo buds in the middle */
+{const sv=document.getElementById('up');if(sv){const INK='#ece4d8',cx=300,cy=270,R=200;let t=-1,h=0,hov=false;const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),ez=k=>1-Math.pow(1-cl(k,0,1),3);
+ sv.innerHTML=`<defs><clipPath id="upc"><circle id="upcc" cx="${cx}" cy="${cy+40}" r="0"/></clipPath><linearGradient id="upg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3836"/><stop offset="1" stop-color="#2b2a28"/></linearGradient></defs>
+  <circle id="upt" cx="${cx}" cy="${cy}" r="${R+12}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="1.2"/><circle id="upb" cx="${cx}" cy="${cy}" r="${R}" fill="url(#upg)"/>
+  <circle id="upr" cx="${cx}" cy="${cy}" r="${R+12}" fill="none" stroke="${INK}" stroke-width="1.6" transform="rotate(-90 ${cx} ${cy})" stroke-dasharray="0 9999"/>
+  <image clip-path="url(#upc)" href="c4/img/sw3_calendula.jpg" x="${cx-70}" y="${cy-30}" width="140" height="140" preserveAspectRatio="xMidYMid slice"/>
+  <rect id="upp" x="${cx-26}" y="${cy-112}" width="52" height="26" rx="13" fill="${INK}" opacity="0"/><text id="upl" x="${cx}" y="${cy-94.5}" text-anchor="middle" font-size="13" fill="#1d1912" opacity="0"></text>
+  <text id="ups" x="${cx}" y="${cy-66}" text-anchor="middle" font-size="10.5" letter-spacing="1.2" fill="${INK}" fill-opacity=".55" opacity="0">READING YOUR LABEL</text>
+  <text id="upd" x="${cx}" y="${cy+6}" text-anchor="middle" font-size="18" fill="${INK}">Drop photos</text>`;
+ const $=id=>sv.querySelector('#'+id),vb=sv.viewBox.baseVal;
+ sv.addEventListener('pointermove',e=>{const r=sv.getBoundingClientRect(),x=(e.clientX-r.left)*vb.width/r.width,y=(e.clientY-r.top)*vb.height/r.height;hov=Math.hypot(x-cx,y-cy)<R;sv.style.cursor=hov?'pointer':''});sv.addEventListener('pointerleave',()=>hov=false);
+ sv.addEventListener('pointerdown',()=>{if(hov&&(t<0||t>4.2))t=0});
+ let last=performance.now();(function fr(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(t>=0)t+=dt;if(t>6)t=-1;h+=((hov?1:0)-h)*.12;
+  const prog=cl(t/3,0,1),done=t>3.1,on=t>=0,r=R*(1+.03*h),c=2*Math.PI*(R+12);
+  $('upb').setAttribute('r',r);$('upr').setAttribute('stroke-dasharray',on&&!done?`${c*prog} ${c}`:`0 ${c}`);$('upcc').setAttribute('r',on?70*ez((t-.2)/.6):0);
+  const w=done?150:52;$('upp').setAttribute('x',cx-w/2);$('upp').setAttribute('width',w);$('upp').setAttribute('opacity',on?1:0);$('upl').setAttribute('opacity',on?1:0);$('upl').textContent=done?'Calendula · added':Math.round(prog*100)+'%';
+  $('ups').setAttribute('opacity',on&&!done?1:0);$('upd').setAttribute('opacity',on?0:.75+.25*h);requestAnimationFrame(fr)})(last)}}
+</script>
+</body></html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Text-first cards</title>
+<style>
+@font-face{font-family:IT;font-weight:300;src:url(fonts/inter-tight-latin-300-normal.woff2)}
+@font-face{font-family:IT;font-weight:400;src:url(fonts/inter-tight-latin-400-normal.woff2)}
+@font-face{font-family:IT;font-weight:500;src:url(fonts/inter-tight-latin-500-normal.woff2)}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f4f4;color:#111214;font-family:IT,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;padding:48px 32px}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:start;max-width:1320px;margin:0 auto}
+.card{background:#fff;border-radius:44px;padding:32px;min-height:520px;display:flex;flex-direction:column}
+.cap{font-size:10.5px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:rgba(17,18,20,.45)}
+.top{display:flex;justify-content:space-between}
+.title{font-weight:400;font-size:28px;letter-spacing:-.02em;line-height:1.15;margin:56px 0 14px}
+.body{font-size:15px;line-height:1.5;color:rgba(17,18,20,.62);margin:0}
+.big{font-weight:300;font-size:120px;letter-spacing:-.06em;line-height:.85;margin:56px 0 10px}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:18px 12px;margin-top:40px}
+.meta div span{display:block}.meta .v{font-size:15px;margin-top:4px}
+.end{margin-top:auto;padding-top:32px}
+/* only what you can press is a bubble */
+.btn{display:inline-flex;align-items:center;justify-content:center;height:52px;padding:0 26px;border-radius:26px;border:0;background:#111214;color:#fff;font:500 15px IT,Helvetica,Arial;cursor:pointer;transition:transform .08s,filter .1s}
+.btn:hover{filter:brightness(1.35)}.btn:active{transform:scale(.96)}
+.btn.l{background:#ececec;color:#111214}.btn.l:hover{filter:brightness(.97)}
+.link{font-size:14px;color:#111214;text-decoration:none;border-bottom:1px solid rgba(17,18,20,.25);padding-bottom:2px}
+/* a long list: one membrane, plain text rows; the capsule appears only under the row you touch */
+.list{margin:32px -14px 0;background:#f4f4f4;border-radius:30px;padding:6px}
+.row{display:flex;justify-content:space-between;align-items:center;height:48px;padding:0 18px;border-radius:24px;font-size:15px;cursor:pointer;transition:background .12s}
+.row:hover{background:#fff}
+.row span{color:rgba(17,18,20,.45);font-size:13px}
+.note{max-width:1320px;margin:0 auto 28px;display:flex;gap:40px;font-size:13px;color:rgba(17,18,20,.6)}
+.note b{font-weight:500;color:#111214}
+</style></head><body>
+<div class="g">
+ <div class="card">
+  <div class="top"><span class="cap">Ingredient</span><span class="cap">No. 03</span></div>
+  <div class="title">Calendula</div>
+  <p class="body">A marigold steeped in oil. It calms redness and helps skin settle after washing. Gentle enough for every night.</p>
+  <div class="meta"><div><span class="cap">Feels</span><span class="v">Soothing</span></div><div><span class="cap">Skin</span><span class="v">Dry, red</span></div><div><span class="cap">In your bottle</span><span class="v">30%</span></div><div><span class="cap">Origin</span><span class="v">Provence</span></div></div>
+  <div class="end"><a class="link" href="#">Read the full profile</a></div>
+ </div>
+ <div class="card">
+  <div class="top"><span class="cap">Your bottle</span><span class="cap">No. 215</span></div>
+  <div class="big">18</div>
+  <span class="cap">Nights left</span>
+  <p class="body" style="margin-top:32px">At one pump a night you’ll run out on the 22nd. Refill now and it arrives before then.</p>
+  <div class="end" style="display:flex;gap:4px"><button class="btn l">Later</button><button class="btn" style="flex:1">Refill</button></div>
+ </div>
+ <div class="card">
+  <div class="top"><span class="cap">Settings</span><span class="cap">Ritual</span></div>
+  <div class="title" style="margin-bottom:0">Evening reminder</div>
+  <div class="list">
+   <div class="row">Remind me<span>9:30 pm</span></div>
+   <div class="row">Days<span>Every day</span></div>
+   <div class="row">Sound<span>Singing bowl</span></div>
+   <div class="row">Haptics<span>On</span></div>
+   <div class="row">Skip after<span>2 missed nights</span></div>
+  </div>
+ </div>
+</div>
+<script>
+/* the outer shape is a superellipse (|x|^n + |y|^n = 1), like the references — not a rectangle with round corners. Same n = 4.4 as the container cards */
+function sqPath(w,h,n){const a=w/2,b=h/2,P=[];for(let k=0;k<240;k++){const t=k/240*Math.PI*2,c=Math.cos(t),s=Math.sin(t);P.push((a+a*Math.sign(c)*Math.pow(Math.abs(c),2/n)).toFixed(1)+' '+(b+b*Math.sign(s)*Math.pow(Math.abs(s),2/n)).toFixed(1))}return 'M'+P.join('L')+'Z'}
+function shape(){document.querySelectorAll('.card').forEach(el=>{el.style.borderRadius='0';el.style.padding='52px';el.style.background='linear-gradient(#ffffff,#ececec)';el.style.clipPath=`path('${sqPath(el.offsetWidth,el.offsetHeight,4.4)}')`});
+ document.querySelectorAll('.list').forEach(el=>{el.style.borderRadius='0';el.style.clipPath=`path('${sqPath(el.offsetWidth,el.offsetHeight,6)}')`})}
+addEventListener('load',shape);addEventListener('resize',shape);new ResizeObserver(shape).observe(document.body);
+</script>
+<a id="backbtn" href="../index.html" style="display:none;position:fixed;left:20px;top:20px;z-index:9999;padding:10px 16px;border-radius:99px;background:#111214;color:#fff;font:500 13px Helvetica,Arial,sans-serif;text-decoration:none">← Back to the system</a>
+<script>let inSys=false;try{inSys=window.parent!==window&&!!window.parent.document.querySelector('.side')}catch(_){}if(!inSys){document.getElementById('backbtn').style.display='block';const b=document.body;b.style.paddingTop=(parseFloat(getComputedStyle(b).paddingTop)+56)+'px'}</script>
+</body></html>

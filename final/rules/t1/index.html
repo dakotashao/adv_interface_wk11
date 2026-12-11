@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Type, space, card</title>
+<style>
+@font-face{font-family:IT;font-weight:300;src:url(fonts/inter-tight-latin-300-normal.woff2)}
+@font-face{font-family:IT;font-weight:400;src:url(fonts/inter-tight-latin-400-normal.woff2)}
+@font-face{font-family:IT;font-weight:500;src:url(fonts/inter-tight-latin-500-normal.woff2)}
+:root{--bg:#f4f4f4;--ink:#111214;--mid:rgba(17,18,20,.5);--card:#fff;--well:#ececec}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:IT,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.w{width:min(1120px,92vw);margin:0 auto;padding:40px 0 120px}
+/* the scale: five sizes only, big jumps, nothing in between */
+.t-display{font-weight:300;font-size:104px;line-height:.86;letter-spacing:-.045em}
+.t-title{font-weight:400;font-size:28px;line-height:1.1;letter-spacing:-.02em}
+.t-body{font-weight:400;font-size:15px;line-height:1.45}
+.t-label{font-weight:500;font-size:11px;line-height:1;letter-spacing:.12em;text-transform:uppercase}
+.t-micro{font-weight:500;font-size:9.5px;line-height:1;letter-spacing:.1em;text-transform:uppercase;color:var(--mid)}
+.mid{color:var(--mid)}
+section{margin-top:104px}
+.head{display:flex;justify-content:space-between;margin-bottom:64px}
+/* type specimen */
+.spec{display:grid;grid-template-columns:160px 1fr 200px;align-items:end;padding:0 0 24px;margin-bottom:24px;background:linear-gradient(var(--well),var(--well)) bottom/100% 1px no-repeat}
+/* spacing */
+.sp{display:flex;align-items:flex-end;gap:24px}
+.sp div{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.sp i{display:block;background:var(--ink);border-radius:99px}
+/* cards */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{position:relative;background:var(--card);border-radius:42px;height:460px;padding:20px;overflow:hidden}
+.tl{position:absolute;left:24px;top:24px}.tr{position:absolute;right:24px;top:24px;text-align:right}
+.bl{position:absolute;left:24px;bottom:24px}.br{position:absolute;right:16px;bottom:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:52px;padding:0 26px;border-radius:26px;background:var(--ink);color:#fff;font:500 15px IT,Helvetica,Arial;border:0;cursor:pointer;transition:transform .09s}
+.btn:active{transform:scale(.96)}
+.btn.ghost{background:var(--well);color:var(--ink)}
+.bub{position:absolute;border-radius:50%;background:var(--ink);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.rows{position:absolute;left:12px;right:12px;bottom:12px;background:var(--well);border-radius:30px;padding:6px;display:flex;flex-direction:column;gap:4px}
+.row{display:flex;justify-content:space-between;align-items:center;height:48px;padding:0 18px;background:var(--card);border-radius:24px;transition:height .1s}
+.row:hover{height:56px}
+@media(max-width:900px){.cards{grid-template-columns:1fr}.spec{grid-template-columns:1fr}}
+</style></head><body><div class="w">
+
+<div class="head"><span class="t-label">Foam · Type and space</span><span class="t-micro">Draft 0.1</span></div>
+
+<section style="margin-top:0">
+ <div class="head"><span class="t-label">Type — one family, five sizes</span><span class="t-micro">Inter Tight</span></div>
+ <div class="spec"><span class="t-micro">Display</span><span class="t-display">18</span><span class="t-micro">104 / 300 / −4.5%<br><br>one per screen</span></div>
+ <div class="spec"><span class="t-micro">Title</span><span class="t-title">Evening ritual</span><span class="t-micro">28 / 400 / −2%</span></div>
+ <div class="spec"><span class="t-micro">Body</span><span class="t-body">Calendula and oat, mixed for dry skin. Use it after washing, before bed.</span><span class="t-micro">15 / 400 / 1.45</span></div>
+ <div class="spec"><span class="t-micro">Label</span><span class="t-label">Your bottle</span><span class="t-micro">11 / 500 / caps +12%<br><br>always top-left</span></div>
+ <div class="spec"><span class="t-micro">Micro</span><span class="t-micro" style="color:var(--ink)">18 nights left</span><span class="t-micro">9.5 / 500 / caps · 50%</span></div>
+</section>
+
+<section>
+ <div class="head"><span class="t-label">Space — small steps inside, big jumps between</span><span class="t-micro">4-based</span></div>
+ <div class="sp">
+  <div><i style="width:4px;height:4px"></i><span class="t-micro">4</span></div>
+  <div><i style="width:8px;height:8px"></i><span class="t-micro">8</span></div>
+  <div><i style="width:12px;height:12px"></i><span class="t-micro">12</span></div>
+  <div><i style="width:16px;height:16px"></i><span class="t-micro">16</span></div>
+  <div><i style="width:24px;height:24px"></i><span class="t-micro">24 · inset</span></div>
+  <div><i style="width:64px;height:64px"></i><span class="t-micro">64 · air</span></div>
+  <div><i style="width:104px;height:104px"></i><span class="t-micro">104 · section</span></div>
+ </div>
+</section>
+
+<section>
+ <div class="head"><span class="t-label">Card — three ways to place the same parts</span><span class="t-micro">Concentric: outer radius = inner radius + gap · no stroke</span></div>
+ <div class="cards">
+  <div class="card">
+   <span class="t-label tl">No. 215</span><span class="t-micro tr">Calendula<br><br>Oat · Squalane</span>
+   <div class="bl"><div class="t-display">18</div><div class="t-micro" style="margin-top:12px">Nights left</div></div>
+   <button class="btn br">Refill</button>
+  </div>
+  <div class="card">
+   <span class="t-label tl">Tonight</span><span class="t-micro tr">9:30 pm</span>
+   <div class="bub" style="width:240px;height:240px;right:-40px;bottom:-40px"><div class="t-display" style="font-size:80px">3</div><div class="t-micro" style="color:rgba(255,255,255,.55);margin-top:10px">Minutes</div></div>
+   <div class="bl" style="max-width:150px"><div class="t-title">Evening ritual</div><div class="t-micro" style="margin-top:12px">Wash · Serum · Mask</div></div>
+  </div>
+  <div class="card">
+   <span class="t-label tl">This week</span><span class="t-micro tr">3 of 4</span>
+   <div style="position:absolute;left:24px;top:92px;max-width:220px" class="t-title">Your skin felt calmer after oat nights.</div>
+   <div class="rows">
+    <div class="row"><span class="t-body">Thu</span><span class="t-micro">Oat · 12 min</span></div>
+    <div class="row"><span class="t-body">Wed</span><span class="t-micro">Calendula · 8 min</span></div>
+    <div class="row"><span class="t-body">Tue</span><span class="t-micro">Missed</span></div>
+   </div>
+  </div>
+ </div>
+</section>
+</div><a id="backbtn" href="../index.html" style="display:none;position:fixed;left:20px;top:20px;z-index:9999;padding:10px 16px;border-radius:99px;background:#111214;color:#fff;font:500 13px Helvetica,Arial,sans-serif;text-decoration:none">← Back to the system</a>
+<script>let inSys=false;try{inSys=window.parent!==window&&!!window.parent.document.querySelector('.side')}catch(_){}if(!inSys){document.getElementById('backbtn').style.display='block';const b=document.body;b.style.paddingTop=(parseFloat(getComputedStyle(b).paddingTop)+56)+'px'}</script>
+</body></html>

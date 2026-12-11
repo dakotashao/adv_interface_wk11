@@ -1,0 +1,99 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cards · combinations</title>
+<style>
+@font-face{font-family:IT;font-weight:300;src:url(fonts/inter-tight-latin-300-normal.woff2)}
+@font-face{font-family:IT;font-weight:400;src:url(fonts/inter-tight-latin-400-normal.woff2)}
+@font-face{font-family:IT;font-weight:500;src:url(fonts/inter-tight-latin-500-normal.woff2)}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f4f4;color:#111214;font-family:IT,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;padding:40px 32px 64px}
+.sec{max-width:1320px;margin:0 auto 14px;font-size:13px;color:rgba(17,18,20,.55)}.sec b{color:#111214;font-weight:500;margin-right:8px}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:1320px;margin:0 auto 44px;align-items:start}
+.card{position:relative;background:linear-gradient(#ffffff,#e4e4e4);display:flex;flex-direction:column}
+.sq{aspect-ratio:1/.92;padding:44px}
+.tall{min-height:540px;padding:44px}
+.tag{align-self:flex-start;height:24px;padding:0 11px;border-radius:12px;display:flex;align-items:center;background:rgba(17,18,20,.08);font-size:9.5px;font-weight:500;letter-spacing:.14em;text-transform:uppercase}
+.cap{font-size:10px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:rgba(17,18,20,.45)}
+.top{display:flex;justify-content:space-between;align-items:center}
+.foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end}
+.name{font-size:16px;font-weight:500}.name small{display:block;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:rgba(17,18,20,.45);margin-top:4px;min-height:12px;font-weight:500}
+.hero{flex:1;position:relative;min-height:0}.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.title{font-weight:400;font-size:28px;letter-spacing:-.02em;line-height:1.15;margin:48px 0 12px}
+.body{font-size:15px;line-height:1.5;color:rgba(17,18,20,.62);margin:0}
+.big{font-weight:300;font-size:120px;letter-spacing:-.06em;line-height:.85;margin:40px 0 10px}
+.sq .big{font-size:150px;margin:auto 0 8px}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:16px 12px;margin-top:32px}.meta .v{display:block;font-size:15px;margin-top:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:52px;padding:0 26px;border-radius:26px;border:0;background:#111214;color:#fff;font:500 15px IT,Helvetica,Arial;cursor:pointer;transition:transform .08s,filter .1s}
+.btn:hover{filter:brightness(1.35)}.btn:active{transform:scale(.96)}.btn.l{background:rgba(17,18,20,.08);color:#111214}
+.link{font-size:14px;color:#111214;text-decoration:none;border-bottom:1px solid rgba(17,18,20,.25);padding-bottom:2px;align-self:flex-start}
+.list{margin:28px -16px 0;background:rgba(17,18,20,.05);padding:6px}
+.row{display:flex;justify-content:space-between;align-items:center;height:48px;padding:0 18px;border-radius:24px;font-size:15px;cursor:pointer;transition:background .12s}.row:hover{background:#fff}.row span{color:rgba(17,18,20,.45);font-size:13px}
+.inner{margin-top:auto;background:#fff;padding:22px 22px 18px;display:flex;flex-direction:column;gap:14px}
+.inner .r{display:flex;justify-content:space-between;align-items:center}
+@media(max-width:1000px){.g{grid-template-columns:1fr}}
+</style></head><body>
+
+<div class="sec"><b>Square · A</b>one hero in the middle — a foam, a single photo, or one number. Tag top-left, name bottom-left, a figure bottom-right.</div>
+<div class="g">
+ <div class="card sq" data-n="4.4"><div class="tag">Your formula</div><div class="hero"><svg class="foam" data-set="calendula,aloe,jojoba,squalane,greenclay"></svg></div>
+  <div class="foot"><div class="name" data-name="5 ingredients">5 ingredients<small></small></div><span class="cap">50 ml</span></div></div>
+ <div class="card sq" data-n="4.4"><div class="tag">Ingredient</div><div class="hero"><svg class="one" data-img="calendula"></svg></div>
+  <div class="foot"><div class="name">Calendula<small>Calms redness</small></div><span class="cap">30%</span></div></div>
+ <div class="card sq" data-n="4.4"><div class="tag">Your bottle</div><div class="big">18</div>
+  <div class="foot"><div class="name">Nights left<small>Runs out on the 22nd</small></div><span class="cap">No. 215</span></div></div>
+</div>
+
+<div class="sec"><b>Tall · B</b>text leads. Labels in the corners, one title or number, the action pinned to the bottom.</div>
+<div class="g">
+ <div class="card tall" data-n="6"><div class="top"><span class="cap">Ingredient</span><span class="cap">No. 03</span></div>
+  <div class="title">Calendula</div><p class="body">A marigold steeped in oil. It calms redness and helps skin settle after washing.</p>
+  <div class="meta"><div><span class="cap">Feels</span><span class="v">Soothing</span></div><div><span class="cap">Skin</span><span class="v">Dry, red</span></div><div><span class="cap">In your bottle</span><span class="v">30%</span></div><div><span class="cap">Origin</span><span class="v">Provence</span></div></div>
+  <div class="foot"><a class="link" href="#" onclick="return false">Read the full profile</a></div></div>
+ <div class="card tall" data-n="6"><div class="top"><span class="cap">Your bottle</span><span class="cap">No. 215</span></div>
+  <div class="big">18</div><span class="cap">Nights left</span>
+  <p class="body" style="margin-top:28px">At one pump a night you’ll run out on the 22nd. Refill now and it arrives before then.</p>
+  <div class="foot" style="gap:4px"><button class="btn l">Later</button><button class="btn" style="flex:1">Refill</button></div></div>
+ <div class="card tall" data-n="6"><div class="top"><span class="cap">Settings</span><span class="cap">Ritual</span></div>
+  <div class="title" style="margin-bottom:0">Evening reminder</div>
+  <div class="list" data-n="7"><div class="row">Remind me<span>9:30 pm</span></div><div class="row">Days<span>Every day</span></div><div class="row">Sound<span>Singing bowl</span></div><div class="row">Haptics<span>On</span></div></div></div>
+</div>
+
+<div class="sec"><b>Mixed</b>a visual on top, a card inside the card for the action. Inner shape = outer shape, smaller by the gap.</div>
+<div class="g">
+ <div class="card tall" data-n="6"><div class="tag">Your formula</div><div class="hero" style="min-height:240px"><svg class="foam" data-set="calendula,aloe,jojoba,squalane,greenclay"></svg></div>
+  <div class="inner" data-n="6"><div class="r"><div class="name" data-name="5 ingredients">5 ingredients<small></small></div><span class="cap">50 ml</span></div><button class="btn">Mix my bottle</button></div></div>
+ <div class="card tall" data-n="6"><div class="top"><span class="cap">Tonight</span><span class="cap">9:30 pm</span></div>
+  <div class="hero" style="min-height:220px"><svg class="one" data-img="greenclay"></svg></div>
+  <div class="title" style="margin:16px 0 8px">Green clay mask</div><p class="body">10 minutes, then rinse with warm water.</p>
+  <div class="foot" style="margin-top:24px"><button class="btn" style="flex:1">Start</button></div></div>
+ <div class="card tall" data-n="6"><div class="top"><span class="cap">This week</span><span class="cap">5 of 7</span></div>
+  <div class="big">5</div><span class="cap">Nights in a row</span>
+  <div class="inner" data-n="6"><div class="r"><div class="name">Keep it going<small>Next: Thursday</small></div></div><button class="btn l">See the week</button></div></div>
+</div>
+
+<script src="../foam.js"></script>
+<script>
+/* outline: a superellipse, |x|^n + |y|^n = 1. A (n 4.4) for squarish cards, B (n 6) for tall ones */
+function sqPath(w,h,n){const a=w/2,b=h/2,P=[];for(let k=0;k<240;k++){const t=k/240*Math.PI*2,c=Math.cos(t),s=Math.sin(t);P.push((a+a*Math.sign(c)*Math.pow(Math.abs(c),2/n)).toFixed(1)+' '+(b+b*Math.sign(s)*Math.pow(Math.abs(s),2/n)).toFixed(1))}return 'M'+P.join('L')+'Z'}
+function shape(){document.querySelectorAll('[data-n]').forEach(el=>el.style.clipPath=`path('${sqPath(el.offsetWidth,el.offsetHeight,+el.dataset.n)}')`)}
+addEventListener('load',shape);new ResizeObserver(shape).observe(document.body);
+const NAMES={calendula:['Calendula','calms redness'],aloe:['Aloe','cools'],jojoba:['Jojoba','balances oil'],squalane:['Squalane','seals in water'],greenclay:['Green clay','draws out']};
+const SHINE='<defs><radialGradient id="shine" cx=".32" cy=".26" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".35" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>';
+const pa=P=>P.length<3?'':'M'+P.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L')+'Z';
+let uid=0;
+/* the formula: five photo bubbles sharing walls; hover one and it swells, its neighbours give way, its name goes to the corner */
+document.querySelectorAll('svg.foam').forEach(sv=>{const id='f'+(uid++),set=sv.dataset.set.split(','),S=[1,.84,.92,.7,.78],B=set.map((k,i)=>({k,s:S[i],h:0}));
+ const nm=sv.closest('.card').querySelector('[data-name]');let hov=-1,C=[];
+ sv.addEventListener('pointermove',e=>{const r=sv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;hov=C.findIndex(c=>Math.hypot(x-c.x,y-c.y)<c.r);sv.style.cursor=hov>=0?'pointer':''});
+ sv.addEventListener('pointerleave',()=>hov=-1);
+ (function fr(){const r=sv.getBoundingClientRect(),W=r.width,H=r.height,R=Math.min(W,H)*.2;sv.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  B.forEach((b,i)=>b.h+=((hov===i?1:0)-b.h)*(hov===i?.3:.1));
+  const ang=[-90,-18,54,126,198].map(a=>a*Math.PI/180);C=B.map((b,i)=>{let rr=R*b.s*(1+.2*b.h);B.forEach((o,j)=>{if(j!==i)rr-=R*.06*o.h});return {x:W/2+Math.cos(ang[i])*R*.95,y:H/2+Math.sin(ang[i])*R*.95,r:rr}});
+  let o=SHINE;C.forEach((c,i)=>{const d=pa(cell2(C,i,2.5));o+=`<clipPath id="${id}${i}"><path d="${d}"/></clipPath><image clip-path="url(#${id}${i})" href="img/sw3_${B[i].k}.jpg" x="${c.x-R*1.3}" y="${c.y-R*1.3}" width="${R*2.6}" height="${R*2.6}" preserveAspectRatio="xMidYMid slice"/><path d="${d}" fill="url(#shine)"/>`});
+  sv.innerHTML=o;if(nm){const h=hov>=0?NAMES[B[hov].k]:null;nm.firstChild.nodeValue=h?h[0]:nm.dataset.name;nm.querySelector('small').textContent=h?h[1]:''}requestAnimationFrame(fr)})()});
+/* one photo, one bubble: it swells a little on hover */
+document.querySelectorAll('svg.one').forEach(sv=>{const id='o'+(uid++);let h=0,on=false;sv.addEventListener('pointerenter',()=>on=true);sv.addEventListener('pointerleave',()=>on=false);
+ (function fr(){const r=sv.getBoundingClientRect(),W=r.width,H=r.height,R=Math.min(W,H)*.42*(1+.06*h);h+=((on?1:0)-h)*.15;sv.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  sv.innerHTML=SHINE+`<clipPath id="${id}"><circle cx="${W/2}" cy="${H/2}" r="${R}"/></clipPath><image clip-path="url(#${id})" href="img/sw3_${sv.dataset.img}.jpg" x="${W/2-R}" y="${H/2-R}" width="${2*R}" height="${2*R}" preserveAspectRatio="xMidYMid slice"/><circle cx="${W/2}" cy="${H/2}" r="${R}" fill="url(#shine)"/>`;requestAnimationFrame(fr)})()});
+</script>
+<a id="backbtn" href="../index.html" style="display:none;position:fixed;left:20px;top:20px;z-index:9999;padding:10px 16px;border-radius:99px;background:#111214;color:#fff;font:500 13px Helvetica,Arial,sans-serif;text-decoration:none">← Back to the system</a>
+<script>let inSys=false;try{inSys=window.parent!==window&&!!window.parent.document.querySelector('.side')}catch(_){}if(!inSys){document.getElementById('backbtn').style.display='block';const b=document.body;b.style.paddingTop=(parseFloat(getComputedStyle(b).paddingTop)+56)+'px'}</script>
+</body></html>

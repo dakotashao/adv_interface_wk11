@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Foam — Design principles</title>
+<style>
+@font-face{font-family:IT;font-weight:300;src:url(fonts/inter-tight-latin-300-normal.woff2)}
+@font-face{font-family:IT;font-weight:400;src:url(fonts/inter-tight-latin-400-normal.woff2)}
+@font-face{font-family:IT;font-weight:500;src:url(fonts/inter-tight-latin-500-normal.woff2)}
+:root{--ink:#f2eee6;--bg:#171513;--mute:rgba(242,238,230,.5);--body:rgba(242,238,230,.78);--line:rgba(242,238,230,.1)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:IT,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;font-size:14px;line-height:1.55}
+.w{width:min(1080px,92vw);margin:0 auto}
+.cap{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+header{padding:80px 0 64px;border-bottom:1px solid var(--line)}
+h1{font-weight:400;font-size:40px;letter-spacing:-.02em;line-height:1.1;margin:14px 0 16px}
+header p{margin:0;max-width:620px;color:var(--body)}
+.meta{display:flex;gap:40px;margin-top:28px}
+.meta div p{margin:4px 0 0;color:var(--ink)}
+section{padding:64px 0;border-bottom:1px solid var(--line)}
+h2{font-weight:400;font-size:24px;letter-spacing:-.01em;margin:8px 0 10px}
+.lead{margin:0 0 32px;max-width:640px;color:var(--body)}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-weight:400;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);padding:0 16px 10px 0;border-bottom:1px solid var(--line)}
+td{vertical-align:top;padding:14px 16px 14px 0;border-bottom:1px solid var(--line);color:var(--body)}
+td:first-child{color:var(--ink);white-space:nowrap}
+td.n{color:var(--mute);width:44px}
+.tier{display:grid;grid-template-columns:280px 1fr;gap:40px;padding:32px 0;border-top:1px solid var(--line)}
+.lead+.tier{border-top:0;padding-top:0}
+.tier h3{font-weight:400;font-size:18px;margin:6px 0 10px}
+.tier p{margin:0 0 12px;color:var(--body)}
+.tier dl{margin:0;font-size:13px}
+.tier dt{color:var(--mute);font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin-top:12px}
+.tier dd{margin:2px 0 0;color:var(--body)}
+.tier svg{display:block;width:100%;height:auto;border-radius:20px;background:#1d1a17;user-select:none;-webkit-user-select:none;touch-action:none}
+ol.q{margin:0;padding:0;list-style:none;counter-reset:q}
+ol.q li{display:grid;grid-template-columns:44px 1fr 120px;padding:14px 0;border-bottom:1px solid var(--line);counter-increment:q}
+ol.q li:before{content:counter(q);color:var(--mute)}
+ol.q span{color:var(--mute);text-align:right}
+@media(max-width:860px){.tier{grid-template-columns:1fr}.meta{flex-direction:column;gap:16px}td:first-child{white-space:normal}}
+</style><style>body *{visibility:hidden}svg[data-d=ex],svg[data-d=ex] *{visibility:visible}svg[data-d=ex]{position:fixed!important;inset:0;width:100%!important;height:100%!important;border-radius:0!important;background:#45372f!important}html,body{background:#45372f!important;overflow:hidden}</style></head><body>
+<div class="w">
+<header>
+ <div class="cap">Foam design system · Draft 0.1</div>
+ <h1>Principles</h1>
+ <p>This page defines where foam comes from, which rules it turns into, and how much foam each kind of component is allowed to use.</p>
+ <div class="meta">
+  <div><div class="cap">Material</div><p>Soap foam</p></div>
+  <div><div class="cap">Tone</div><p>Supple</p></div>
+  <div><div class="cap">Applies to</div><p>All components, any product</p></div>
+ </div>
+</header>
+
+<section>
+ <div class="cap">1</div><h2>Physical properties</h2>
+ <p class="lead">The system starts from how real foam behaves. Each property below is the reason for one rule in section 2.</p>
+ <table>
+  <tr><th></th><th>Property</th><th>What happens in real foam</th><th>What it means for the UI</th></tr>
+  <tr><td class="n">1.1</td><td>Surface tension</td><td>A film pulls itself to the smallest possible surface, so a free bubble is round.</td><td>Shapes are circles and pills. No sharp corners.</td></tr>
+  <tr><td class="n">1.2</td><td>Shared walls</td><td>Bubbles that touch don't overlap. They share one flat wall between them.</td><td>Related elements touch and share a wall. A group sits inside one container.</td></tr>
+  <tr><td class="n">1.3</td><td>Constant volume</td><td>Pressing one bubble doesn't remove its air. It pushes into the bubbles around it.</td><td>When one element grows, its neighbours shrink. The group keeps its size.</td></tr>
+  <tr><td class="n">1.4</td><td>Stable at rest</td><td>Left alone, foam stays still.</td><td>Nothing moves unless the user does something.</td></tr>
+  <tr><td class="n">1.5</td><td>Merging and splitting</td><td>Bubbles join into one, or divide into several, when the foam changes.</td><td>Merge, split and fill are used only when a set of things changes.</td></tr>
+  <tr><td class="n">1.6</td><td>Damping</td><td>Foam gives way instantly, but the liquid in the films slows its return.</td><td>React at once. Return slowly.</td></tr>
+  <tr><td class="n">1.7</td><td>Adhesion</td><td>Two touching bubbles have less total surface than two apart, so they hold together. Pulled hard enough, the shared wall shrinks to nothing and they snap apart.</td><td>Joined elements stay joined through small movements. Separation is sudden, not stretched.</td></tr>
+ </table>
+</section>
+
+<section>
+ <div class="cap">2</div><h2>Rules</h2>
+ <p class="lead">Each rule includes a check you can apply to any new component.</p>
+ <table>
+  <tr><th></th><th>Rule</th><th>Definition</th><th>Check</th><th>From</th></tr>
+  <tr><td class="n">2.1</td><td>Cluster</td><td>Related elements share a wall and sit in one container. Groups are not separated by divider lines.</td><td>Do these belong together? Put them in one container.</td><td>1.1 · 1.2</td></tr>
+  <tr><td class="n">2.2</td><td>Still until touched</td><td>No motion at rest. Every change is caused by a user action or a real change in data. Exception: a Tier 4 element that takes up a large part of the screen may drift at the rhythm it represents. Everything else is completely still at rest.</td><td>What caused this motion? If nothing, remove it.</td><td>1.4</td></tr>
+  <tr><td class="n">2.3</td><td>Make room</td><td>An element that grows takes the space from its neighbours. It never grows past its container.</td><td>Does the container keep its size?</td><td>1.3</td></tr>
+  <tr><td class="n">2.4</td><td>Change by relationship</td><td>Merge, split and fill are used only when items are added, removed, combined, or change in proportion.</td><td>Is the user changing how many or how much?</td><td>1.5</td></tr>
+  <tr><td class="n">2.5</td><td>Supple timing</td><td>Respond within 100 ms. Settle over 400–700 ms.</td><td>Is there a delay before the first visible change?</td><td>1.6</td></tr>
+ </table>
+</section>
+
+<section>
+ <div class="cap">3</div><h2>Tiers</h2>
+ <p class="lead">Every component has a tier. A component can use its own tier and everything below it, but nothing above it. All demos are interactive.</p>
+ <div class="tier"><div><div class="cap">Tier 4</div><h3>Expressive</h3><p>The one element a screen exists for. Full foam physics.</p><dl><dt>Limits</dt><dd>One per screen. Its motion must stand for something real, such as a breath or a fill level.</dd><dt>At rest</dt><dd>The only tier allowed to move without input, and only when it is large on screen. It drifts at the pace it represents (here, the chosen breathing rate). Neighbouring bubbles stick while they touch, and snap apart when pulled far enough.</dd><dt>Examples</dt><dd>Breath — duration picker · Mixing your bottle</dd></dl></div><svg data-d="ex" viewBox="0 0 760 340"></svg></div>
+ <div class="tier"><div><div class="cap">Tier 3</div><h3>Relationship</h3><p>Merge, split and fill.</p><dl><dt>When</dt><dd>Items in a set are added, removed or combined, or a proportion changes.</dd><dt>Examples</dt><dd>Formula ingredients · Search results · Upload</dd></dl></div><svg data-d="l3" viewBox="0 0 760 170"></svg></div>
+ <div class="tier"><div><div class="cap">Tier 2</div><h3>Make room</h3><p>The touched item swells; the rest of its group shrinks to make room.</p><dl><dt>When</dt><dd>The element is one item in a group.</dd><dt>Examples</dt><dd>Sidebar · Bottle list · Menu</dd></dl></div><svg data-d="l2" viewBox="0 0 760 350"></svg></div>
+ <div class="tier"><div><div class="cap">Tier 1</div><h3>Respond</h3><p>A dimple on press, a slight swell on hover. Neighbours do not move.</p><dl><dt>When</dt><dd>The element is a single control.</dd><dt>Examples</dt><dd>Buttons</dd></dl></div><svg data-d="l1" viewBox="0 0 760 170"></svg></div>
+ <div class="tier"><div><div class="cap">Tier 0</div><h3>Shape</h3><p>Circles, pills and shared walls only. No foam motion.</p><dl><dt>When</dt><dd>Always. Every component has at least this.</dd><dt>Examples</dt><dd>Recent list · containers</dd></dl></div><svg data-d="l0" viewBox="0 0 760 220"></svg></div>
+</section>
+
+<section>
+ <div class="cap">4</div><h2>Choosing a tier</h2>
+ <p class="lead">Go down the list and stop at the first yes.</p>
+ <ol class="q">
+  <li>Is it the one thing this screen is for?<span>Tier 4</span></li>
+  <li>Is the user changing how many or how much of a set?<span>Tier 3</span></li>
+  <li>Is it one item in a group?<span>Tier 2</span></li>
+  <li>Is it a single control?<span>Tier 1</span></li>
+  <li>Anything else.<span>Tier 0</span></li>
+ </ol>
+</section>
+
+<section>
+ <div class="cap">5</div><h2>Not allowed</h2>
+ <table>
+  <tr><td class="n">5.1</td><td>Small elements moving at rest, or any bubble moving as decoration</td><td>Breaks 2.2</td></tr>
+  <tr><td class="n">5.2</td><td>Physics on a single small control</td><td>Tier 1 does not include physics</td></tr>
+  <tr><td class="n">5.3</td><td>An element growing outside its container</td><td>Breaks 2.3</td></tr>
+  <tr><td class="n">5.4</td><td>Motion that doesn't represent anything</td><td>Breaks 2.2 · 2.4</td></tr>
+  <tr><td class="n">5.5</td><td>A slow start on hover or press</td><td>Breaks 2.5</td></tr>
+ </table>
+</section>
+<div style="height:80px"></div>
+</div>
+<script src="foam.js"></script>
+<script>
+{
+const INK='#f2eee6',DARK='#171513',BG='#1d1a17',G=a=>`rgba(242,238,230,${a})`;
+const MC=document.createElement('canvas').getContext('2d');const tw=(t,s=14,w=500)=>{MC.font=`${w} ${s}px IT, Helvetica, Arial`;return MC.measureText(t).width};
+const pa=P=>P.length<3?'':'M'+P.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L')+'Z';
+/* Supple: rising toward a target is quick, falling back is slow */
+const ease=(o,k,t,up=.35,dn=.08)=>{o[k]+=(t-o[k])*(t>o[k]?up:dn)};
+const T=(x,y,s,o={})=>`<text x="${x}" y="${y}" font-size="${o.fs||14}" font-weight="${o.w||500}" fill="${o.c||INK}" fill-opacity="${o.op??1}" text-anchor="${o.a||'middle'}" ${o.ls?`letter-spacing="${o.ls}"`:''}>${s}</text>`;
+const DM=id=>`<radialGradient id="${id}"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset=".6" stop-color="#000" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>`;
+const ICON={plus:(x,y,c)=>`<path d="M${x-6} ${y}h12M${x} ${y-6}v12" stroke="${c}" stroke-width="1.6" stroke-linecap="round"/>`,
+ bell:(x,y,c)=>`<path d="M${x-6} ${y+4}h12M${x-4.5} ${y+4}v-4a4.5 4.5 0 0 1 9 0v4M${x-1.5} ${y+7}h3" fill="none" stroke="${c}" stroke-width="1.5" stroke-linecap="round"/>`,
+ info:(x,y,c)=>`<circle cx="${x}" cy="${y}" r="7" fill="none" stroke="${c}" stroke-width="1.4"/><path d="M${x} ${y-1}v5" stroke="${c}" stroke-width="1.5" stroke-linecap="round"/><circle cx="${x}" cy="${y-3.6}" r=".9" fill="${c}"/>`,
+ check:(x,y,c,o=1)=>`<path d="M${x-5} ${y}l3.5 3.5 6.5-7" fill="none" stroke="${c}" stroke-opacity="${o}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>`};
+function mount(sv,init){const vb=sv.viewBox.baseVal,W=vb.width,H=vb.height;const st={hov:null,mx:0,my:0,down:false};
+ const pt=e=>{const r=sv.getBoundingClientRect();return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]};
+ const d=init(st,W,H);
+ sv.addEventListener('pointermove',e=>{[st.mx,st.my]=pt(e);st.hov=d.hit(st.mx,st.my);sv.style.cursor=st.hov!=null?'pointer':''});
+ sv.addEventListener('pointerleave',()=>{st.hov=null;if(d.up)d.up();st.down=false});
+ sv.addEventListener('pointerdown',e=>{const [x,y]=pt(e);st.mx=x;st.my=y;const h=d.hit(x,y);if(h==null)return;e.preventDefault();st.down=true;d.down(h,x,y)});
+ window.addEventListener('pointerup',()=>{if(st.down&&d.up)d.up();st.down=false});
+ let vis=false;new IntersectionObserver(es=>{vis=es[0].isIntersecting}).observe(sv);
+ (function fr(){if(vis){d.step();sv.innerHTML=d.draw()}requestAnimationFrame(fr)})()}
+
+/* ── Expressive: hold to breathe in, let go to breathe out; pick a length ── */
+mount(document.querySelector('[data-d=ex]'),(st,W,H)=>{const b={r:0,hold:false,sel:1,h:[0,0,0],p:[0,0,0]};const opts=[['1','quick'],['3','reset'],['5','deep']];
+ const R0=78,R1=118,cx=300,cy=170;
+ /* idle: everything drifts at the selected breathing pace (6 breaths a minute = one cycle every 10 s) */
+ const D=opts.map(()=>({d:0,stuck:true}));const Rnow=()=>L(R0,R1,b.r)*(1+.025*Math.sin(performance.now()/1000*2*Math.PI/10));
+ const sats=()=>{const R=Rnow(),t=performance.now()/1000;return opts.map((o,i)=>{const a=(-38+38*i+3*Math.sin(t*.37+i*1.7))*Math.PI/180,r=30+3*b.h[i]-2*b.p[i],d=R+r+D[i].d;return {x:cx+Math.cos(a)*d,y:cy+Math.sin(a)*d,r}})};
+ function L(a,c,u){return a+(c-a)*u}
+ return {hit(x,y){if(Math.hypot(x-cx,y-cy)<Rnow())return'big';const S=sats();for(let i=0;i<3;i++)if(Math.hypot(x-S[i].x,y-S[i].y)<S[i].r+2)return i;return null},
+  down(h){if(h==='big')b.hold=true;else b.sel=h},up(){b.hold=false},
+  step(){/* breathing pace: about 4 s in, 6 s out */ b.r+=b.hold?(1-b.r)*.022:(0-b.r)*.012;
+   for(let i=0;i<3;i++){ease(b.h,i,st.hov===i?1:0);ease(b.p,i,st.down&&st.hov===i?1:0,.5,.08)}
+   /* each small bubble wants to wander (gap from touching, px). Touching bubbles stick: they stay joined
+      until the pull is strong enough, then snap apart. Apart bubbles snap together once they come close. */
+   const t=performance.now()/1000;D.forEach((q,i)=>{const free=b.hold||st.hov===i?-8:-4+11*Math.sin(t*2*Math.PI/10+i*2.1)+4*Math.sin(t*2*Math.PI/6.3+i);
+    if(q.stuck){if(free>7)q.stuck=false}else if(free<1.5)q.stuck=true;
+    const tgt=q.stuck?Math.min(free,-6):free;q.d+=(tgt-q.d)*(Math.abs(tgt-q.d)>5?.25:.04)})},
+  draw(){const R=Rnow(),S=sats(),C=[{x:cx,y:cy,r:R},...S];let o='';
+   o+=`<path d="${pa(cell2(C,0,3))}" fill="${G(.1+.04*b.r)}"/>`;
+   S.forEach((s,i)=>{const on=b.sel===i;o+=`<path d="${pa(cell2(C,i+1,3))}" fill="${on?G(.94):G(.13+.06*b.h[i])}"/>`+T(s.x,s.y-1,opts[i][0]+' min',{fs:13,c:on?DARK:INK})+T(s.x,s.y+14,opts[i][1],{fs:10,w:400,c:on?DARK:INK,op:.55})});
+   const n=opts[b.sel][0];o+=T(cx,cy+22,n,{fs:72,w:300})+T(cx,cy+50,b.hold?(b.r>.97?'hold':'breathe in'):(b.r>.03?'breathe out':'hold to breathe in'),{fs:11,w:400,op:.55,ls:1});
+   return o}}});
+
+/* ── L3: a set changes — add or remove items; they join and part ── */
+mount(document.querySelector('[data-d=l3]'),(st,W,H)=>{const PH=40,OV=10,X0=40,Y=104;const w0=t=>tw(t)+36;
+ const items=['Calendula','Oat','Squalane'].map(t=>({t,w:w0(t),base:w0(t),h:0}));const pool=['Rosehip','Aloe','Niacinamide','Green tea','Jojoba'];const add={h:0,p:0};let C=[];
+ const fill={v:0};
+ function layout(){let acc=X0;const C=[];items.forEach(it=>{const w=Math.max(.5,it.w);C.push(w<PH?{x:acc+w/2,y:Y,r:w/2,it}:{x:acc+w/2,y:Y,pw:w,ph:PH,it});acc+=w-OV*Math.min(1,w/PH)});const ar=PH/2*(1+.08*add.h)*(1-.08*add.p);C.push({x:acc+ar,y:Y,r:ar,add:1});return C}
+ return {hit(x,y){if(Math.abs(y-Y)>PH/2+2)return null;for(const c of C){const hw=c.pw?c.pw/2:c.r;if(x>=c.x-hw&&x<=c.x+hw)return c.add?'add':c.it}return null},
+  down(h,x){if(h==='add'){if(pool.length){const t=pool.shift();items.push({t,w:0,base:w0(t),h:0})}}else{const c=C.find(c=>c.it===h);if(c&&x>c.x+h.w/2-30&&items.filter(i=>!i.dead).length>1){h.dead=true;pool.unshift(h.t)}}},
+  step(){items.forEach(it=>{const hv=st.hov===it&&!it.dead;ease(it,'h',hv?1:0,.35,.1);ease(it,'w',it.dead?0:it.base+(hv?14:0),.3,it.dead?.25:.1)});
+   for(let i=items.length-1;i>=0;i--)if(items[i].dead&&items[i].w<1)items.splice(i,1);
+   ease(add,'h',st.hov==='add'?1:0,.35,.1);ease(add,'p',st.down&&st.hov==='add'?1:0,.5,.08);
+   ease(fill,'v',items.filter(i=>!i.dead).length/8,.06,.06)},
+  draw(){C=layout();let o=T(X0,52,'YOUR FORMULA',{fs:11,w:400,op:.5,a:'start',ls:1.3});
+   C.forEach((c,i)=>{const P=cell2(C,i,2.5);if(c.add){o+=`<path d="${pa(P)}" fill="none" stroke="${G(.3+.3*add.h)}"/>`+ICON.plus(c.x,Y,INK);return}
+    const it=c.it;o+=`<path d="${pa(P)}" fill="${G(.13+.07*it.h)}"/>`;
+    if(it.w>it.base*.6){const op=Math.min(1,(it.w/it.base-.6)/.4);o+=T(c.x-6*it.h,Y+5,it.t,{op});
+     if(it.h>.05)o+=`<path d="M${c.x+it.w/2-22} ${Y-4}l8 8M${c.x+it.w/2-14} ${Y-4}l-8 8" stroke="${INK}" stroke-opacity="${.6*it.h*op}" stroke-width="1.4" stroke-linecap="round"/>`}});
+   return o}}});
+
+/* ── L2: the sidebar — one row swells, its group gives way inside the tray ── */
+mount(document.querySelector('[data-d=l2]'),(st,W,H)=>{const GR=[['RITUAL',[['Morning wash','7:30 am'],['Evening ritual','9:30 pm']]],['YOUR BOTTLE',[['No. 215','18 nights'],['Skin notes','3']]],['YOU',[['Settings','']]]];
+ const R=[];GR.forEach(g=>g[1].forEach(r=>R.push({h:0,f:0})));let sel=1;const X=40,Wd=300,RH=36,GAP=4,PAD=5,ex=10;let geo=[];
+ return {hit(x,y){if(x<X||x>X+Wd)return null;for(let i=0;i<geo.length;i++){const g=geo[i];if(y>=g[0]&&y<=g[0]+g[1])return i}return null},
+  down(i){sel=i},
+  step(){R.forEach((r,i)=>{ease(r,'h',st.hov===i?1:0,.35,.1);ease(r,'f',sel===i?1:0,.35,.12)})},
+  draw(){let o='',y=34,k=0;geo=[];
+   GR.forEach(([name,rows])=>{o+=T(X,y,name,{fs:10,w:400,op:.5,a:'start',ls:1.2});y+=12;
+    const idx=rows.map((_,j)=>k+j),H0=idx.map(i=>RH+ex*R[i].h),sc=rows.length>1?rows.length*RH/H0.reduce((a,b)=>a+b,0):1,Hs=H0.map(h=>rows.length>1?h*sc:RH);
+    const th=rows.length*RH+GAP*(rows.length-1)+2*PAD;o+=`<rect x="${X-PAD}" y="${y}" width="${Wd+2*PAD}" height="${th}" rx="${(RH+2*PAD)/2}" fill="${G(.06)}"/>`;
+    let yy=y+PAD;rows.forEach((r,j)=>{const i=idx[j],h=Hs[j],on=R[i].f>.5;geo[i]=[yy,h];
+     o+=`<rect x="${X}" y="${yy}" width="${Wd}" height="${h}" rx="${Math.min(h,RH)/2}" fill="${on?G(.94):G(.1+.08*R[i].h)}"/>`+T(X+18,yy+h/2+5,r[0],{c:on?DARK:INK,a:'start',fs:13})+T(X+Wd-16,yy+h/2+4,r[1],{fs:11,w:400,c:on?DARK:INK,op:.55,a:'end'});yy+=h+GAP});
+    k+=rows.length;y+=th+22});
+   return o}}});
+
+/* ── L1: single controls respond alone ── */
+mount(document.querySelector('[data-d=l1]'),(st,W,H)=>{const Y=85;
+ const C=[{k:'btn',t:'Mix bottle',lv:1},{k:'btn',t:'Save formula',lv:2}].map(c=>Object.assign(c,{h:0,p:0,dim:0,dx:0,dy:0,v:c.on?1:0}));
+ let x=40;C.forEach(c=>{c.w=c.k==='btn'?tw(c.t)+44:c.k==='tg'?tw(c.t)+70:tw(c.t)+44;c.x=x;x+=c.w+(c.k==='btn'?16:36)});
+ return {hit(px,py){if(Math.abs(py-Y)>24)return null;for(let i=0;i<C.length;i++)if(px>=C[i].x&&px<=C[i].x+C[i].w)return i;return null},
+  down(i,px,py){const c=C[i];c.dx=px;c.dy=py;if(c.k!=='btn')c.on=!c.on},
+  step(){C.forEach((c,i)=>{const dn=st.down&&st.hov===i;ease(c,'h',st.hov===i?1:0,.35,.1);ease(c,'p',dn?1:0,.5,.07);ease(c,'dim',dn&&c.k==='btn'?1:0,.4,.05);c.v+=((c.on?1:0)-c.v)*.35})},
+  draw(){let o=`<defs>${DM('dmL1')}</defs>`;
+   C.forEach((c,i)=>{if(c.k==='btn'){const hp=40*(1-.05*c.p),f=c.lv===1?G(.94-.04*c.h):G(.13+.06*c.h),ink=c.lv===1?DARK:INK;
+     o+=`<clipPath id="bL${i}"><rect x="${c.x}" y="${Y-hp/2}" width="${c.w}" height="${hp}" rx="${hp/2}"/></clipPath><rect x="${c.x}" y="${Y-hp/2}" width="${c.w}" height="${hp}" rx="${hp/2}" fill="${f}"/>`;
+     if(c.dim>.01)o+=`<circle clip-path="url(#bL${i})" cx="${c.dx}" cy="${c.dy}" r="${14+22*c.dim}" fill="url(#dmL1)" fill-opacity="${c.dim}"/>`;
+     o+=T(c.x+c.w/2,Y+5,c.t,{c:ink})}
+    else if(c.k==='tg'){const kx=c.x+c.w-48;o+=T(c.x,Y+5,c.t,{a:'start',op:.85})+`<rect x="${kx}" y="${Y-14}" width="48" height="28" rx="14" fill="${c.v>.5?G(.94):G(.13+.05*c.h)}"/><circle cx="${kx+14+20*c.v}" cy="${Y}" r="${10+.6*c.h-1*c.p}" fill="${c.v>.5?DARK:INK}"/>`}
+    else{const r=12+.6*c.h-1*c.p,cx=c.x+12;o+=`<circle cx="${cx}" cy="${Y}" r="${r}" fill="${c.v>.5?G(.94):'none'}" stroke="${c.v>.5?'none':G(.4+.2*c.h)}"/>`+ICON.check(cx,Y,DARK,c.v)+T(c.x+34,Y+5,c.t,{a:'start',op:.85})}});
+   return o}}});
+
+/* ── L0: shape only — a static group in one tray ── */
+mount(document.querySelector('[data-d=l0]'),(st,W,H)=>{const rows=[['Today','Calm down','1 min'],['Yesterday','Wind-down','9 min'],['Wed','Morning reset','3 min']];const X=40,Wd=300,RH=44,GAP=4,PAD=5;
+ return {hit(){return null},down(){},step(){},
+  draw(){let o=T(X,34,'RECENT',{fs:10,w:400,op:.5,a:'start',ls:1.2}),y=46;const th=rows.length*RH+GAP*(rows.length-1)+2*PAD;
+   o+=`<rect x="${X-PAD}" y="${y}" width="${Wd+2*PAD}" height="${th}" rx="${(RH+2*PAD)/2}" fill="${G(.06)}"/>`;let yy=y+PAD;
+   rows.forEach(r=>{o+=`<rect x="${X}" y="${yy}" width="${Wd}" height="${RH}" rx="${RH/2}" fill="${G(.1)}"/>`+T(X+18,yy+19,r[0],{fs:13,a:'start'})+T(X+18,yy+34,r[1],{fs:11,w:400,op:.5,a:'start'})+T(X+Wd-16,yy+27,r[2],{fs:11,w:400,op:.55,a:'end'});yy+=RH+GAP});
+   return o}}});
+}
+</script><a id="backbtn" href="index.html" style="display:none;position:fixed;left:20px;top:20px;z-index:9999;padding:10px 16px;border-radius:99px;background:#111214;color:#fff;font:500 13px Helvetica,Arial,sans-serif;text-decoration:none">← Back to the system</a>
+<script>let inSys=false;try{inSys=window.parent!==window&&!!window.parent.document.querySelector('.side')}catch(_){}if(!inSys){document.getElementById('backbtn').style.display='block';const b=document.body;b.style.paddingTop=(parseFloat(getComputedStyle(b).paddingTop)+56)+'px'}</script>
+</body></html>
