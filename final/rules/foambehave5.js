@@ -145,13 +145,21 @@ function startAll(){
   draw(){const md=modeOf(sv),C=B.filter(b=>b.r>.6);let o=`<rect x="${X0}" y="${Y0}" width="${JW}" height="${JH}" rx="26" fill="rgba(255,240,225,.07)"/><path d="M140,41V27Q140,19 148,19H172Q180,19 180,27V41Z" fill="rgba(255,240,225,.1)"/>`;
    C.forEach((b,i)=>o+=`<path d="${pth(cell2(C,i,1.6))}" fill="rgba(255,255,255,${(.14+.16*(b.h||0)).toFixed(3)})"/>`);
    const t=md==='ind'?'Mixing your bottle':p<1?`Mixing your bottle · ${Math.round(p*100)}%`:'Ready';return o+T(160,238,t,12.5,{c:INK,op:.55})}})}}
-{const sv=document.getElementById('p-bar');if(sv){const X0=50,X1=350,Y=126,H=20;let p=0,hold=0,last='det',done=0;const modeOf=()=>sv.parentElement.dataset.mode||'det';
- const capP=(x,y,w,h)=>{const r=h/2;w=Math.max(w,h);return `M${x+r},${y}H${x+w-r}A${r},${r} 0 0 1 ${x+w-r},${y+h}H${x+r}A${r},${r} 0 0 1 ${x+r},${y}Z`};
- fm('p-bar',{step(st,dt){const md=modeOf();if(md!==last){last=md;p=0;hold=0}if(md==='det'){if(p<1)p=Math.min(1,p+dt/7);else{hold+=dt;if(hold>2.2){p=0;hold=0}}}done=L(done,md==='det'&&p>=1?1:0,.1)},
-  draw(st){const md=modeOf();let o=`<path d="${capP(X0,Y,X1-X0,H)}" fill="rgba(255,240,225,.08)"/>`;
-   if(md==='det'){const e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2,w=(X1-X0)*e;if(p>0)o+=`<path d="${capP(X0,Y-2*done,w,H+4*done)}" fill="rgba(242,240,236,${(.8+.2*done).toFixed(2)})"/>`;
-     o+=T(X0+2,Y-16,p<1?'Mixing':'Ready',14,{c:INK,a:'start'})+T(X1-2,Y-16,Math.round(p*100)+'%',14,{c:INK,a:'end',op:.6})}
-   else{const u=(Math.sin(st.t*1.5)+1)/2,v=Math.abs(Math.cos(st.t*1.5)),w=56+70*v,x=X0+(X1-X0-w)*u;o+=`<path d="${capP(x,Y,w,H)}" fill="rgba(242,240,236,.85)"/>`+T(X0+2,Y-16,'Mixing',14,{c:INK,a:'start'})}
+{const sv=document.getElementById('p-bar');if(sv){const X=36,Y=92,Wd=328,H=16;let p=0,hold=0,last='det',done=-1;const modeOf=()=>sv.parentElement.dataset.mode||'det';
+ const W=a=>`rgba(255,255,255,${a})`,ez=t=>1-Math.pow(1-t,3);
+ const capP=(x,y,w,h)=>{const r=Math.min(h,w)/2;return `M${x+r},${y}H${x+w-r}A${r},${r} 0 0 1 ${x+w-r},${y+h}H${x+r}A${r},${r} 0 0 1 ${x+r},${y}Z`};
+ fm('p-bar',{step(st,dt){const md=modeOf();if(md!==last){last=md;p=0;hold=0;done=-1}if(md==='det'){if(p<1)p=Math.min(1,p+dt/4.2);else{if(done<0)done=0;done+=dt;hold+=dt;if(hold>2.4){p=0;hold=0;done=-1}}}},
+  draw(st){const md=modeOf();let o=`<path d="${capP(X,Y,Wd,H)}" fill="${W(.12)}"/>`;
+   if(md==='det'){o+=`<text x="${X}" y="${Y-18}" font-size="13" fill="#fff" fill-opacity=".75">${p<1?'Finding your balance':'Ready'}</text><text x="${X+Wd}" y="${Y-18}" font-size="13" fill="#fff" fill-opacity=".5" text-anchor="end">${Math.round(p*100)}%</text>`;
+    const fw=Wd*p,lead=40*clamp((1-p)/.12,0,1),solid=fw-lead;
+    if(solid>H)o+=`<path d="${capP(X,Y,solid,H)}" fill="#fff"/>`;
+    if(fw>H&&lead>.5){const B=[];for(let x=X+H/2;x<=X+fw-H/2+.1;x+=12){const age=clamp((fw-(x-X))/40,0,1);B.push({x,y:Y+H/2,r:H/2*(.55+.45*age)})}
+     const C=cellsOf(B,1.2);o+=C.map((c,i)=>B[i].x>X+solid-H/2?`<path d="${pth(c)}" fill="#fff"/>`:'').join('')}
+    else if(fw>0&&solid<=H)o+=`<circle cx="${X+H/2}" cy="${Y+H/2}" r="${H/2*Math.min(1,fw/H)}" fill="#fff"/>`;
+    if(done>=0){const q=clamp(done/.9,0,1);if(q<1)o+=`<circle cx="${X+Wd-H/2}" cy="${Y+H/2-34*ez(q)}" r="${H/2*(.5+q*.3)}" fill="${W(.9*(1-q))}"/>`}}
+   else{o+=`<text x="${X}" y="${Y-18}" font-size="13" fill="#fff" fill-opacity=".75">Finding your balance</text>`;
+    const B=[],n=7,sp=(st.t*.35)%1,cx=X+H/2+(Wd-H)*(.5-.5*Math.cos(sp*Math.PI*2));for(let i=0;i<n;i++){const d=(i-(n-1)/2)*11;const x=cx+d;if(x<X+H/2-.1||x>X+Wd-H/2+.1)continue;B.push({x,y:Y+H/2,r:H/2*(1-Math.abs(i-(n-1)/2)/n*.9)})}
+    const C=cellsOf(B,1.2);o+=C.map(c=>`<path d="${pth(c)}" fill="#fff"/>`).join('')}
    return o}})}}
 document.querySelectorAll('.pg .seg button').forEach(b=>b.addEventListener('click',()=>{const c=b.closest('.pg');c.dataset.mode=b.dataset.m;c.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===b))}));
 
