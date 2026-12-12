@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rich tooltip · foam</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#120c08;color:#ece4d8;font:400 15px "Inter Tight",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;display:grid;place-items:center;padding:40px}
+.t{position:relative;width:min(92vw,760px);aspect-ratio:760/560;border-radius:34px;background:#1d1612;overflow:hidden}
+svg{position:absolute;inset:0;width:100%;height:100%;user-select:none;-webkit-user-select:none;touch-action:none}
+text{font-family:"Inter Tight",Helvetica,Arial,sans-serif;pointer-events:none}
+</style></head><body>
+<div class="t"><svg id="sv" viewBox="0 0 760 560"></svg></div>
+<script>
+/* Rich tooltip, made of foam. Point at an item: a small bubble buds off it, then the card grows as a cluster of bubbles that share walls —
+   one holds the words, one is the action. Press the action: the cluster pulls together, turns into three bubbles that think,
+   then one bubble with a check, which sinks back into the item and leaves it marked. Move away without pressing: the cluster
+   shrinks back into the small bubble and the item. Same springs as the nav: answer at once, settle slowly, never overshoot. */
+const sv=document.getElementById('sv'),INK='#ece4d8',DK='#1d1912',ACC='#dce48c',CR='#ece4d8',BAR='#2a211b',CELL='#3a2f28',HOV='#857c72';
+const L=(a,b,t)=>a+(b-a)*t,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const ST=(o,k,t,K=.09,D=.6)=>{o[k+'v']=((o[k+'v']||0)+(t-(o[k]??t))*K)*D;o[k]=(o[k]??t)+o[k+'v'];return o[k]};
+const T=(x,y,s,fs,o={})=>`<text x="${x}" y="${y}" font-size="${fs}" fill="${o.c||INK}" text-anchor="${o.a||'middle'}" font-weight="${o.w||400}" opacity="${(o.op??1).toFixed?(o.op??1).toFixed(2):o.op}">${s}</text>`;
+function clipHP(P,nx,ny,d){const o=[];for(let k=0;k<P.length;k++){const A=P[k],B=P[(k+1)%P.length],fa=nx*A[0]+ny*A[1]-d,fb=nx*B[0]+ny*B[1]-d;if(fa<=0)o.push(A);if((fa<=0)!==(fb<=0)){const t=fa/(fa-fb);o.push([A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t])}}return o}
+/* each bubble is cut by its neighbours on the shared (radical) wall, with a thin gap */
+function cells(B,gap=2.4){return B.map((a,i)=>{if(a.r<.6)return '';let P=[];for(let k=0;k<64;k++){const t=k/64*Math.PI*2;P.push([a.x+a.r*Math.cos(t),a.y+a.r*Math.sin(t)])}
+ B.forEach((b,j)=>{if(j===i||b.r<.6||P.length<3)return;const dx=b.x-a.x,dy=b.y-a.y,dd=Math.hypot(dx,dy);if(dd>=a.r+b.r||dd<.01)return;const nx=2*dx,ny=2*dy,d=(b.x*b.x+b.y*b.y-b.r*b.r)-(a.x*a.x+a.y*a.y-a.r*a.r);P=clipHP(P,nx,ny,d-gap*dd)});
+ return P.length>2?'M'+P.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L')+'Z':''})}
+const IP={leaf:'M4.5 15.5C4.5 8.5 9 4.5 16 4.5c0 7-4 11-11 11zM4.5 15.5l6-6',mask:'M4 7c2-2 10-2 12 0v4c0 3-3 5-6 5s-6-2-6-5zM7.5 10h1M11.5 10h1'};
+const ICON=(k,x,y,c=INK,s=1.1)=>`<path d="${IP[k]}" transform="translate(${x-10*s},${y-10*s}) scale(${s})" fill="none" stroke="${c}" stroke-width="${1.3/s}" stroke-linecap="round" stroke-linejoin="round"/>`;
+/* the bar */
+const ITEMS=[{k:'leaf',l:'Calm down',sub:'Now · 6 breaths a minute',title:'Calm down',meta:'3 min',act:'Start',x:362},{k:'mask',l:'Evening mask',sub:'Thu · 9:30 pm',title:'Rhassoul clay',meta:'10 min',act:'Add to tonight',x:428}];
+ITEMS.forEach(it=>{it.h=0;it.mark=0;it.r=34});
+const st={mx:-1,my:-1,down:0,t:0};
+const Q={i:-1,stage:'off',t:0,grace:0};  // stages: off · bud · card · merge · think · done · sink
+/* the card cluster: words, action, and a small one for the time — positions relative to the bud */
+const C=[{x:0,y:0,r:0},{x:0,y:0,r:0},{x:0,y:0,r:0}];const BUD={r:0};const DOTS=[{x:0,y:0,r:0},{x:0,y:0,r:0},{x:0,y:0,r:0}];
+function layout(it){const bx=it.x,by=330;return [{x:bx-8,y:by-150,r:98},{x:bx+72,y:by-62,r:46},{x:bx-104,y:by-82,r:30}]}
+const pt=e=>{const m=sv.getScreenCTM(),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());return[p.x,p.y]};
+sv.addEventListener('pointermove',e=>{[st.mx,st.my]=pt(e)});sv.addEventListener('pointerleave',()=>{st.mx=st.my=-1});
+sv.addEventListener('pointerdown',e=>{[st.mx,st.my]=pt(e);st.down=1;if(Q.stage==='card'&&C[1].r>20&&Math.hypot(st.mx-C[1].x,st.my-C[1].y)<C[1].r){Q.stage='merge';Q.t=0}});
+sv.addEventListener('pointerup',()=>{st.down=0});
+const overItem=()=>ITEMS.findIndex(it=>Math.hypot(st.mx-it.x,st.my-430)<it.r+4);
+const overCard=()=>Q.stage==='card'&&C.some(c=>c.r>4&&Math.hypot(st.mx-c.x,st.my-c.y)<c.r+6);
+let last=performance.now();
+(function fr(now){const dt=Math.min(.05,(now-last)/1000);last=now;st.t+=dt;Q.t+=dt;
+ const hv=overItem();
+ // which item the tooltip belongs to, and when it leaves
+ if(['off','bud','card'].includes(Q.stage)){
+  if(hv>=0&&(Q.i!==hv||Q.stage==='off')){if(Q.stage==='off'||Q.i!==hv){Q.i=hv;Q.stage='bud';Q.t=0}}
+  if(hv<0&&!overCard()){Q.grace+=dt;if(Q.grace>.3&&Q.stage!=='off'){Q.stage='off';Q.t=0}}else Q.grace=0;
+  if(Q.stage==='bud'&&Q.t>.12)Q.stage='card'}
+ const it=ITEMS[Q.i]||ITEMS[0];
+ ITEMS.forEach((o,i)=>{ST(o,'h',i===hv?1:0,i===hv?.2:.09,.6);ST(o,'mark',o.marked?1:0,.07,.6)});
+ // the cluster
+ const tgt=layout(it),bx=it.x,budY=430-it.r-20;
+ const show=['bud','card'].includes(Q.stage);ST(BUD,'r',show||Q.stage==='merge'?6:0,.2,.6);
+ C.forEach((c,j)=>{if(c.x===0){c.x=bx;c.y=budY}
+  let tx=bx,ty=budY,tr=0;
+  if(Q.stage==='card'){const d=j*.07;if(Q.t>d){tx=tgt[j].x;ty=tgt[j].y;tr=tgt[j].r*(j===1&&Math.hypot(st.mx-c.x,st.my-c.y)<c.r?1.08:1)}}
+  if(Q.stage==='merge'){tx=bx;ty=budY-70;tr=Q.t<.15?(j===1?tgt[1].r*1.12:tgt[j].r):0}
+  ST(c,'x',tx,.09,.6);ST(c,'y',ty,.09,.6);ST(c,'r',tr,Q.stage==='off'?.12:.08,.62)});
+ if(Q.stage==='merge'&&Q.t>.55){Q.stage='think';Q.t=0}
+ if(Q.stage==='think'&&Q.t>1.4){Q.stage='done';Q.t=0}
+ if(Q.stage==='done'&&Q.t>.8){Q.stage='sink';Q.t=0}
+ if(Q.stage==='sink'&&Q.t>.6){it.marked=!it.marked;Q.stage='off';Q.t=0;Q.grace=1}
+ // thinking: three bubbles that pass the swell around, then pull into one
+ const cx=bx,cy=budY-70;DOTS.forEach((d,j)=>{let tx=cx,ty=cy,tr=0;
+  if(Q.stage==='think'){const a=j/3*Math.PI*2-Math.PI/2+st.t*1.2,sw=Math.max(0,Math.sin(st.t*4-j*2.1));tx=cx+Math.cos(a)*16;ty=cy+Math.sin(a)*16;tr=16+6*sw}
+  if(Q.stage==='done'){tr=j===0?28:0}
+  if(Q.stage==='sink'){tx=cx;ty=L(cy,430,Math.min(1,Q.t/.5));tr=j===0?L(28,8,Math.min(1,Q.t/.5)):0}
+  if(d.x===0){d.x=cx;d.y=cy}ST(d,'x',tx,.1,.6);ST(d,'y',ty,.1,.6);ST(d,'r',tr,.1,.6)});
+ // draw
+ let g=`<rect width="760" height="560" fill="none"/>`+T(40,64,'Rich tooltip',22,{a:'start',w:300})+T(40,88,'Point at an item · press its action',12.5,{a:'start',c:'rgba(236,228,216,.5)'});
+ // bar: two bubbles sharing a wall inside a film
+ const BB=ITEMS.map(o=>({x:o.x,y:430,r:o.r*(1+.12*o.h)}));const bw=cells(BB,2.4);
+ g+=`<path d="M${BB[0].x-BB[0].r-12},430a${BB[0].r+12},${BB[0].r+12} 0 0 1 ${BB[0].r+12},${-(BB[0].r+12)}H${BB[1].x}a${BB[1].r+12},${BB[1].r+12} 0 0 1 0,${2*(BB[1].r+12)}H${BB[0].x}a${BB[0].r+12},${BB[0].r+12} 0 0 1 ${-(BB[0].r+12)},${-(BB[0].r+12)}Z" fill="${BAR}"/>`;
+ ITEMS.forEach((o,i)=>{g+=`<path d="${bw[i]}" fill="${o.h>.5?HOV:CELL}"/>`+ICON(o.k,o.x,430);if(o.mark>.02)g+=`<circle cx="${o.x}" cy="430" r="${BB[i].r+5}" fill="none" stroke="${ACC}" stroke-width="2" opacity="${o.mark.toFixed(2)}"/>`});
+ // the bud and the cluster
+ if(BUD.r>.5)g+=`<circle cx="${bx}" cy="${budY}" r="${BUD.r.toFixed(1)}" fill="${CR}"/>`;
+ const cp=cells(C,3);const cardFill=[CR,ACC,'#d8cfc2'];
+ C.forEach((c,j)=>{if(cp[j])g+=`<path d="${cp[j]}" fill="${cardFill[j]}"/>`});
+ const k0=cl((C[0].r-70)/28,0,1),k1=cl((C[1].r-30)/16,0,1),k2=cl((C[2].r-18)/12,0,1);
+ if(k0>.02)g+=T(C[0].x,C[0].y-18,it.sub,12,{c:'rgba(29,25,18,.55)',op:k0})+T(C[0].x,C[0].y+12,it.title,22,{c:DK,op:k0})+T(C[0].x,C[0].y+36,'tonight',12,{c:'rgba(29,25,18,.45)',op:k0});
+ if(k1>.02)g+=T(C[1].x,C[1].y+5,it.act,it.act.length>6?11.5:14,{c:DK,w:500,op:k1});
+ if(k2>.02)g+=T(C[2].x,C[2].y+5,it.meta,12,{c:DK,op:k2});
+ const dp=cells(DOTS,2.4);DOTS.forEach((d,j)=>{if(dp[j])g+=`<path d="${dp[j]}" fill="${ACC}"/>`});
+ if(Q.stage==='done'&&DOTS[0].r>18){const s=DOTS[0];g+=`<path d="M${s.x-9},${s.y}l6,6l12,-13" fill="none" stroke="${DK}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="40" stroke-dashoffset="${(40*(1-Math.min(1,Q.t/.35))).toFixed(1)}"/>`}
+ sv.innerHTML=g;sv.style.cursor=hv>=0||(Q.stage==='card'&&C[1].r>20&&Math.hypot(st.mx-C[1].x,st.my-C[1].y)<C[1].r)?'pointer':'';
+ requestAnimationFrame(fr)})(last);
+</script></body></html>
