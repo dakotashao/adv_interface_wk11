@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rich tooltip · how it appears</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#120c08;color:#ece4d8;font:400 15px "Inter Tight",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;padding:56px 4vw}
+.g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:1300px;margin:0 auto}
+.t{position:relative;aspect-ratio:400/520;border-radius:34px;background:#1d1612;overflow:hidden}
+.t b{position:absolute;left:22px;top:16px;font-weight:300;color:rgba(236,228,216,.42);z-index:2}.t b i{font-style:normal;color:#dce48c;margin-right:8px}
+svg{position:absolute;inset:0;width:100%;height:100%;user-select:none;-webkit-user-select:none;touch-action:none}
+text{font-family:"Inter Tight",Helvetica,Arial,sans-serif;pointer-events:none}
+@media(max-width:900px){.g{grid-template-columns:1fr}}
+</style></head><body>
+<div class="g">
+ <div class="t"><b><i>A</i>Inflate · a bubble that flattens into the card</b><svg id="A" viewBox="0 0 400 520"></svg></div>
+ <div class="t"><b><i>B</i>Pull · drawn out of the item on a neck</b><svg id="B" viewBox="0 0 400 520"></svg></div>
+ <div class="t"><b><i>C</i>Rise · floats up and settles</b><svg id="C" viewBox="0 0 400 520"></svg></div>
+</div>
+<script>
+const INK='#ece4d8',DK='#1d1912',ACC='#dce48c',BAR='#2a211b',CELL='#3a2f28',HOV='#857c72',DIM='rgba(236,228,216,.55)';
+const L=(a,b,t)=>a+(b-a)*t,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),ez=t=>{t=cl(t,0,1);return t*t*(3-2*t)},eo=t=>{t=cl(t,0,1);return 1-Math.pow(1-t,3)};
+const ST=(o,k,t,K=.09,D=.6)=>{o[k+'v']=((o[k+'v']||0)+(t-(o[k]??t))*K)*D;o[k]=(o[k]??t)+o[k+'v'];return o[k]};
+const T=(x,y,s,fs,o={})=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${fs}" fill="${o.c||INK}" text-anchor="${o.a||'start'}" font-weight="${o.w||400}" opacity="${(o.op??1).toFixed(2)}">${s}</text>`;
+const rr=(cx,cy,w,h,r)=>{r=Math.min(r,w/2,h/2);const x=cx-w/2,y=cy-h/2;return `M${x+r},${y}H${x+w-r}A${r},${r} 0 0 1 ${x+w},${y+r}V${y+h-r}A${r},${r} 0 0 1 ${x+w-r},${y+h}H${x+r}A${r},${r} 0 0 1 ${x},${y+h-r}V${y+r}A${r},${r} 0 0 1 ${x+r},${y}Z`};
+const IP={leaf:'M4.5 15.5C4.5 8.5 9 4.5 16 4.5c0 7-4 11-11 11zM4.5 15.5l6-6',mask:'M4 7c2-2 10-2 12 0v4c0 3-3 5-6 5s-6-2-6-5zM7.5 10h1M11.5 10h1'};
+const ICON=(k,x,y)=>`<path d="${IP[k]}" transform="translate(${x-10},${y-10})" fill="none" stroke="${INK}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>`;
+const ITEMS=()=>[{k:'leaf',x:166,sub:'Now · 6 breaths a minute',title:'Calm down',meta:'3 min',act:'Start'},{k:'mask',x:234,sub:'Thu · 9:30 pm',title:'Rhassoul clay mask',meta:'10 min',act:'Add to tonight'}];
+const BY=420,R0=33,CW=264,CH=156,CY=262;
+/* the card: dark frosted glass with a soap-film sheen along the rim; the action is a lime bubble that shares the card's bottom edge */
+function card(id,cx,cy,w,h,r,o,it,act,ink){const k=cl((w-120)/(CW-120),0,1);let g=`<defs><linearGradient id="${id}f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3c9dc" stop-opacity=".55"/><stop offset=".45" stop-color="#a9d9ea" stop-opacity=".0"/><stop offset=".8" stop-color="#f4ecbd" stop-opacity=".5"/></linearGradient><clipPath id="${id}c"><path d="${rr(cx,cy,w,h,r)}"/></clipPath></defs>`;
+ g+=`<g opacity="${o.toFixed(2)}"><path d="${rr(cx,cy,w,h,r)}" fill="#3b3029"/><path d="${rr(cx,cy,w,h,r)}" fill="none" stroke="url(#${id}f)" stroke-width="1.6"/>`+
+  `<g clip-path="url(#${id}c)"><ellipse cx="${cx-w*.28}" cy="${cy-h*.42}" rx="${w*.3}" ry="${h*.12}" fill="#fff" opacity=".06"/></g>`;
+ if(ink>.01){const x0=cx-w/2+22,y0=cy-h/2;g+=T(x0,y0+34,it.sub,11.5,{c:DIM,op:ink})+T(x0,y0+64,it.title,20,{op:ink,w:300})+T(x0,y0+88,it.meta,12,{c:DIM,op:ink})}
+ // the action bubble sits on the bottom edge, half in, half out
+ if(act.r>1){const ax=cx+w/2-act.w/2-18,ay=cy+h/2-4;g+=`<path d="${rr(ax,ay,act.w*act.r/22,44*act.r/22,22)}" fill="${act.done?ACC:ACC}"/>`;
+  if(act.done)g+=`<path d="M${ax-8},${ay}l5,5l11,-11" fill="none" stroke="${DK}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;else if(act.r>18)g+=T(ax,ay+5,it.act,13,{a:'middle',c:DK,w:500,op:ink})}
+ return g+'</g>'}
+function make(id,variant){const sv=document.getElementById(id),s={mx:-1,my:-1,t:0},items=ITEMS();items.forEach(i=>{i.h=0});
+ const Q={i:-1,open:0,t:0,grace:0,act:{r:0,w:0}};let dots=[];
+ const pt=e=>{const m=sv.getScreenCTM(),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());return[p.x,p.y]};
+ sv.addEventListener('pointermove',e=>{[s.mx,s.my]=pt(e)});sv.addEventListener('pointerleave',()=>{s.mx=s.my=-1});
+ sv.addEventListener('pointerdown',e=>{[s.mx,s.my]=pt(e);if(Q.open&&Q.t>.7&&Math.hypot(s.mx-Q.ax,s.my-Q.ay)<30&&!Q.act.done){Q.act.done=1;Q.doneT=Q.t}});
+ let last=performance.now();
+ (function fr(now){const dt=Math.min(.05,(now-last)/1000);last=now;s.t+=dt;
+  const hv=items.findIndex(o=>Math.hypot(s.mx-o.x,s.my-BY)<R0+4),onCard=Q.open&&Math.abs(s.mx-200)<CW/2+10&&s.my>CY-CH/2-10&&s.my<CY+CH/2+30;
+  items.forEach((o,i)=>ST(o,'h',i===hv?1:0,i===hv?.2:.09,.6));
+  if(hv>=0&&(!Q.open||Q.i!==hv)&&!Q.closing){if(Q.open&&Q.i!==hv){Q.i=hv;Q.swap=Q.t}else{Q.i=hv;Q.open=1;Q.t=0;Q.act={r:0,w:0}}}
+  if(Q.open){Q.t+=dt;if(hv<0&&!onCard&&!Q.act.done){Q.grace+=dt;if(Q.grace>.3){Q.open=0;Q.closing=1;Q.ct=0;Q.ex=Q.t}}else Q.grace=0;
+   if(Q.act.done&&Q.t-Q.doneT>1.1){Q.open=0;Q.closing=1;Q.ct=0;Q.ex=Q.t}}
+  if(Q.closing){Q.ct+=dt;if(Q.ct>.45){Q.closing=0}}
+  const it=items[Q.i]||items[0],ix=it.x,iy=BY-R0;
+  let g=`<path d="${rr(200,BY,2*R0*2+30,2*R0+22,R0+11)}" fill="${BAR}"/>`;
+  items.forEach(o=>{const r=R0*(1+.1*o.h);g+=`<circle cx="${o.x}" cy="${BY}" r="${r}" fill="${o.h>.5?HOV:CELL}"/>`+ICON(o.k,o.x,BY)});
+  // geometry of the card for this moment
+  let cx=200,cy=CY,w=0,h=0,r=0,o=1,ink=0,extra='';const t=Q.open?Q.t:(Q.closing?Q.ex:0),c=Q.closing?Q.ct/.45:0;
+  if(Q.open||Q.closing){
+   if(variant==='A'){// a small bubble buds, swells round, then flattens into the card
+    const s1=eo(t/.32),m=ez((t-.26)/.34),R=L(6,62,s1);cx=L(ix,200,ez(t/.4));cy=L(iy-14,CY,ez(t/.4));w=L(2*R,CW,m);h=L(2*R,CH,m);r=L(R,26,m);ink=ez((t-.55)/.25);
+    if(Q.closing){// rounds back up and pops
+     const q=ez(c/.5);w=L(w,90,q);h=L(h,90,q);r=L(r,45,q);ink=0;o=c<.55?1:0;if(c>=.55&&!Q.popped){Q.popped=1;for(let j=0;j<12;j++){const a=j/12*6.28;dots.push({x:cx+Math.cos(a)*44,y:cy+Math.sin(a)*44,vx:Math.cos(a)*120,vy:Math.sin(a)*120,t:0})}}}else Q.popped=0}
+   if(variant==='B'){// the item's film is pulled upward; the card forms at the end of the neck, then the neck thins and lets go
+    const e=ez(t/.5),cut=ez((t-.45)/.25);cx=L(ix,200,e);cy=L(iy,CY,e);w=L(40,CW,eo((t-.12)/.45));h=L(30,CH,eo((t-.12)/.45));r=26;ink=ez((t-.6)/.25);
+    const nw=L(R0*1.1,0,cut)*(1-c);if(nw>1.5){const top=cy+h/2-6,P=`M${ix-nw},${BY-R0+8} C${ix-nw*.35},${(BY+top)/2} ${cx-nw*.35},${(BY+top)/2} ${cx-nw*1.4},${top} L${cx+nw*1.4},${top} C${cx+nw*.35},${(BY+top)/2} ${ix+nw*.35},${(BY+top)/2} ${ix+nw},${BY-R0+8} Z`;extra=`<path d="${P}" fill="#3b3029"/>`}
+    if(Q.closing){const q=ez(c);cx=L(cx,ix,q);cy=L(cy,iy,q);w=L(w,30,q);h=L(h,20,q);ink=0;o=1-ez((c-.7)/.3);extra=`<path d="M${ix-14},${BY-R0+6} L${cx-10},${cy+h/2} L${cx+10},${cy+h/2} L${ix+14},${BY-R0+6}Z" fill="#3b3029" opacity="${o}"/>`}}
+   if(variant==='C'){// a round bubble leaves the item, rises with a slow sway, and spreads into the card as it settles
+    const e=eo(t/.75),sway=Math.sin(t*9)*18*(1-e),rot=Math.sin(t*9+.6)*8*(1-e);const R=L(10,58,eo(t/.4)),m=ez((t-.5)/.35);cx=L(ix,200,e)+sway;cy=L(iy,CY,e);w=L(2*R,CW,m);h=L(2*R,CH,m);r=L(R,26,m);ink=ez((t-.75)/.25);
+    extra=`<g transform="rotate(${rot.toFixed(1)} ${cx} ${cy})">`;
+    if(Q.closing){const q=ez(c);cy=L(CY,CY-180,q);w=L(w,80,q);h=L(h,80,q);r=L(r,40,q);ink=0;o=1-q}}
+   Q.ax=cx+w/2-Q.act.w/2-18;Q.ay=cy+h/2-4;
+   const actOn=Q.open&&t>.62;ST(Q.act,'r',actOn?(Math.hypot(s.mx-Q.ax,s.my-Q.ay)<30?24:22):0,.12,.6);Q.act.w=it.act.length*7.6+40;
+   const cd=card(id+'k',cx,cy,w,h,r,o,it,Q.act,ink);g+=variant==='C'?extra+cd+'</g>':extra+cd}
+  // a small bubble marks the moment it leaves the item
+  if(Q.open&&t<.3)g+=`<circle cx="${ix}" cy="${iy-8}" r="${(5*(1-t/.3)).toFixed(1)}" fill="${INK}"/>`;
+  dots.forEach(d=>{d.t+=dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.vx*=.9;d.vy*=.9});dots=dots.filter(d=>d.t<.4);g+=dots.map(d=>`<circle cx="${d.x}" cy="${d.y}" r="2" fill="${INK}" opacity="${1-d.t/.4}"/>`).join('');
+  sv.innerHTML=g;requestAnimationFrame(fr)})(last)}
+make('A','A');make('B','B');make('C','C');
+</script></body></html>
