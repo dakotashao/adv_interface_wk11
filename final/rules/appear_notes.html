@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Appear · notes, three ways</title>
+<style>
+@font-face{font-family:IT;font-weight:400;src:url(fonts/inter-tight-latin-400-normal.woff2)}
+@font-face{font-family:IT;font-weight:500;src:url(fonts/inter-tight-latin-500-normal.woff2)}
+*{box-sizing:border-box;margin:0}
+body{background:#120c08;color:#ece4d8;font:400 13.5px IT,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;padding:40px 4vw 60px}
+.g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:1320px;margin:0 auto}
+.t{position:relative;aspect-ratio:5/4;border-radius:22px;background:#45372f;overflow:hidden}
+.lb{position:absolute;left:16px;top:13px;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.55);pointer-events:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+@media(max-width:1000px){.g{grid-template-columns:1fr 1fr}}@media(max-width:640px){.g{grid-template-columns:1fr}}
+</style></head><body>
+<div class="g" id="g"></div>
+<script src="foam.js"></script>
+<script>
+const L=(a,b,t)=>a+(b-a)*t,cl=clamp,F='IT,Helvetica,Arial,sans-serif';
+const INK=[236,228,216],CELL=[90,75,65],BAG=[48,38,31],ACC=[220,228,140],DARK='#1d1912';
+/* ---------- drawing: joined cells, no outlines; light comes through each cell from where you point ---------- */
+function smooth(c,P){c.beginPath();if(P.length<3)return;const m=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];let s=m(P[P.length-1],P[0]);c.moveTo(s[0],s[1]);for(let i=0;i<P.length;i++){const q=P[(i+1)%P.length],mm=m(P[i],q);c.quadraticCurveTo(P[i][0],P[i][1],mm[0],mm[1])}c.closePath()}
+function paint(c,P,col,a,Lt,cx,cy,r,glow=1){if(P.length<3)return;smooth(c,P);c.fillStyle=`rgba(${col},${a})`;c.fill();if(!Lt||r<2)return;
+ const dx=Lt.x-cx,dy=Lt.y-cy,d=Math.hypot(dx,dy)||1,lit=cl(1-d/Lt.R,0,1)*glow;if(lit<=0)return;c.save();c.clip();
+ // the side facing the light is lit; the far side glows where light has passed through the film
+ let gx=cx+dx/d*r*.5,gy=cy+dy/d*r*.5,g=c.createRadialGradient(gx,gy,0,gx,gy,r*1.2);g.addColorStop(0,`rgba(255,250,240,${.28*lit})`);g.addColorStop(1,'rgba(255,250,240,0)');c.fillStyle=g;c.fillRect(cx-r*1.6,cy-r*1.6,r*3.2,r*3.2);
+ gx=cx-dx/d*r*.85;gy=cy-dy/d*r*.85;g=c.createRadialGradient(gx,gy,0,gx,gy,r*.75);g.addColorStop(0,`rgba(255,253,248,${.32*lit})`);g.addColorStop(1,'rgba(255,253,248,0)');c.fillStyle=g;c.fillRect(cx-r*1.6,cy-r*1.6,r*3.2,r*3.2);
+ c.restore();if(r>5){c.fillStyle=`rgba(255,255,255,${.55*lit})`;c.beginPath();c.ellipse(cx+dx/d*r*.48,cy+dy/d*r*.48,r*.16,r*.08,Math.atan2(dy,dx)+Math.PI/2,0,TAU);c.fill()}}
+function foam(c,B,col,a,Lt,g=1.6){const P=cellsOf(B,g);B.forEach((b,i)=>{if(b.r>.4)paint(c,P[i],b.col||col,b.a??a,Lt,b.x,b.y,b.r)});return P}
+function hull(pts){pts=pts.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];for(const p of pts){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}for(const p of pts.reverse()){while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}return lo.slice(0,-1).concat(up.slice(0,-1))}
+function membrane(c,C,pad,col){const pts=[];C.forEach(o=>{for(let k=0;k<24;k++){const a=k/24*TAU;pts.push([o.x+(o.r+pad)*Math.cos(a),o.y+(o.r+pad)*Math.sin(a)])}});smooth(c,hull(pts));c.fillStyle=`rgb(${col})`;c.fill()}
+function rr(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r)}
+function txt(c,s,x,y,o={}){c.font=`${o.w||500} ${o.fs||13}px ${F}`;c.textAlign=o.a||'center';c.textBaseline='middle';c.globalAlpha=o.op??1;c.fillStyle=o.c||'#ece4d8';c.fillText(s,x,y);c.globalAlpha=1}
+const ICP={prev:'M7 6v12M18 6l-8 6 8 6z',play:'M8 5l11 7-11 7z',next:'M17 6v12M6 6l8 6-8 6z',heart:'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'};
+function icon(c,k,x,y,s=1,col='#ece4d8'){c.save();c.translate(x-12*s,y-12*s);c.scale(s,s);c.strokeStyle=col;c.lineWidth=1.6/s;c.lineJoin=c.lineCap='round';c.stroke(new Path2D(ICP[k]));c.restore()}
+const sp1=(o,k,t,kk=.09,d=.6)=>sp(o,k,t,kk,d);
+
+/* ---------- a tile: canvas, pointer, light ---------- */
+function tile(label,make){const t=document.createElement('div');t.className='t';t.innerHTML=`<canvas></canvas><span class="lb">${label}</span>`;document.getElementById('g').appendChild(t);
+ const cv=t.querySelector('canvas'),c=cv.getContext('2d'),P={x:-99,y:-99,in:0,down:0,tap:0};let W,H,S;
+ const fit=()=>{const r=t.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);S=make(W,H)};fit();addEventListener('resize',fit);
+ const pos=e=>{const r=cv.getBoundingClientRect();P.x=e.clientX-r.left;P.y=e.clientY-r.top};
+ cv.addEventListener('pointermove',e=>{pos(e);P.in=1});cv.addEventListener('pointerleave',()=>{P.in=0;P.down=0;P.x=P.y=-99});
+ cv.addEventListener('pointerdown',e=>{pos(e);P.in=1;P.down=1;P.tap=1});addEventListener('pointerup',()=>P.down=0);
+ let vis=true;new IntersectionObserver(es=>es.forEach(e=>vis=e.isIntersecting)).observe(t);let last=performance.now();
+ (function fr(now){const dt=Math.min(.033,(now-last)/1000);last=now;if(vis){const tm=now/1000,Lt={x:P.in?P.x:W*(.5+.35*Math.sin(tm*.3)),y:P.in?P.y:H*.15,R:W*.75};c.clearRect(0,0,W,H);S(c,P,dt,Lt,tm);cv.style.cursor=P.cur||'';P.tap=0}requestAnimationFrame(fr)})(last)}
+
+
+/* the same notes scene three times; only the way the definition appears changes */
+const LINES=['The light in the kitchen felt','ephemeral, like foam on the sink','after the last cup was washed.'];
+function notes(label,draw){tile(label,(W,H)=>{const x0=28,y0=H*.24,lh=27;let wd=null,on=0,grace=0,t=0,st={};
+ return (c,P,dt,Lt,tm)=>{LINES.forEach((s,i)=>txt(c,s,x0,y0+i*lh,{fs:17,w:400,a:'left',op:.78}));c.font=`400 17px ${F}`;
+  if(!wd){wd={x:x0,y:y0+lh,w:c.measureText('ephemeral').width}}c.fillStyle='rgba(236,228,216,.45)';for(let x=wd.x;x<wd.x+wd.w;x+=5)c.fillRect(x,wd.y+11,2.5,1);
+  const box={x:wd.x-4,y:wd.y+26,w:230,h:68},hw=P.x>wd.x-4&&P.x<wd.x+wd.w+4&&Math.abs(P.y-wd.y)<14,hb=on&&P.x>box.x&&P.x<box.x+box.w&&P.y>box.y-14&&P.y<box.y+box.h;P.cur=hw?'help':'';
+  if(hw||hb){grace=0;if(!on&&hw){on=1;t=0;st={}}}else if(on){grace+=dt;if(grace>.3){on=0;t=0}}t+=dt;
+  draw(c,{on,t,dt,box,wd,Lt,tm,st,W,H})}})}
+const words=(c,box,k,dark=true)=>{txt(c,'ephemeral',box.x+18,box.y+24,{fs:14,a:'left',c:dark?DARK:'#ece4d8',op:k});txt(c,'lasting a very short time',box.x+18,box.y+44,{fs:12,w:400,a:'left',c:dark?DARK:'#ece4d8',op:.65*k})};
+const sq=(c,x,y,w,h,n=4.4)=>{c.beginPath();for(let i=0;i<=80;i++){const u=i/80*TAU,ca=Math.cos(u),sa=Math.sin(u);c.lineTo(x+w/2+w/2*Math.sign(ca)*Math.pow(Math.abs(ca),2/n),y+h/2+h/2*Math.sign(sa)*Math.pow(Math.abs(sa),2/n))}c.closePath()};
+
+/* A · Gather: tiny bubbles rise off the word and pool into the card; they stay inside it as a faint froth, lit only where the light comes through. The edge stays clean. */
+notes('A · gather into the card',(c,o)=>{const {box,wd,Lt,st}=o;
+ if(o.on&&!st.B){st.B=[];for(let i=0;i<70;i++){const tx=rnd(box.x+10,box.x+box.w-10),ty=rnd(box.y+8,box.y+box.h-8);st.B.push({x:wd.x+rnd(0,wd.w),y:wd.y+10,r:0,tr:rnd(2.5,6),tx,ty,d:rnd(0,.12)})}}
+ if(!st.B)return;const f=o.on?cl((o.t-.12)/.25,0,1):cl(1-o.t/.14,0,1);if(!o.on&&f<=0){st.B=null;return}
+ st.B.forEach(b=>{if(o.on){if(o.t>b.d){b.x+=(b.tx-b.x)*.12;b.y+=(b.ty-b.y)*.12;sp(b,'r',b.tr*(1-.5*f),.12,.6)}}else{b.r*=.7}});
+ if(f>0){c.save();const w=L(wd.w*.6,box.w,f),h=L(10,box.h,f);sq(c,box.x,box.y,w,h);c.fillStyle=`rgba(236,228,216,${.97*f})`;c.fill();c.clip();
+  const g=c.createRadialGradient(Lt.x,Lt.y,0,Lt.x,Lt.y,W0(o)*.5);g.addColorStop(0,`rgba(255,255,255,${.5*f})`);g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(box.x,box.y,box.w,box.h);c.restore()}
+ // froth: before the film forms they are cream cells; inside the film they read as faint rings of light
+ const P=cellsOf(st.B.filter(b=>b.r>.4),1);st.B.filter(b=>b.r>.4).forEach((b,i)=>{const lit=cl(1-Math.hypot(b.x-Lt.x,b.y-Lt.y)/(o.W*.6),0,1);smooth(c,P[i]);
+  c.fillStyle=f<.9?`rgba(236,228,216,${.95*(1-f)})`:'rgba(0,0,0,0)';c.fill();if(f>0){c.fillStyle=`rgba(160,140,120,${.10*f})`;c.fill();c.fillStyle=`rgba(255,255,255,${.6*lit*f})`;c.beginPath();c.arc(b.x-b.r*.35,b.y-b.r*.35,b.r*.25,0,TAU);c.fill()}});
+ words(c,box,o.on?cl((o.t-.32)/.16,0,1):0)});
+const W0=o=>o.W;
+
+/* B · See-through foam: the card is a clear foam — a raft of small joined cells you can see the page through; light passing through brightens the cells near it. Words sit on it in cream. */
+notes('B · see-through foam',(c,o)=>{const {box,wd,Lt,st}=o;
+ if(o.on&&!st.B){st.B=[];const n=19,m=6;for(let j=0;j<m;j++)for(let i=0;i<n;i++){const tx=box.x+(i+.5+(j%2)*.5)*box.w/n,ty=box.y+(j+.5)*box.h/m;if(tx>box.x+box.w)continue;st.B.push({x:wd.x+rnd(0,wd.w),y:wd.y+10,r:0,tr:box.w/n*.62+rnd(-1,1),tx:tx+rnd(-1.5,1.5),ty:ty+rnd(-1.5,1.5),d:Math.hypot(tx-wd.x-wd.w/2,ty-wd.y)/900,pop:rnd(0,.25)})}}
+ if(!st.B)return;st.B.forEach(b=>{if(o.on){if(o.t>b.d){b.x+=(b.tx-b.x)*.15;b.y+=(b.ty-b.y)*.15;sp(b,'r',b.tr,.1,.6)}}else if(o.t>b.pop)b.r*=.6});
+ const live=st.B.filter(b=>b.r>.4);if(!o.on&&!live.length){st.B=null;return}
+ // a dark tint behind so cream words read, then each cell: nearly clear in the middle, brighter at its walls and where the light is
+ const f=o.on?cl((o.t-.2)/.2,0,1):cl(1-o.t/.12,0,1);if(f>0){c.save();sq(c,box.x-2,box.y-2,box.w+4,box.h+4);c.fillStyle=`rgba(29,22,18,${.55*f})`;c.fill();c.restore()}
+ const P=cellsOf(live,1.2);live.forEach((b,i)=>{const lit=cl(1-Math.hypot(b.x-Lt.x,b.y-Lt.y)/(o.W*.55),0,1);smooth(c,P[i]);c.save();c.clip();
+  const g=c.createRadialGradient(b.x,b.y,b.r*.3,b.x,b.y,b.r*1.15);g.addColorStop(0,`rgba(236,228,216,${.04+.08*lit})`);g.addColorStop(1,`rgba(236,228,216,${.35+.45*lit})`);c.fillStyle=g;c.fillRect(b.x-b.r*1.3,b.y-b.r*1.3,b.r*2.6,b.r*2.6);c.restore()});
+ words(c,box,o.on?cl((o.t-.34)/.16,0,1):0,false)});
+
+/* C · Bud + film: her rule as it is — a small bubble, then the card — but the card is a soap film: clear-ish cream with thin-film colour sliding with the light, and a line of tiny bubbles clinging along its lower edge, like foam left at the waterline. */
+notes('C · bud, soap film',(c,o)=>{const {box,wd,Lt,st,tm}=o;if(!st.s){st.s={x:0},st.k={x:0}}
+ sp(st.s,'x',o.on?5:0,.2,.6);sp(st.k,'x',o.on&&o.t>.05?1:0,.08,.62);const s=st.s.x,k=cl(st.k.x,0,1.1);
+ const sx=wd.x+wd.w/2,sy=wd.y+17;if(s>.3){c.fillStyle='rgba(236,228,216,.95)';c.beginPath();c.arc(sx,sy,s,0,TAU);c.fill()}
+ if(k>.02){const w=L(14,box.w,k),h=L(14,box.h,cl(k,0,1)),x=sx-L(7,sx-box.x,k),y=box.y+4;c.save();sq(c,x,y,w,h);c.fillStyle='rgba(236,228,216,.93)';c.fill();c.clip();
+  const a=Math.atan2(Lt.y-(y+h/2),Lt.x-(x+w/2)),g=c.createLinearGradient(x+w/2-Math.cos(a)*w/2,y+h/2-Math.sin(a)*h/2,x+w/2+Math.cos(a)*w/2,y+h/2+Math.sin(a)*h/2);
+  g.addColorStop(0,'rgba(169,217,234,.0)');g.addColorStop(.45,'rgba(169,217,234,.22)');g.addColorStop(.7,'rgba(243,201,220,.25)');g.addColorStop(1,'rgba(244,236,189,.3)');c.fillStyle=g;c.fillRect(x,y,w,h);
+  const lg=c.createRadialGradient(Lt.x,Lt.y,0,Lt.x,Lt.y,o.W*.5);lg.addColorStop(0,'rgba(255,255,255,.55)');lg.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=lg;c.fillRect(x,y,w,h);c.restore();
+  // the waterline: tiny bubbles along the bottom edge, joined to the card
+  if(!st.F){st.F=[];for(let i=0;i<26;i++)st.F.push({u:rnd(.08,.92),r0:rnd(1.6,4.2),ph:rnd(0,TAU)})}
+  const fr=cl((k-.6)/.4,0,1);const FB=st.F.map(b=>({x:x+b.u*w,y:y+h-1+b.r0*.4,r:b.r0*fr}));if(fr>0){const P=cellsOf(FB.filter(b=>b.r>.4),.8);FB.filter(b=>b.r>.4).forEach((b,i)=>{smooth(c,P[i]);c.fillStyle='rgba(236,228,216,.93)';c.fill();c.fillStyle='rgba(255,255,255,.8)';c.beginPath();c.arc(b.x-b.r*.35,b.y-b.r*.35,b.r*.28,0,TAU);c.fill()})}
+  words(c,{x,y:y-4},o.on?cl((k-.75)/.25,0,1):0)}});
+</script></body></html>
