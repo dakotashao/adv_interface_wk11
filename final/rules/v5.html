@@ -869,4 +869,4 @@ document.querySelectorAll('.crop[data-drive]').forEach(t=>{const f=t.querySelect
 /* Text input · Sign in with a code: show the screen only, without the phone frame drawn around it in the source page */
 (function(){const css='svg path[fill="#0b0806"]{fill:transparent!important}svg path[fill="#1e150f"]{fill:transparent!important}';
  setInterval(()=>{document.querySelectorAll('iframe').forEach(f=>{try{const d=f.contentDocument;if(!d||!/othership\/code\.html/.test(d.URL)||d.readyState!=='complete'||d.getElementById('nf'))return;const st=d.createElement('style');st.id='nf';st.textContent=css;d.head.appendChild(st)}catch(e){}})},400)})();
-</script></body></html>
+</script><script>/* a3 demos (Bar, Sidebar) carry their own lighter page colour; let the card show through */(function(){setInterval(()=>{document.querySelectorAll('iframe').forEach(f=>{try{const d=f.contentDocument;if(!d||!/rules\/a3\.html/.test(d.URL)||d.readyState!=='complete'||d.getElementById('tbg'))return;const st=d.createElement('style');st.id='tbg';st.textContent='html,body{background:transparent!important}';(d.body||d.head).appendChild(st)}catch(e){}})},400)})();</script></body></html>
