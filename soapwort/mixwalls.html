@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mixer · pull a bubble · walls</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{background:transparent;color:#ece4d8;font:400 15px/1.5 "Inter Tight",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.st{position:absolute;left:0;top:0;width:520px;height:440px}
+svg.cv{display:block;width:100%;height:100%;touch-action:none;user-select:none;font-family:"Inter Tight",Helvetica,Arial}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs id="defs"></defs></svg><button id="snd" hidden></button>
+<div class="st" data-mf></div>
+<script>window.MIXMODE="walls"</script>
+<script src="foam.js"></script><script src="app.js"></script><script src="pure.js"></script><script src="build.js"></script><script src="mixfoam3.js"></script>
+<script>document.querySelectorAll('[data-mf]').forEach(el=>{if(!el.querySelector('svg'))SW.mount(el,SW.COMP.MixF,{fit:true})})</script>
+</body></html>
