@@ -50,9 +50,12 @@ stage('c1',(c,W,H,P,dt,S)=>{if(!S.F){const d=Math.min(2,devicePixelRatio||1),F=d
   heaps.forEach(([hx,hy,hw,hh,dp])=>{const n=dp?2600:1600;for(let i=0;i<n;i++){const u=rnd(-1,1),bump=1+.22*Math.sin(u*7+hx*30)+.1*Math.sin(u*17),top=Math.sqrt(1-u*u)*bump,v=Math.pow(Math.random(),.45)*top;
    B.push({x:(hx+u*hw)*W,y:(hy-v*hh)*H,r:cl(logn(dp?3.6:2.3,.55),.9,dp?16:8),dp,surf:v/top})}});
   B.sort((p,q)=>p.dp-q.dp||p.y-q.y);
-  B.forEach(b=>{const shade=b.dp?(150+95*b.surf):(185+60*b.surf),a=b.dp?.95:.75,r=b.r;
-   const g=f.createRadialGradient(b.x-r*.3,b.y-r*.35,r*.1,b.x,b.y,r);g.addColorStop(0,`rgba(${shade+10},${shade+12},${shade+16},${a*.55})`);g.addColorStop(.8,`rgba(${shade},${shade+4},${shade+10},${a*.7})`);g.addColorStop(.93,`rgba(255,255,255,${a})`);g.addColorStop(1,`rgba(110,120,132,${a*.6})`);
-   f.fillStyle=g;f.beginPath();f.arc(b.x,b.y,r,0,TAU);f.fill();if(r>2){f.fillStyle=`rgba(255,255,255,${.5+.45*b.surf})`;f.beginPath();f.arc(b.x-r*.4,b.y-r*.42,r*.15,0,TAU);f.fill()}});
+  // no drawn rims: each bubble is a soft, slightly darker edge and a small soft glint, like a photo. the back heaps sit out of focus
+  const drawB=(g,b)=>{const shade=b.dp?(165+85*b.surf):(190+55*b.surf),a=b.dp?.96:.8,r=b.r;
+   const gr=g.createRadialGradient(b.x-r*.25,b.y-r*.3,r*.05,b.x,b.y,r);gr.addColorStop(0,`rgba(${shade+20},${shade+22},${shade+24},${a*.85})`);gr.addColorStop(.7,`rgba(${shade+6},${shade+9},${shade+13},${a*.8})`);gr.addColorStop(1,`rgba(${shade-28},${shade-24},${shade-18},${a*.55})`);
+   g.fillStyle=gr;g.beginPath();g.arc(b.x,b.y,r,0,TAU);g.fill();if(r>1.6){const hg=g.createRadialGradient(b.x-r*.38,b.y-r*.4,0,b.x-r*.38,b.y-r*.4,r*.32);hg.addColorStop(0,`rgba(255,255,255,${.55+.4*b.surf})`);hg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=hg;g.fillRect(b.x-r,b.y-r,r*1.2,r*1.2)}};
+  const BK=document.createElement('canvas');BK.width=F.width;BK.height=F.height;const bk=BK.getContext('2d');bk.scale(d,d);B.filter(b=>!b.dp).forEach(b=>drawB(bk,b));
+  f.filter='blur(2.4px)';f.drawImage(BK,0,0,W,H);f.filter='none';B.filter(b=>b.dp).forEach(b=>drawB(f,b));
   S.F=F;S.G=B.filter(b=>b.surf>.75&&b.r>1.6);S.lx=W*.6;S.ly=H*.06}
  const t=performance.now()/1000,lx=P.in?P.x:W*(.55+.25*Math.sin(t*.25)),ly=P.in?P.y:H*.06;S.lx=L(S.lx,lx,.1);S.ly=L(S.ly,ly,.1);
  c.clearRect(0,0,W,H);
