@@ -2950,6 +2950,8 @@ const PadSet=key=>({w:500,h:260,init(s){s.pre=pre();s.H={};s.pd={};s.n=0;s.lt=-9
  draw(s){let g=T(40,52,SND[key].name,22,{a:'start',w:300});['Type','Mash','Pop'].forEach((l,i)=>{const e=s.pd[i]!=null?clamp((s.t-s.pd[i])/.18,0,1):1,f=1-ease(e),H=hovS(s,'p'+i).h,x=40+i*148;
   g+=`<path d="${f>.05?wcap(x,90,128,128,f*1.6,i*7):rr(x,90,128,128,22)}" fill="${mix(mix('#2a201a','#3a2f28',H),i===1?mix(HOT,'#f0c36a',s.n):HOT,f*.85+(i===1?s.n*.25:0))}"/>`+T(x+64,160,l,15,{c:f>.4?'#1a120d':FT.ink})+T(x+64,182,i===0?'tap':i===1?'tap fast':'once',11,{c:f>.4?'#1a120d':C.faint})});return g}});
 ['glass','wrap','clack','drop','snap','cork'].forEach(k=>COMP['Snd_'+k]=PadSet(k));
+/* typing sounds like the Foam keyboard: a short bright tick per key */
+SND.glass.key=()=>tick(1500+Math.random()*400,.02);
 
 /* ---------- Let it go, v5: real keyboard keys (rounded keys that crumple when pressed), voice input (the bubble's skin moves with your voice), clear + menu ---------- */
 IC.photo='M-8-6H8V6H-8ZM-8 3L-3-1L1 2.5L4 0L8 3M3.5-3.2A1.2 1.2 0 1 1 3.51-3.2';
@@ -3263,7 +3265,7 @@ const envC=dt=>dt<0?0:dt<.025?dt/.025:dt<.09?1:Math.max(0,1-(dt-.09)/.11);
 const rowsOf=keys=>{const r={};keys.forEach(k=>{(r[k.y.toFixed(0)]=r[k.y.toFixed(0)]||[]).push(k)});return Object.values(r).map(a=>a.sort((x,y)=>x.x-y.x))};
 const capP=(x,y,w,h)=>rr(x,y,w,h,h/2);
 const rectPts=(x,y,w,h,r)=>{r=Math.min(r,w/2,h/2);const P=[],cs=[[x+w-r,y+r,-Math.PI/2],[x+w-r,y+h-r,0],[x+r,y+h-r,Math.PI/2],[x+r,y+r,Math.PI]];cs.forEach(([cx,cy,a0])=>{for(let k=0;k<=8;k++){const a=a0+k/8*Math.PI/2;P.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r])}});const out=[];for(let i=0;i<P.length;i++){const A=P[i],B=P[(i+1)%P.length],n=Math.max(1,Math.ceil(Math.hypot(B[0]-A[0],B[1]-A[1])/3));for(let k=0;k<n;k++)out.push([A[0]+(B[0]-A[0])*k/n,A[1]+(B[1]-A[1])*k/n])}return 'M'+out.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L')+'Z'};
-window.KBSTYLE=window.KBSTYLE||'walls';
+window.KBSTYLE=window.KBSTYLE||'foam';
 const KbStyle={EDGE:'fray',
  kbDraw(s,col){const top=this.KT(s),p=s.press,can=this.has(s),st=window.KBSTYLE;let kb=`<rect x="112" y="${top}" width="276" height="${573-top+4}" fill="#17100b"/>`;
   // one word, centred in the gap above the keys; nothing at all until there's something to let go
@@ -3305,7 +3307,7 @@ const KbStyle={EDGE:'fray',
   return kb}};
 window.withKbStyle=M=>Object.assign({},M,KbStyle);
 // the tab, top right
-const tab=document.createElement('div');tab.className='kbtab';tab.innerHTML='<button data-v="walls" class="on">Walls</button><button data-v="foam">Foam</button>';
+const tab=document.createElement('div');tab.className='kbtab';tab.innerHTML='<button data-v="walls">Walls</button><button data-v="foam" class="on">Foam</button>';
 const css=document.createElement('style');css.textContent='.kbtab{position:fixed;top:14px;right:max(3vw,16px);z-index:30;display:flex;gap:4px;padding:5px;border-radius:24px;background:rgba(36,27,21,.78);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}.kbtab button{all:unset;cursor:pointer;height:34px;padding:0 16px;border-radius:17px;font:500 13px "Inter Tight",sans-serif;color:rgba(236,228,216,.55);transition:background .6s cubic-bezier(.22,1,.36,1),color .6s}.kbtab button:hover{color:#ece4d8}.kbtab button.on{background:#dce48c;color:#1d1912}';
 css.textContent+="body{padding-top:56px}";document.head.appendChild(css);document.body.appendChild(tab);
 tab.querySelectorAll('button').forEach(b=>b.onclick=()=>{window.KBSTYLE=b.dataset.v;tab.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
