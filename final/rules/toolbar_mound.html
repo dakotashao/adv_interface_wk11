@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Toolbar · foam mound</title>
+<style>
+@font-face{font-family:IT;font-weight:400;src:url(fonts/inter-tight-latin-400-normal.woff2)}
+@font-face{font-family:IT;font-weight:500;src:url(fonts/inter-tight-latin-500-normal.woff2)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#120c08;overflow:hidden}
+canvas{display:block;width:100vw;height:100vh;touch-action:none}
+</style></head><body>
+<canvas id="c"></canvas>
+<script>
+const TAU=Math.PI*2,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),L=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+Math.random()*(b-a),F='IT,Helvetica,Arial,sans-serif';
+const cv=document.getElementById('c'),c=cv.getContext('2d');let W,H,DPR;
+const P={x:-99,y:-99,in:0,down:0};const MODE=new URLSearchParams(location.search).get('m')||'flow';
+/* her springs */
+const st=(o,k,t,kk=.09,d=.6)=>{const v=k+'v';o[v]=((o[v]||0)+(t-o[k])*kk)*d;o[k]+=o[v]};
+
+/* ---------- one bubble, drawn once: near-white body, a brighter rim, a soft shade on the far side ---------- */
+function sprite(rgb){const n=48,s=document.createElement('canvas');s.width=s.height=n;const g=s.getContext('2d'),r=n/2-.5,[R,G,B]=rgb;
+ // no drawn rim: a soft body, a slightly darker edge and a small soft glint
+ const gr=g.createRadialGradient(n/2-r*.25,n/2-r*.3,r*.05,n/2,n/2,r);gr.addColorStop(0,`rgba(${Math.min(255,R+14)},${Math.min(255,G+16)},${Math.min(255,B+18)},.95)`);gr.addColorStop(.7,`rgba(${R},${G},${B},.9)`);gr.addColorStop(1,`rgba(${R-34},${G-32},${B-28},.7)`);
+ g.fillStyle=gr;g.beginPath();g.arc(n/2,n/2,r,0,TAU);g.fill();const h=g.createRadialGradient(n/2-r*.38,n/2-r*.4,0,n/2-r*.38,n/2-r*.4,r*.34);h.addColorStop(0,'rgba(255,255,255,.9)');h.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=h;g.fillRect(0,0,n,n);return s}
+const SP=sprite([238,231,220]),SPL=sprite([222,230,150]),GLOW=(()=>{const n=64,s=document.createElement('canvas');s.width=s.height=n;const g=s.getContext('2d'),r=g.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);r.addColorStop(0,'rgba(255,250,240,.9)');r.addColorStop(1,'rgba(255,250,240,0)');g.fillStyle=r;g.fillRect(0,0,n,n);return s})();
+
+/* ---------- the page: three things you can select ---------- */
+const scene={};let textB=false,textI=false,textS=0,imgF=0,imgC=0,imgR=0,shpC=0,shpRot=0,shpFlip=1;
+const IMG=[];function paintImg(k,w,h){const s=document.createElement('canvas');s.width=w*2;s.height=h*2;const g=s.getContext('2d');g.scale(2,2);
+ const sky=g.createLinearGradient(0,0,0,h);sky.addColorStop(0,k?'#c9b7a0':'#b9c3cc');sky.addColorStop(1,k?'#6d5a48':'#5f6b76');g.fillStyle=sky;g.fillRect(0,0,w,h);
+ const sun=g.createRadialGradient(w*.62,h*.18,0,w*.62,h*.18,h*.7);sun.addColorStop(0,'rgba(255,250,240,.95)');sun.addColorStop(1,'rgba(255,250,240,0)');g.fillStyle=sun;g.fillRect(0,0,w,h);
+ for(let i=0;i<2600;i++){const u=Math.random(),x=u*w,crest=h*(.5+.12*Math.sin(u*14+k)+.05*Math.sin(u*41)),y=crest+Math.pow(Math.random(),.6)*(h-crest)+4,r=Math.max(.6,(y-crest)/h*7*Math.random()+.8),sh=205+Math.round(50*(1-(y-crest)/h));
+  const gr=g.createRadialGradient(x-r*.3,y-r*.35,0,x,y,r);gr.addColorStop(0,'rgba(255,255,255,.95)');gr.addColorStop(.8,`rgba(${sh},${sh+3},${sh+6},.6)`);gr.addColorStop(1,'rgba(110,118,128,.5)');g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,TAU);g.fill()}return s}
+const FILT=['none','sepia(.35) saturate(.9)','grayscale(1) contrast(1.1)'],SHC=['#dce48c','#f3c9dc','#a9d9ea'];
+
+/* ---------- tools for each thing: text gets words, the picture gets icon + word, the shape gets icons ---------- */
+const IP={crop:'M7 3v14h14M3 7h14v14',filter:'M12 4a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM8 10a5 5 0 1 0 8 0',swap:'M5 9h13l-3-3M19 15H6l3 3',fill:'M12 4c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z',rotate:'M19 12a7 7 0 1 1-2.1-5M19 4v4h-4',flip:'M12 3v18M8 7l-4 10h4zM16 7l4 10h-4z'};
+const SETS={
+ text:{align:'left',tools:[{t:'Bold',act:()=>textB=!textB,on:()=>textB},{t:'Italic',act:()=>textI=!textI,on:()=>textI},{t:'Size',act:()=>textS=(textS+1)%3},{t:'Clear',act:()=>{textB=textI=false;textS=0}}]},
+ image:{align:'center',tools:[{t:'Crop',i:'crop',act:()=>imgC=1-imgC,on:()=>imgC},{t:'Filter',i:'filter',act:()=>imgF=(imgF+1)%3},{t:'Replace',i:'swap',act:()=>imgR=1-imgR}]},
+ shape:{align:'right',tools:[{i:'fill',act:()=>shpC=(shpC+1)%3,n:'Fill'},{i:'rotate',act:()=>shpRot+=Math.PI/4,n:'Rotate'},{i:'flip',act:()=>shpFlip*=-1,n:'Flip'}]}};
+
+function layoutScene(){const s=Math.min(W/1200,H/760),cx=W/2,cy=H/2+20*s;scene.s=s;
+ scene.text={x:cx-520*s,y:cy-70*s,w:330*s,h:120*s};scene.image={x:cx-150*s,y:cy-120*s,w:300*s,h:210*s};scene.shape={x:cx+330*s,y:cy-10*s,r:78*s};
+ IMG[0]=paintImg(0,scene.image.w,scene.image.h);IMG[1]=paintImg(1,scene.image.w,scene.image.h)}
+function fit(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;c.setTransform(DPR,0,0,DPR,0,0);layoutScene();if(bar)bar=layout(cur)}
+
+/* ---------- the bar for a set: slots sized by what they show; aligned to the selected thing's left edge, centre or right edge ---------- */
+const BH=56,PAD=10;
+function layout(key){const set=SETS[key],o=scene[key];c.font=`500 13px ${F}`;
+ const slots=set.tools.map(t=>({t,w:t.i&&t.t?c.measureText(t.t).width+62:t.i?56:c.measureText(t.t).width+40}));const w=slots.reduce((a,s)=>a+s.w,0)+PAD*2;
+ const top=(o.r?o.y-o.r:o.y)-BH-34,left=o.r?o.x-o.r:o.x,right=o.r?o.x+o.r:o.x+o.w,mid=(left+right)/2;
+ let x=set.align==='left'?left:set.align==='right'?right-w:mid-w/2;x=cl(x,16,W-w-16);let sx=x+PAD;slots.forEach(s=>{s.x0=sx;s.x1=sx+s.w;sx+=s.w;s.h=0;s.p=0});
+ // the body is a mound of puffs: one big puff per tool, smaller ones between and at the ends, a few small lumps on top
+ const pf=[],cy=top+BH*.55;slots.forEach((s,i)=>pf.push({x:(s.x0+s.x1)/2,y:cy,r0:Math.max(BH*.6,s.w*.42),slot:i}));
+ slots.forEach((s,i)=>{if(i)pf.push({x:s.x0+rnd(-4,4),y:cy+BH*.06,r0:BH*rnd(.4,.48),slot:-1})});
+ pf.push({x:x+BH*.34,y:cy+BH*.1,r0:BH*.4,slot:-1},{x:x+w-BH*.34,y:cy+BH*.1,r0:BH*.42,slot:-1});
+ for(let k=0;k<4;k++)pf.push({x:rnd(x+BH*.5,x+w-BH*.5),y:top+BH*.12+rnd(0,6),r0:BH*rnd(.2,.3),slot:-1});
+ pf.forEach(p=>{p.r=p.r0;p.oy=0});
+ return {key,x,y:top,w,h:BH,slots,pf}}
+
+/* ---------- the foam: a fixed crowd of small bubbles. at rest they fill the bar; between sets they scatter and regather ---------- */
+const NB=420;let DR=[],B=[],bar=null,cur='text',phase='rest',pt=0,melt=0,oldBar=null,oldMelt=0;
+function inPf(b,x,y){return b.pf.some(p=>Math.hypot(x-p.x,y-p.y-p.oy)<p.r)}
+function targets(b){const out=[];let n=0,x0=b.x-20,x1=b.x+b.w+20,y0=b.y-30,y1=b.y+b.h+20;while(out.length<NB&&n<NB*60){n++;const x=rnd(x0,x1),y=rnd(y0,y1);if(!inPf(b,x,y))continue;out.push({x,y,r:rnd(3.2,5.6)})}return out}
+function go(key){const old=bar;oldBar=old;oldMelt=melt;melt=0;cur=key;bar=layout(key);const T=targets(bar);
+ const src=()=>{const o=scene[key];if(o.r){const a=rnd(-Math.PI*.95,-Math.PI*.05),u=Math.sqrt(Math.random())*o.r*.85;return [o.x+Math.cos(a)*u,o.y+Math.sin(a)*u]}return [rnd(o.x+10,o.x+o.w-10),o.y+rnd(4,o.h*.5)]};
+ if(MODE==='well'||!B.length||!old){if(old&&MODE==='well'){B.forEach(b=>{b.vy=rnd(-20,10);b.vx=rnd(-15,15);b.die=rnd(.05,.6);b.pr=b.r*(b.pm??1)});DR=DR.concat(B)}
+  B=T.map(t=>{const [sx,sy]=src();return {x:sx,y:sy,r:0,tr:t.r,tx:t.x,ty:t.y,sx,sy,u:0,lift:rnd(-12,18),d:.08+rnd(0,.35)+Math.max(0,(sy-t.y))/2400}});phase='move';pt=0;return}
+ // keep the order left to right, so the foam flows across instead of crossing over itself
+ B.sort((a,b)=>a.x-b.x);T.sort((a,b)=>a.x-b.x);B.forEach((b,i)=>{const t=T[i];b.tx=t.x;b.ty=t.y;b.tr=t.r;b.vx=0;b.vy=0;b.sx=b.x;b.sy=b.y;b.d=.14+(t.x>b.x?(old.x+old.w-b.x):(b.x-old.x))/old.w*.14+rnd(0,.03);b.u=0;b.lift=Math.min(110,50+Math.abs(t.x-b.x)*.1)+rnd(-6,6)});phase='move';pt=0}
+function dissolve(){oldBar=bar;oldMelt=melt;melt=0;phase='gone';pt=0;B.forEach(b=>{b.d=.14+rnd(0,.35)})}
+
+/* ---------- input ---------- */
+let pressSlot=-1;
+const slotAt=()=>{if(!bar||phase!=='rest')return -1;if(!inPf(bar,P.x,P.y))return -1;return bar.slots.findIndex(s=>P.x>=s.x0&&P.x<s.x1)};
+const thingAt=()=>{const t=scene.text,i=scene.image,s=scene.shape;if(P.x>t.x&&P.x<t.x+t.w&&P.y>t.y&&P.y<t.y+t.h)return 'text';if(P.x>i.x&&P.x<i.x+i.w&&P.y>i.y&&P.y<i.y+i.h)return 'image';if(Math.hypot(P.x-s.x,P.y-s.y)<s.r)return 'shape';return null};
+const pos=e=>{P.x=e.clientX;P.y=e.clientY};
+cv.addEventListener('pointermove',e=>{pos(e);P.in=1});cv.addEventListener('pointerleave',()=>{P.in=0;P.x=P.y=-99});
+cv.addEventListener('pointerdown',e=>{pos(e);P.down=1;pressSlot=slotAt()});
+addEventListener('pointerup',()=>{P.down=0;const s=slotAt();
+ if(pressSlot>=0&&s===pressSlot){bar.slots[s].t.act()}
+ else if(pressSlot<0&&s<0){const th=thingAt();if(th&&(th!==cur||phase==='gone'))go(th);else if(!th&&phase!=='gone'&&!(bar&&P.y>bar.y-8&&P.y<bar.y+bar.h+8&&P.x>bar.x&&P.x<bar.x+bar.w))dissolve()}
+ pressSlot=-1});
+
+/* ---------- drawing ---------- */
+function icon(k,x,y,col){c.save();c.translate(x-11,y-11);c.scale(22/24,22/24);c.strokeStyle=col;c.lineWidth=1.7;c.lineCap=c.lineJoin='round';c.stroke(new Path2D(IP[k]));c.restore()}
+// the bar's outline: a capsule whose top and bottom edges bulge where a slot is puffed up and pinch where it is pressed
+function outline(b){c.beginPath();b.pf.forEach(p=>{c.moveTo(p.x+p.r,p.y+p.oy);c.arc(p.x,p.y+p.oy,p.r,0,TAU)})}
+
+function drawScene(Lt){const s=scene.s,sel=phase!=='gone'?cur:null;
+ // a soft lift behind what is selected
+ const lift=(x,y,w,h)=>{return;const g=c.createRadialGradient(x+w/2,y+h/2,0,x+w/2,y+h/2,Math.max(w,h)*.8);g.addColorStop(0,'rgba(236,228,216,.07)');g.addColorStop(1,'rgba(236,228,216,0)');c.fillStyle=g;c.fillRect(x-w,y-h,w*3,h*3)};
+ const t=scene.text;if(sel==='text')lift(t.x,t.y,t.w,t.h);const fs=[30,36,44][textS]*s;c.font=`${textI?'italic ':''}${textB?500:400} ${fs}px ${F}`;c.fillStyle='#ece4d8';c.textBaseline='top';c.textAlign='left';
+ c.fillText('Foam keeps',t.x,t.y+6*s);c.fillText('its shape',t.x,t.y+6*s+fs*1.12);c.font=`400 ${13*s}px ${F}`;c.fillStyle='rgba(236,228,216,.45)';c.fillText('for a while.',t.x,t.y+6*s+fs*2.3);
+ const i=scene.image;if(sel==='image')lift(i.x,i.y,i.w,i.h);c.save();c.beginPath();c.roundRect(i.x,i.y,i.w,i.h,18*s);c.clip();c.filter=FILT[imgF];const z=imgC?1.45:1;c.drawImage(IMG[imgR],i.x-(z-1)*i.w*.35,i.y-(z-1)*i.h*.6,i.w*z,i.h*z);c.filter='none';c.restore();
+ const p=scene.shape;if(sel==='shape')lift(p.x-p.r,p.y-p.r,2*p.r,2*p.r);c.save();c.translate(p.x,p.y);c.rotate(shpRot);c.scale(shpFlip,1);c.fillStyle=SHC[shpC];c.beginPath();
+ for(let k=0;k<=72;k++){const a=k/72*TAU,rr=p.r*(1+.13*Math.sin(3*a)+.06*Math.cos(5*a+1))*(a<Math.PI?1:.93);c.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}c.fill();c.restore()}
+
+let last=performance.now();
+function frame(now){const dt=Math.min(.033,(now-last)/1000);last=now;pt+=dt;const tm=now/1000;
+ c.fillStyle='#2a211b';c.fillRect(0,0,W,H);
+ const Lt={x:P.in?P.x:W*(.5+.3*Math.sin(tm*.25)),y:P.in?P.y:H*.2};
+ drawScene(Lt);
+ const hs=slotAt(),th=thingAt();cv.style.cursor=hs>=0||th?'pointer':'';
+ if(bar){bar.slots.forEach((s,i)=>{st(s,'h',hs===i&&!(P.down&&pressSlot===i)?1:0,hs===i?.2:.09);st(s,'p',P.down&&pressSlot===i&&hs===i?1:0,.25,.6)})}
+ if(bar){bar.pf.forEach(p=>{let t=p.r0,oy=0;if(p.slot>=0){const s=bar.slots[p.slot];t=p.r0*(1+.28*s.h-.14*s.p);oy=-9*s.h+4*s.p;const nb=bar.slots.reduce((a,o,i)=>a+(Math.abs(i-p.slot)===1?o.h:0),0);t*=1-.07*nb}
+   else{const near=bar.slots.reduce((a,o)=>a+o.h*cl(1-Math.abs(p.x-(o.x0+o.x1)/2)/80,0,1),0);t=p.r0*(1-.12*near)}st(p,'r',t,.09,.6);st(p,'oy',oy,.09,.6)})}
+ // the old foam drains away
+ DR=DR.filter(b=>{b.die-=dt;b.vy+=260*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.die<0)b.pr*=.72;return b.pr>.3&&b.y<H+20});
+ // move the foam
+ let arrived=0;
+ B.forEach(b=>{if(phase==='move'){if(b.sx==null){if(pt>b.d){st(b,'r',b.tr,.09,.6)}b.x=b.tx;b.y=b.ty}else if(pt>b.d){if(b.r<b.tr*.5&&b.u===0)b.r=Math.min(b.tr,b.r+dt*30);b.u=Math.min(1,b.u+dt/(MODE==='well'?.75:.62));const e=b.u<.5?2*b.u*b.u:1-Math.pow(-2*b.u+2,2)/2;b.x=L(b.sx,b.tx,e);b.y=L(b.sy,b.ty,e)-Math.sin(e*Math.PI)*b.lift;b.r=L(b.r,b.tr*(1+.25*Math.sin(e*Math.PI)),.2)}if(Math.hypot(b.x-b.tx,b.y-b.ty)<1.2&&(b.sx==null?pt>b.d+.3:b.u>=1))arrived++}
+  else if(phase==='gone'){if(pt>b.d){b.r*=.82;b.y-=12*dt}}
+  else{// at rest: still. only the slot you point at puffs up, the one you press packs down
+   const s=bar.slots.find(s=>b.tx>=s.x0-PAD&&b.tx<s.x1+PAD),h=s?s.h:0,p=s?s.p:0,cy=bar.y+bar.h/2;b.x=b.tx;b.y=cy+(b.ty-cy)*(1+.16*h-.12*p);b.r=b.tr*(1+.3*h-.28*p)}});
+ // real foam is never clean: while it forms, a few bubbles burst and new ones fill in
+ if(phase==='move'||(phase==='rest'&&pt<.9)){B.forEach(b=>{if(b.pk==null&&Math.random()<(phase==='move'?.006:.004)*(dt*60)){b.pk=0;b.pr=b.r}
+  if(b.pk!=null){b.pk+=dt;if(b.pk<.07)b.pm=1-b.pk/.07;else if(b.pk<.07+(b.gap||(b.gap=rnd(.12,.4))))b.pm=0;else{const u=(b.pk-.07-b.gap)/.22;b.pm=u>=1?1:u*u*(3-2*u)*(1+.15*Math.sin(u*Math.PI));if(u>=1){b.pk=null;b.gap=0;b.pm=1}}}else b.pm=1})}
+ else B.forEach(b=>{b.pm=1;b.pk=null});
+ if(phase==='move'&&arrived>NB*.97){phase='rest';pt=0;B.forEach(b=>{b.x=b.tx;b.y=b.ty;b.r=b.tr;b.sx=null})}
+ if(phase==='gone'&&B.every(b=>b.r<.3)){B=[];bar=null}
+ if(phase==='rest')melt=Math.min(1,melt+dt/.4);
+ const g=phase==='rest'?1:phase==='move'?cl((arrived/NB-.55)/.4,0,1):0;
+ if(B.length){
+  if(bar&&g>0){// the bar: a clean capsule edge with the foam packed inside
+   const me=melt*melt*(3-2*melt);c.save();outline(bar);c.fillStyle=`rgba(214,204,190,${g})`;c.fill();c.clip();
+   B.forEach(b=>{const s=bar.slots.find(s=>b.tx>=s.x0&&b.tx<s.x1),on=s&&s.t.on&&s.t.on();c.globalAlpha=g*(1-me);const rr=b.r*(b.pm??1)*(1+.6*me);if(rr>.2&&me<1)c.drawImage(on?SPL:SP,b.x-rr,b.y-rr,2*rr,2*rr)});
+   // fused: one smooth body. selected slots keep the lime
+   if(me>0){c.globalAlpha=me;c.fillStyle='#d9cfc1';c.fillRect(bar.x-40,bar.y-60,bar.w+80,bar.h+100);
+    // one surface: the puffs are lit as soft lumps, blurred together so no circle edges show — only gentle creases
+    c.filter='blur(5px)';bar.pf.forEach(p=>{const s=p.slot>=0?bar.slots[p.slot]:null,on=s&&s.t.on&&s.t.on(),py=p.y+p.oy,dx=p.x-Lt.x,dy=py-Lt.y,d=Math.hypot(dx,dy)||1,gx=p.x-dx/d*p.r*.3,gy=py-dy/d*p.r*.3-p.r*.2;
+     const g2=c.createRadialGradient(gx,gy,0,p.x,py,p.r*1.1);g2.addColorStop(0,on?'#f2f6c8':'#fdfbf7');g2.addColorStop(.65,on?'#dce48c':'#efe8de');g2.addColorStop(1,on?'#c3cc74':'#dcd2c4');c.fillStyle=g2;c.beginPath();c.arc(p.x,py,p.r*.92,0,TAU);c.fill()});c.filter='none';
+    // hover: the slot swells as a lighter dome; press: it sinks a little darker
+    bar.slots.forEach(s=>{const m=(s.x0+s.x1)/2,cy=bar.y+bar.h/2;if(false){const g2=c.createRadialGradient(m,cy-4,0,m,cy,s.w*.7);g2.addColorStop(0,`rgba(255,255,255,${.55*s.h})`);g2.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g2;c.fillRect(s.x0-10,bar.y-12,s.w+20,bar.h+24)}
+     if(s.p>.01){c.fillStyle=`rgba(120,100,80,${.16*s.p})`;c.fillRect(s.x0,bar.y-12,s.w,bar.h+24)}});c.globalAlpha=1}
+   // light passing through: the bar glows where the light is behind it, and its thin top and bottom edges let more through
+   c.globalCompositeOperation='lighter';c.globalAlpha=.3*g;const lg=c.createRadialGradient(Lt.x,Lt.y,0,Lt.x,Lt.y,Math.max(160,bar.w*.45));lg.addColorStop(0,'rgba(255,248,236,.55)');lg.addColorStop(1,'rgba(255,248,236,0)');c.fillStyle=lg;c.fillRect(bar.x-20,bar.y-20,bar.w+40,bar.h+40);
+   c.globalCompositeOperation='source-over';c.globalAlpha=1;c.restore();
+   // what each slot says
+   bar.slots.forEach((s,si)=>{const pp=bar.pf.find(p=>p.slot===si),m=(s.x0+s.x1)/2,cy=pp.y+pp.oy,col=`rgba(29,25,18,${g})`;c.textBaseline='middle';
+    if(s.t.i&&s.t.t){icon(s.t.i,s.x0+24,cy,col);c.font=`500 14px ${F}`;c.textAlign='left';c.fillStyle=col;c.fillText(s.t.t,s.x0+40,cy+.5)}
+    else if(s.t.i)icon(s.t.i,m,cy,col);else{c.font=`500 14px ${F}`;c.textAlign='center';c.fillStyle=col;c.fillText(s.t.t,m,cy+.5)}})}
+  if(oldBar&&oldMelt>0&&phase!=='rest'&&pt<.16){const k=oldMelt*(1-pt/.16);c.save();outline(oldBar);c.globalAlpha=k;const bg=c.createLinearGradient(0,oldBar.y,0,oldBar.y+oldBar.h);bg.addColorStop(0,'#f3ede4');bg.addColorStop(1,'#ddd3c5');c.fillStyle=bg;c.fill();c.restore();c.globalAlpha=1}
+ DR.forEach(b=>{c.globalAlpha=.9;c.drawImage(SP,b.x-b.pr,b.y-b.pr,2*b.pr,2*b.pr)});c.globalAlpha=1;
+ // the foam while it travels: loose small bubbles, bright where the light comes through them
+  if(g<1){B.forEach(b=>{const rr=b.r*(b.pm??1);if(rr<.3)return;c.globalAlpha=(1-g);c.drawImage(SP,b.x-rr,b.y-rr,2*rr,2*rr);const lit=cl(1-Math.hypot(b.x-Lt.x,b.y-Lt.y)/(W*.4),0,1);if(lit>0){c.globalCompositeOperation='lighter';c.globalAlpha=(1-g)*lit*.18;const q=b.r*2.2;c.drawImage(GLOW,b.x-q,b.y-q,2*q,2*q);c.globalCompositeOperation='source-over'}});c.globalAlpha=1}}
+ requestAnimationFrame(frame)}
+addEventListener('resize',fit);fit();
+document.fonts.ready.then(()=>{fit();go('text')});requestAnimationFrame(frame);
+</script></body></html>
