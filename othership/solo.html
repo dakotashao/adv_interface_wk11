@@ -264,35 +264,43 @@ function splash(s,x,y,w,h,n=10){s.D=s.D||[];for(let j=0;j<n;j++){const a=j/n*TAU
 function drops(s,dt){s.D=(s.D||[]).filter(d=>{d.x+=d.vx*dt;d.y+=d.vy*dt;d.vx*=.9;d.vy*=.9;d.a-=dt*1.5;return d.a>0});return s.D.map(d=>dot(d.x,d.y,d.r,'#f1ebe0').replace('/>',` opacity="${(d.a*.5).toFixed(2)}"/>`)).join('')}
 
 /* =================== BUTTONS · fast pop, slow inhale =================== */
+const DISM=new URLSearchParams(location.search).get('dis')||'b';
+function DIS(b,cx,cy,W){const ink=C.faint;
+ if(DISM==='a')return `<path d="${cap(b.x,b.y,b.w,b.h)}" fill="${b.kind==='ter'?'none':C.cell}" opacity="${b.kind==='ter'?1:.55}"/>`+W.face(b,ink,cx,cy);
+ if(DISM==='b')return sc(cx,cy,.96,.86,`<path d="${cap(b.x,b.y,b.w,b.h)}" fill="${C.bag}"/>`)+W.face(b,'rgba(236,228,216,.26)',cx,cy);
+ // c: still foam - the button is packed with small dry bubbles, nothing can swell
+ const id='dz'+b.x+'_'+b.y;let d='';const r=4.2;let k=0;for(let y=b.y+r;y<b.y+b.h;y+=r*1.75){for(let x=b.x+(k%2?r:r*2);x<b.x+b.w;x+=r*2.05){const j=Math.sin(x*12.9+y*78.2)*.5+.5;d+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r*(.72+.3*j)).toFixed(2)}"/>`}k++}
+ return `<clipPath id="${id}"><path d="${cap(b.x,b.y,b.w,b.h)}"/></clipPath><g clip-path="url(#${id})"><path d="${cap(b.x,b.y,b.w,b.h)}" fill="${C.bag}"/><g fill="${C.cell}">${d}</g></g>`+W.face(b,ink,cx,cy)}
 COMP.WB={w:1000,h:600,
  cols:[[190,214],[460,128],[640,56],[750,214]],rows:[150,240,330],
  lab:[[['plus','Book a journey'],'Book','plus'],[['gift','Gift a visit'],'Gift','gift'],[['cal','Add to calendar'],'Details','share']],
- kinds:['pri','sec','ter'],tm:['6:00','7:30','9:00','10:30'],
- init(s){s.A={};s.pid='';s.sel=1;s.G=this.tm.map((_,i)=>({r:i===1?50:27}))},
+ kinds:['pri','sec','ter'],tm:['6:00','7:30','9:00','10:30'],gdis:3,
+ init(s){s.A={};s.pid='';s.sel=1;s.G=this.tm.map(()=>({w:96,d:0,h:0,on:0}))},
  list(){const L=[];this.kinds.forEach((k,r)=>{const y=this.rows[r]-28,a=this.lab[r];this.cols.forEach(([x,w],c)=>{const it=c===0||c===3?a[0]:null;L.push({id:k+c,kind:k,x,y,w,h:56,icon:it?it[0]:(c===2?a[2]:null),label:it?it[1]:(c===1?a[1]:null),dis:c===3})})});return L},
- gx(s){const tot=s.G.reduce((a,g)=>a+2*g.r,0)-3*8;let x=560-tot/2;return s.G.map(g=>{const o=x+g.r;x+=2*g.r-8;return o})},
- gHit(s){const X=this.gx(s);return s.G.findIndex((g,i)=>Math.hypot(s.px-X[i],s.py-470)<g.r)},
+ gx(s){const tot=s.G.reduce((a,g)=>a+g.w,0)+3*3;let x=560-tot/2;return s.G.map(g=>{const o=x;x+=g.w+3;return o})},
+ gHit(s){const X=this.gx(s);return s.G.findIndex((g,i)=>i!==this.gdis&&s.px>=X[i]-1.5&&s.px<=X[i]+g.w+1.5&&Math.abs(s.py-470)<26)},
  st(s,id){return s.A[id]||(s.A[id]={inf:1,dent:0,f:0})},
  down(s){const b=this.list().find(b=>!b.dis&&inR(s,b.x,b.y,b.w,b.h));const g=this.gHit(s);s.pid=b?b.id:g>=0?'g'+g:''},
  up(s){const b=this.list().find(b=>!b.dis&&inR(s,b.x,b.y,b.w,b.h));if(b&&b.id===s.pid){const A=this.st(s,b.id);
    if(b.kind==='pri'){A.inf=0;splash(s,b.x,b.y,b.w,b.h,b.w>100?14:9)}else if(b.kind==='ter'){A.f=0;A.pop=1;splash(s,b.x,b.y,b.w,b.h,7)}else tick(420,.03)}
-  const g=this.gHit(s);if(g>=0&&s.pid==='g'+g&&g!==s.sel){s.sel=g;bowl(262+g*50,.3)}s.pid=''},
+  const g=this.gHit(s);if(g>=0&&s.pid==='g'+g&&g!==s.sel){s.sel=g;tick(760)}s.pid=''},
  step(s,dt){this.L=this.list();this.L.forEach(b=>{const A=this.st(s,b.id),hv=!b.dis&&inR(s,b.x,b.y,b.w,b.h),pr=hv&&s.down&&s.pid===b.id;
    A.inf=Math.min(1,A.inf+dt*.7);sp(A,'h',hv?1:0,.05,.6);if(pr)sp(A,'dent',1,.14,.55);else sp(A,'dent',0,.03,.62);
    if(b.kind==='ter'){if(A.pop){A.pop=Math.max(0,A.pop-dt*3);A.f=0}else sp(A,'f',hv?1:0,.035,.62)}});
-  const gh=this.gHit(s);s.G.forEach((g,i)=>{const pr=s.down&&s.pid==='g'+i&&gh===i;sp(g,'r',(i===s.sel?50:27+(i===gh?3:0))*(pr?.92:1),.045,.6)})},
+  const gh=this.gHit(s),n=s.G.length;s.G.forEach((g,i)=>{const pr=s.down&&s.pid==='g'+i&&gh===i;sp(g,'w',gh<0||i===this.gdis?96:i===gh?120:96-24/(n-2),.05,.62);sp(g,'h',i===gh?1:0,.05,.6);sp(g,'d',pr?1:0,.14,.55);sp(g,'on',i===s.sel?1:0,.05,.6)})},
  face(b,c,cx,cy){let g='';if(b.icon&&b.label){const gw=20+8+tw(b.label),x0=cx-gw/2;g+=I(b.icon,x0+10,cy,c)+T(x0+28,cy+5,b.label,15,{a:'start',c,w:500})}else if(b.icon)g+=I(b.icon,cx,cy,c,1.05);else g+=T(cx,cy+5,b.label,15,{c,w:500});return g},
  draw(s){let o='';['Icon + text','Text','Icon','Disabled'].forEach((h,c)=>{const[x,w]=this.cols[c];o+=T(x+w/2,92,h,12.5,{c:C.faint})});
   ['Primary','Secondary','Tertiary'].forEach((h,r)=>o+=T(70,this.rows[r]+5,h,13,{a:'start',c:C.dim}));
   this.L.forEach(b=>{const A=this.st(s,b.id),cx=b.x+b.w/2,cy=b.y+b.h/2,seed=b.x*.01;
-   if(b.dis){o+=`<g opacity=".38">${sc(cx,cy,.94,.94,`<path d="${wcap(b.x,b.y,b.w,b.h,2.2,seed)}" fill="${b.kind==='ter'?'#2a211b':C.cell}"/>`+this.face(b,b.kind==='pri'?C.lime:C.dim,cx,cy))}</g>`;return}
+   if(b.dis){o+=DIS(b,cx,cy,this);return}
    const inf=ease(A.inf),k=breath(s.t+seed,8),amp=(1-inf)*3.2,sx=(.93+.07*inf+.02*A.h*inf)*(1+.04*A.dent),sy=(.93+.07*inf+.02*A.h*inf)*(1-.12*A.dent);
    if(b.kind==='pri')o+=sc(cx,cy,sx*(1+.006*k*inf),sy*(1+.006*k*inf),`<path d="${wcap(b.x,b.y,b.w,b.h,amp,seed)}" fill="${C.lime}"/>`+this.face(b,C.limeInk,cx,cy));
    else if(b.kind==='sec')o+=sc(cx,cy,sx,sy,`<path d="${wcap(b.x,b.y,b.w,b.h,amp,seed)}" fill="${mix(C.cell,C.cell2,A.h)}"/>`+this.face(b,C.ink,cx,cy));
    else{const f=ease(A.f||0),pop=A.pop||0;let g='';if(f>.01)g+=sc(cx,cy,.5+.5*f,.6+.4*f,`<path d="${cap(b.x,b.y,b.w,b.h)}" fill="${C.cell}" opacity="${f.toFixed(2)}"/>`);if(pop>.01)g+=`<path d="${wcap(b.x,b.y,b.w,b.h,3,seed)}" fill="${C.cell}" opacity="${(pop*.8).toFixed(2)}"/>`;o+=sc(cx,cy,1,1-.08*A.dent,g+this.face(b,C.lime,cx,cy))}});
-  // group: connected chambers, the air sits in the chosen one
-  o+=T(70,475,'Group',13,{a:'start',c:C.dim});const X=this.gx(s),P=cells(s.G.map((g,i)=>({x:X[i],y:470,r:g.r})),3);
-  s.G.forEach((g,i)=>{const on=i===s.sel,k=clamp((g.r-27)/23,0,1);o+=`<path d="${P[i]}" fill="${mix(C.cell,C.lime,k)}"/>`+(k>.6?T(X[i],468,this.tm[i],17,{c:C.limeInk,w:500,op:(k-.6)/.4})+T(X[i],487,'pm',11.5,{c:C.limeInk,op:(k-.6)/.4}):T(X[i],475,this.tm[i],12.5,{c:C.ink,w:500,op:1-k}))});
+  // group: one membrane, capsules share 3 px walls; hover swells and the rest make room; one selected
+  o+=T(70,475,'Group',13,{a:'start',c:C.dim});{const X=this.gx(s),tot=s.G.reduce((a,g)=>a+g.w,0)+9;o+=`<path d="${cap(X[0]-6,470-34,tot+12,68)}" fill="${C.bag}"/>`;
+  s.G.forEach((g,i)=>{const cx=X[i]+g.w/2;if(i===this.gdis){o+=sc(cx,470,.96,.86,`<path d="${cap(X[i],442,g.w,56)}" fill="${mix(C.bag,'#000000',.25)}"/>`)+T(cx,475,this.tm[i],15,{c:'rgba(236,228,216,.26)',w:500});return}const on=g.on,fill=on>.02?mix(mix(C.cell,C.cell2,g.h),C.lime,on):mix(C.cell,C.cell2,g.h),ink=mix(C.ink,C.limeInk,on);
+   o+=sc(cx,470,1-.04*g.d,1-.08*g.d,`<path d="${cap(X[i],442,g.w,56)}" fill="${fill}"/>`+T(cx,475,this.tm[i],15,{c:ink,w:500}))})}
   return o+drops(s,1/60)}};
 
 /* =================== NAVIGATION · sidebar breathes in and out, tab bar moves its air =================== */
