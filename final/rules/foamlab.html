@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Foam lab · literal foam</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#ffffff;color:#111;font:400 15px "Inter Tight",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;padding:48px 4vw}
+.g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:1300px;margin:0 auto}
+.t{position:relative;aspect-ratio:1/1;border-radius:30px;overflow:hidden;background:#ececec}
+.t.w2{grid-column:span 2;aspect-ratio:2/1}
+.t b{position:absolute;left:20px;top:16px;font-weight:400;color:rgba(0,0,0,.45);z-index:2;pointer-events:none}
+.t b i{font-style:normal;color:#000;margin-right:8px}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+@media(max-width:900px){.g{grid-template-columns:1fr}.t.w2{grid-column:auto;aspect-ratio:1/1}}
+</style></head><body>
+<div class="g">
+ <div class="t w2" style="background:linear-gradient(#b9c2cb,#7d8893)"><b style="color:rgba(255,255,255,.75)"><i style="color:#fff">1</i>Sea foam · move the light behind it</b><canvas id="c1"></canvas></div>
+ <div class="t" style="background:#9a9a9a"><b style="color:rgba(255,255,255,.7)"><i style="color:#fff">2</i>Shaving foam · press into it</b><canvas id="c2"></canvas></div>
+ <div class="t" style="background:#ffffff"><b><i>3</i>Soap film · colour turns with the light</b><canvas id="c3"></canvas></div>
+ <div class="t" style="background:#f2f2f2"><b><i>4</i>Tinted foams · drag one over another</b><canvas id="c4"></canvas></div>
+ <div class="t" style="background:#e9e9e9"><b><i>5</i>A button made of foam · press it</b><canvas id="c5"></canvas></div>
+</div>
+<script>
+/* ---------- shared: a canvas, a pointer, and foam that packs itself ---------- */
+const TAU=Math.PI*2,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),L=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+Math.random()*(b-a);
+const logn=(m,s)=>Math.exp(Math.log(m)+s*Math.sqrt(-2*Math.log(Math.random()+1e-9))*Math.cos(TAU*Math.random()));
+function stage(id,draw){const cv=document.getElementById(id),cx=cv.getContext('2d'),P={x:-1,y:-1,down:0,in:0};let W=0,H=0;
+ const fit=()=>{const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=r.width*d;cv.height=r.height*d;W=r.width;H=r.height;cx.setTransform(d,0,0,d,0,0)};fit();addEventListener('resize',fit);
+ const pos=e=>{const r=cv.getBoundingClientRect();P.x=e.clientX-r.left;P.y=e.clientY-r.top};
+ cv.addEventListener('pointermove',e=>{pos(e);P.in=1});cv.addEventListener('pointerleave',()=>{P.in=0;P.down=0});
+ cv.addEventListener('pointerdown',e=>{pos(e);P.down=1;P.in=1;cv.setPointerCapture(e.pointerId);P.onDown&&P.onDown()});cv.addEventListener('pointerup',()=>{P.down=0;P.onUp&&P.onUp()});
+ /* only run while on screen */
+ let vis=true;new IntersectionObserver(es=>es.forEach(e=>vis=e.isIntersecting)).observe(cv);
+ let last=performance.now();const S={};(function fr(now){const dt=Math.min(.033,(now-last)/1000);last=now;if(vis)draw(cx,W,H,P,dt,S);requestAnimationFrame(fr)})(last);return P}
+/* soft packing: overlapping bubbles push apart, every bubble is pulled toward its home by a weak spring */
+function relax(B,k=.5,gap=0){const cell=24,G=new Map();B.forEach((b,i)=>{const key=((b.x/cell)|0)+','+((b.y/cell)|0);(G.get(key)||G.set(key,[]).get(key)).push(i)});
+ const R=Math.ceil(Math.max(...B.map(b=>b.r))*2/cell)+1;
+ B.forEach((a,i)=>{const gx=(a.x/cell)|0,gy=(a.y/cell)|0;for(let dx=-R;dx<=R;dx++)for(let dy=-R;dy<=R;dy++){const l=G.get((gx+dx)+','+(gy+dy));if(!l)continue;for(const j of l){if(j<=i)continue;const b=B[j];
+  let ux=b.x-a.x,uy=b.y-a.y,d=Math.hypot(ux,uy)||.01,o=a.r+b.r+gap-d;if(o>0){ux/=d;uy/=d;const m=o*k*.5,wa=b.r/(a.r+b.r),wb=a.r/(a.r+b.r);a.x-=ux*m*wa*2;a.y-=uy*m*wa*2;b.x+=ux*m*wb*2;b.y+=uy*m*wb*2}}}})}
+
+/* ---------- 1 · Sea foam: heaps of tiny bubbles, lit from behind; the light is where you point ---------- */
+/* one bubble sprite (clear body, bright rim, highlight) drawn once, then stamped thousands of times */
+const SPR=(()=>{const n=64,cv=document.createElement('canvas');cv.width=cv.height=n;const c=cv.getContext('2d'),r=n/2-1;
+ const g=c.createRadialGradient(n/2-r*.25,n/2-r*.3,r*.1,n/2,n/2,r);g.addColorStop(0,'rgba(255,255,255,.55)');g.addColorStop(.7,'rgba(255,255,255,.18)');g.addColorStop(.92,'rgba(255,255,255,.75)');g.addColorStop(1,'rgba(160,170,180,.5)');
+ c.fillStyle=g;c.beginPath();c.arc(n/2,n/2,r,0,TAU);c.fill();c.fillStyle='rgba(255,255,255,.95)';c.beginPath();c.arc(n/2-r*.42,n/2-r*.45,r*.16,0,TAU);c.fill();return cv})();
+const GLOW=(()=>{const n=64,cv=document.createElement('canvas');cv.width=cv.height=n;const c=cv.getContext('2d'),g=c.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);g.addColorStop(0,'rgba(255,250,240,.9)');g.addColorStop(1,'rgba(255,250,240,0)');c.fillStyle=g;c.fillRect(0,0,n,n);return cv})();
+stage('c1',(c,W,H,P,dt,S)=>{if(!S.F){const d=Math.min(2,devicePixelRatio||1),F=document.createElement('canvas');F.width=W*d;F.height=H*d;const f=F.getContext('2d');f.scale(d,d);
+  // heaps of foam: back row smaller and paler, front row big wet bubbles
+  const heaps=[[.12,.58,.2,.26,0],[.45,.52,.24,.32,0],[.82,.56,.22,.27,0],[.28,1.02,.3,.58,1],[.72,1.06,.32,.6,1]],B=[];
+  heaps.forEach(([hx,hy,hw,hh,dp])=>{const n=dp?2600:1600;for(let i=0;i<n;i++){const u=rnd(-1,1),bump=1+.22*Math.sin(u*7+hx*30)+.1*Math.sin(u*17),top=Math.sqrt(1-u*u)*bump,v=Math.pow(Math.random(),.45)*top;
+   B.push({x:(hx+u*hw)*W,y:(hy-v*hh)*H,r:cl(logn(dp?3.6:2.3,.55),.9,dp?16:8),dp,surf:v/top})}});
+  B.sort((p,q)=>p.dp-q.dp||p.y-q.y);
+  B.forEach(b=>{const shade=b.dp?(150+95*b.surf):(185+60*b.surf),a=b.dp?.95:.75,r=b.r;
+   const g=f.createRadialGradient(b.x-r*.3,b.y-r*.35,r*.1,b.x,b.y,r);g.addColorStop(0,`rgba(${shade+10},${shade+12},${shade+16},${a*.55})`);g.addColorStop(.8,`rgba(${shade},${shade+4},${shade+10},${a*.7})`);g.addColorStop(.93,`rgba(255,255,255,${a})`);g.addColorStop(1,`rgba(110,120,132,${a*.6})`);
+   f.fillStyle=g;f.beginPath();f.arc(b.x,b.y,r,0,TAU);f.fill();if(r>2){f.fillStyle=`rgba(255,255,255,${.5+.45*b.surf})`;f.beginPath();f.arc(b.x-r*.4,b.y-r*.42,r*.15,0,TAU);f.fill()}});
+  S.F=F;S.G=B.filter(b=>b.surf>.75&&b.r>1.6);S.lx=W*.6;S.ly=H*.06}
+ const t=performance.now()/1000,lx=P.in?P.x:W*(.55+.25*Math.sin(t*.25)),ly=P.in?P.y:H*.06;S.lx=L(S.lx,lx,.1);S.ly=L(S.ly,ly,.1);
+ c.clearRect(0,0,W,H);
+ const bg=c.createRadialGradient(S.lx,S.ly,0,S.lx,S.ly,W*.55);bg.addColorStop(0,'rgba(255,255,255,1)');bg.addColorStop(.25,'rgba(235,240,246,.7)');bg.addColorStop(1,'rgba(200,205,215,0)');c.fillStyle=bg;c.fillRect(0,0,W,H);
+ c.drawImage(S.F,0,0,W,H);
+ // light passing through the foam: the edges facing the light glow, and some bubbles flash
+ c.globalCompositeOperation='lighter';
+ for(let i=0;i<S.G.length;i++){const b=S.G[i],dd=Math.hypot(b.x-S.lx,b.y-S.ly),lit=cl(1-dd/(W*.42),0,1);if(lit<=0)continue;
+  const tw=.5+.5*Math.sin(t*3+i*12.9898),r=b.r*1.25;c.globalAlpha=lit*lit*.22*(.4+.6*tw);c.drawImage(GLOW,b.x-r,b.y-r,2*r,2*r);
+  if(tw>.985&&lit>.3){c.globalAlpha=lit*.8;const q=b.r*2;c.drawImage(GLOW,b.x-q,b.y-q,2*q,2*q)}}
+ c.globalCompositeOperation='source-over';c.globalAlpha=1});
+
+/* ---------- 2 · Shaving foam: dense micro bubbles, press makes a dent that fills back slowly ---------- */
+const P2=stage('c2',(c,W,H,P,dt,S)=>{if(!S.B){S.B=[];for(let i=0;i<1100;i++){const a=rnd(0,TAU),u=Math.sqrt(Math.random());const sy=Math.sin(a)*u;S.B.push({x:W/2+Math.cos(a)*u*W*.34*(1+.15*Math.sin(a*5)),y:H*.62+(sy>0?sy*H*.12:sy*H*.3)+Math.sin(Math.cos(a)*u*7)*8,r:cl(logn(3.4,.45),1.3,10)})}S.B.forEach(b=>{b.hx=b.x;b.hy=b.y})}
+ S.B.forEach(b=>{b.x+=(b.hx-b.x)*.006;b.y+=(b.hy-b.y)*.006;if(P.down){const dx=b.x-P.x,dy=b.y-P.y,d=Math.hypot(dx,dy);if(d<46){b.x+=dx/d*(46-d)*.25;b.y+=dy/d*(46-d)*.25}}});relax(S.B,.55,-.4);
+ c.clearRect(0,0,W,H);
+ c.fillStyle='rgba(0,0,0,.10)';S.B.forEach(b=>{c.beginPath();c.arc(b.x+.8,b.y+1.2,b.r,0,TAU);c.fill()});
+ S.B.forEach(b=>{const g=c.createRadialGradient(b.x-b.r*.35,b.y-b.r*.4,0,b.x,b.y,b.r);g.addColorStop(0,'#ffffff');g.addColorStop(.7,'#f4f4f4');g.addColorStop(1,'#d9d9d9');c.fillStyle=g;c.beginPath();c.arc(b.x,b.y,b.r,0,TAU);c.fill()});
+ if(P.in&&!P.down){c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=1;c.beginPath();c.arc(P.x,P.y,46,0,TAU);c.stroke()}});
+
+/* ---------- 3 · Soap film: a few big clear bubbles; the thin-film colours turn as the light moves ---------- */
+stage('c3',(c,W,H,P,dt,S)=>{if(!S.B){S.B=[];const n=11;for(let i=0;i<n;i++)S.B.push({x:W/2+rnd(-80,80),y:H*.55+rnd(-70,70),r:rnd(28,82)});S.B.forEach(b=>{b.hx=W/2;b.hy=H*.55})}
+ S.B.forEach(b=>{b.x+=(b.hx-b.x)*.01;b.y+=(b.hy-b.y)*.01});relax(S.B,.3,-6);
+ const t=performance.now()/1000,lx=P.in?P.x:W*.5+Math.cos(t*.4)*W*.3,ly=P.in?P.y:H*.25;
+ c.clearRect(0,0,W,H);
+ S.B.forEach((b,i)=>{const ang=Math.atan2(b.y-ly,b.x-lx);c.save();c.beginPath();c.arc(b.x,b.y,b.r,0,TAU);c.clip();
+  // the film: a ring of colour near the edge, shifted round by the light's angle
+  const hues=[[255,170,200],[150,210,240],[250,235,160],[190,170,250],[160,235,200]];
+  for(let k=0;k<5;k++){const a=ang+k*TAU/5+Math.sin(t*.7+i)*.4,col=hues[(k+i)%5],gx=b.x+Math.cos(a)*b.r*.75,gy=b.y+Math.sin(a)*b.r*.75;
+   const g=c.createRadialGradient(gx,gy,0,gx,gy,b.r*.85);g.addColorStop(0,`rgba(${col},.42)`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.fillRect(b.x-b.r,b.y-b.r,2*b.r,2*b.r)}
+  const cg=c.createRadialGradient(b.x,b.y,0,b.x,b.y,b.r);cg.addColorStop(0,'rgba(255,255,255,.85)');cg.addColorStop(.7,'rgba(255,255,255,.35)');cg.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=cg;c.fillRect(b.x-b.r,b.y-b.r,2*b.r,2*b.r);c.restore();
+  c.strokeStyle='rgba(120,130,150,.25)';c.lineWidth=1;c.beginPath();c.arc(b.x,b.y,b.r,0,TAU);c.stroke();
+  const hx=b.x-Math.cos(ang)*b.r*.5,hy=b.y-Math.sin(ang)*b.r*.5;c.fillStyle='rgba(255,255,255,.95)';c.beginPath();c.ellipse(hx,hy,b.r*.18,b.r*.08,ang+Math.PI/2,0,TAU);c.fill()})});
+
+/* ---------- 4 · Tinted foams: three light-coloured foams; where they overlap, the colours mix like coloured glass ---------- */
+const P4=stage('c4',(c,W,H,P,dt,S)=>{if(!S.F){const cols=[[255,190,160],[190,170,255],[150,225,200]],ctr=[[W*.36,H*.45],[W*.62,H*.42],[W*.5,H*.66]];
+  S.F=cols.map((col,f)=>{const B=[];for(let i=0;i<120;i++){const a=rnd(0,TAU),u=Math.sqrt(Math.random());B.push({x:ctr[f][0]+Math.cos(a)*u*W*.16,y:ctr[f][1]+Math.sin(a)*u*W*.16,r:cl(logn(8,.5),3,22)})}return {col,B,cx:ctr[f][0],cy:ctr[f][1]}});S.drag=null;
+  P.onDown=()=>{let best=null,bd=1e9;S.F.forEach(f=>{const d=Math.hypot(P.x-f.cx,P.y-f.cy);if(d<bd){bd=d;best=f}});if(bd<W*.2){S.drag=best;S.ox=P.x-best.cx;S.oy=P.y-best.cy}};P.onUp=()=>{S.drag=null}}
+ if(S.drag&&P.down){const nx=P.x-S.ox,ny=P.y-S.oy,dx=nx-S.drag.cx,dy=ny-S.drag.cy;S.drag.cx=nx;S.drag.cy=ny;S.drag.B.forEach(b=>{b.x+=dx*.9;b.y+=dy*.9})}
+ S.F.forEach(f=>{f.B.forEach(b=>{b.x+=(f.cx-b.x)*.004;b.y+=(f.cy-b.y)*.004});relax(f.B,.5,-.8)});
+ c.clearRect(0,0,W,H);c.globalCompositeOperation='multiply';
+ S.F.forEach(f=>f.B.forEach(b=>{const g=c.createRadialGradient(b.x-b.r*.3,b.y-b.r*.3,0,b.x,b.y,b.r);g.addColorStop(0,`rgba(${f.col},.10)`);g.addColorStop(.85,`rgba(${f.col},.28)`);g.addColorStop(1,`rgba(${f.col.map(v=>v*.82|0)},.6)`);c.fillStyle=g;c.beginPath();c.arc(b.x,b.y,b.r,0,TAU);c.fill()}));
+ c.globalCompositeOperation='source-over';S.F.forEach(f=>f.B.forEach(b=>{c.fillStyle='rgba(255,255,255,.75)';c.beginPath();c.arc(b.x-b.r*.35,b.y-b.r*.4,Math.max(.6,b.r*.15),0,TAU);c.fill()}))});
+
+/* ---------- 5 · A button made of foam: a pill of tiny bubbles; press and they gather — small ones empty into bigger ones until one is left ---------- */
+const P5=stage('c5',(c,W,H,P,dt,S)=>{const bw=W*.58,bh=W*.18,X=W/2,Y=H*.52;
+ const fill=()=>{S.B=[];let n=0;while(S.B.length<230&&n<5000){n++;const x=rnd(X-bw/2,X+bw/2),y=rnd(Y-bh/2,Y+bh/2),dx=Math.max(0,Math.abs(x-X)-(bw-bh)/2);if(dx*dx+(y-Y)**2>(bh/2)**2)continue;S.B.push({x,y,r:cl(logn(5,.45),2,12),hx:x,hy:y})}S.state='rest';S.t=0};
+ if(!S.B){fill();P.onDown=()=>{if(S.state==='rest'&&Math.abs(P.x-X)<bw/2&&Math.abs(P.y-Y)<bh/2){S.state='gather';S.t=0}}}
+ S.t+=dt;const hov=P.in&&Math.abs(P.x-X)<bw/2+10&&Math.abs(P.y-Y)<bh/2+10&&S.state==='rest';
+ if(S.state==='rest'){S.B.forEach(b=>{const j=hov?1.2:0;b.x+=(b.hx-b.x)*.08+rnd(-j,j)*.3;b.y+=(b.hy-b.y)*.08+rnd(-j,j)*.3});relax(S.B,.5,-.6)}
+ if(S.state==='gather'){// pull in, and let touching bubbles merge (the bigger one takes the smaller's air)
+  S.B.forEach(b=>{b.x+=(X-b.x)*.035;b.y+=(Y-b.y)*.035});relax(S.B,.35,0);
+  for(let k=0;k<6;k++){let best=null,bd=1e9;for(let i=0;i<S.B.length;i++){const a=S.B[i];for(let j=i+1;j<S.B.length;j++){const b=S.B[j],d=Math.hypot(a.x-b.x,a.y-b.y)-a.r-b.r;if(d<bd){bd=d;best=[i,j]}}if(S.B.length>120&&i>40)break}
+   if(best&&bd<1.5){const [i,j]=best,a=S.B[i],b=S.B[j],big=a.r>=b.r?a:b,sm=big===a?b:a;big.r=Math.sqrt(big.r*big.r+sm.r*sm.r);big.x=L(big.x,sm.x,sm.r/(big.r+sm.r));big.y=L(big.y,sm.y,sm.r/(big.r+sm.r));S.B.splice(S.B.indexOf(sm),1)}}
+  if(S.B.length===1){S.state='done';S.t=0}}
+ if(S.state==='done'){const b=S.B[0];b.x=L(b.x,X,.1);b.y=L(b.y,Y,.1);if(S.t>1.4)fill()}
+ c.clearRect(0,0,W,H);
+ S.B.forEach(b=>{const g=c.createRadialGradient(b.x-b.r*.3,b.y-b.r*.35,b.r*.1,b.x,b.y,b.r);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.8,'rgba(250,250,252,.55)');g.addColorStop(1,'rgba(150,160,170,.45)');
+  c.fillStyle=g;c.beginPath();c.arc(b.x,b.y,b.r,0,TAU);c.fill();c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=Math.max(.6,b.r*.05);c.stroke();
+  c.fillStyle='#fff';c.beginPath();c.arc(b.x-b.r*.4,b.y-b.r*.42,Math.max(.6,b.r*.14),0,TAU);c.fill()});
+ c.textAlign='center';c.font='500 17px "Inter Tight",Helvetica,Arial,sans-serif';
+ if(S.state==='rest'){c.fillStyle='rgba(20,20,20,.85)';c.fillText('Send',X,Y+6)}
+ if(S.state==='done'){const b=S.B[0],k=cl(S.t/.35,0,1);c.strokeStyle='#111';c.lineWidth=2.4;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(b.x-12,b.y);c.lineTo(b.x-4,b.y+8);c.lineTo(b.x+12,b.y-9);c.setLineDash([44]);c.lineDashOffset=44*(1-k);c.stroke();c.setLineDash([])}});
+</script></body></html>
