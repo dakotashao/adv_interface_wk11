@@ -53,14 +53,14 @@ function layout(key){const set=SETS[key],o=scene[key];c.font=`500 13px ${F}`;
  return {key,x,y:top,w,h:BH,slots}}
 
 /* ---------- the foam: a fixed crowd of small bubbles. at rest they fill the bar; between sets they scatter and regather ---------- */
-const NB=420;let B=[],bar=null,cur='text',phase='rest',pt=0;
+const NB=420;let B=[],bar=null,cur='text',phase='rest',pt=0,melt=0,oldBar=null,oldMelt=0;
 function targets(b){const out=[],cols=Math.round(Math.sqrt(NB*b.w/b.h)),rows=Math.ceil(NB/cols),cw=b.w/cols,ch=b.h/rows;
  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){if(out.length>=NB)break;out.push({x:b.x+(i+.5+(j%2?.25:-.25))*cw+rnd(-cw*.25,cw*.25),y:b.y+(j+.5)*ch+rnd(-ch*.25,ch*.25),r:Math.min(cw,ch)*rnd(.5,.78)})}return out}
-function go(key){const old=bar;cur=key;bar=layout(key);const T=targets(bar);
+function go(key){const old=bar;oldBar=old;oldMelt=melt;melt=0;cur=key;bar=layout(key);const T=targets(bar);
  if(!B.length||!old){B=T.map(t=>({x:t.x,y:t.y,r:0,tr:t.r,tx:t.x,ty:t.y,d:rnd(0,.25)}));phase='move';pt=0;return}
  // keep the order left to right, so the foam flows across instead of crossing over itself
- B.sort((a,b)=>a.x-b.x);T.sort((a,b)=>a.x-b.x);B.forEach((b,i)=>{const t=T[i];b.tx=t.x;b.ty=t.y;b.tr=t.r;b.vx=0;b.vy=0;b.sx=b.x;b.sy=b.y;b.d=(t.x>b.x?(old.x+old.w-b.x):(b.x-old.x))/old.w*.14+rnd(0,.03);b.u=0;b.lift=Math.min(110,50+Math.abs(t.x-b.x)*.1)+rnd(-6,6)});phase='move';pt=0}
-function dissolve(){phase='gone';pt=0;B.forEach(b=>{b.d=rnd(0,.35)})}
+ B.sort((a,b)=>a.x-b.x);T.sort((a,b)=>a.x-b.x);B.forEach((b,i)=>{const t=T[i];b.tx=t.x;b.ty=t.y;b.tr=t.r;b.vx=0;b.vy=0;b.sx=b.x;b.sy=b.y;b.d=.14+(t.x>b.x?(old.x+old.w-b.x):(b.x-old.x))/old.w*.14+rnd(0,.03);b.u=0;b.lift=Math.min(110,50+Math.abs(t.x-b.x)*.1)+rnd(-6,6)});phase='move';pt=0}
+function dissolve(){oldBar=bar;oldMelt=melt;melt=0;phase='gone';pt=0;B.forEach(b=>{b.d=.14+rnd(0,.35)})}
 
 /* ---------- input ---------- */
 let pressSlot=-1;
@@ -106,13 +106,24 @@ function frame(now){const dt=Math.min(.033,(now-last)/1000);last=now;pt+=dt;cons
   else if(phase==='gone'){if(pt>b.d){b.r*=.82;b.y-=12*dt}}
   else{// at rest: still. only the slot you point at puffs up, the one you press packs down
    const s=bar.slots.find(s=>b.tx>=s.x0-PAD&&b.tx<s.x1+PAD),h=s?s.h:0,p=s?s.p:0,cy=bar.y+bar.h/2;b.x=b.tx;b.y=cy+(b.ty-cy)*(1+.16*h-.12*p);b.r=b.tr*(1+.3*h-.28*p)}});
- if(phase==='move'&&arrived>NB*.97){phase='rest';B.forEach(b=>{b.x=b.tx;b.y=b.ty;b.r=b.tr;b.sx=null})}
+ // real foam is never clean: while it forms, a few bubbles burst and new ones fill in
+ if(phase==='move'||(phase==='rest'&&pt<.9)){B.forEach(b=>{if(b.pk==null&&Math.random()<(phase==='move'?.006:.004)*(dt*60)){b.pk=0;b.pr=b.r}
+  if(b.pk!=null){b.pk+=dt;if(b.pk<.07)b.pm=1-b.pk/.07;else if(b.pk<.07+(b.gap||(b.gap=rnd(.12,.4))))b.pm=0;else{const u=(b.pk-.07-b.gap)/.22;b.pm=u>=1?1:u*u*(3-2*u)*(1+.15*Math.sin(u*Math.PI));if(u>=1){b.pk=null;b.gap=0;b.pm=1}}}else b.pm=1})}
+ else B.forEach(b=>{b.pm=1;b.pk=null});
+ if(phase==='move'&&arrived>NB*.97){phase='rest';pt=0;B.forEach(b=>{b.x=b.tx;b.y=b.ty;b.r=b.tr;b.sx=null})}
  if(phase==='gone'&&B.every(b=>b.r<.3)){B=[];bar=null}
+ if(phase==='rest')melt=Math.min(1,melt+dt/.4);
  const g=phase==='rest'?1:phase==='move'?cl((arrived/NB-.55)/.4,0,1):0;
  if(B.length){
   if(bar&&g>0){// the bar: a clean capsule edge with the foam packed inside
-   c.save();outline(bar);c.fillStyle=`rgba(214,204,190,${g})`;c.fill();c.clip();
-   B.forEach(b=>{const s=bar.slots.find(s=>b.tx>=s.x0&&b.tx<s.x1),on=s&&s.t.on&&s.t.on();c.globalAlpha=g;c.drawImage(on?SPL:SP,b.x-b.r,b.y-b.r,2*b.r,2*b.r)});
+   const me=melt*melt*(3-2*melt);c.save();outline(bar);c.fillStyle=`rgba(214,204,190,${g})`;c.fill();c.clip();
+   B.forEach(b=>{const s=bar.slots.find(s=>b.tx>=s.x0&&b.tx<s.x1),on=s&&s.t.on&&s.t.on();c.globalAlpha=g*(1-me);const rr=b.r*(b.pm??1)*(1+.6*me);if(rr>.2&&me<1)c.drawImage(on?SPL:SP,b.x-rr,b.y-rr,2*rr,2*rr)});
+   // fused: one smooth body. selected slots keep the lime
+   if(me>0){c.globalAlpha=me;const bg=c.createLinearGradient(0,bar.y,0,bar.y+bar.h);bg.addColorStop(0,'#f3ede4');bg.addColorStop(1,'#ddd3c5');c.fillStyle=bg;c.fillRect(bar.x-10,bar.y-12,bar.w+20,bar.h+24);
+    bar.slots.forEach(s=>{if(s.t.on&&s.t.on()){c.fillStyle='#dce48c';c.beginPath();c.roundRect(s.x0+2,bar.y+5,s.w-4,bar.h-10,(bar.h-10)/2);c.fill()}});
+    // hover: the slot swells as a lighter dome; press: it sinks a little darker
+    bar.slots.forEach(s=>{const m=(s.x0+s.x1)/2,cy=bar.y+bar.h/2;if(s.h>.01){const g2=c.createRadialGradient(m,cy-4,0,m,cy,s.w*.7);g2.addColorStop(0,`rgba(255,255,255,${.55*s.h})`);g2.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g2;c.fillRect(s.x0-10,bar.y-12,s.w+20,bar.h+24)}
+     if(s.p>.01){c.fillStyle=`rgba(120,100,80,${.16*s.p})`;c.fillRect(s.x0,bar.y-12,s.w,bar.h+24)}});c.globalAlpha=1}
    // light passing through: the bar glows where the light is behind it, and its thin top and bottom edges let more through
    c.globalCompositeOperation='lighter';c.globalAlpha=.3*g;const lg=c.createRadialGradient(Lt.x,Lt.y,0,Lt.x,Lt.y,Math.max(160,bar.w*.45));lg.addColorStop(0,'rgba(255,248,236,.55)');lg.addColorStop(1,'rgba(255,248,236,0)');c.fillStyle=lg;c.fillRect(bar.x-20,bar.y-20,bar.w+40,bar.h+40);
    c.globalCompositeOperation='source-over';c.globalAlpha=1;c.restore();
@@ -120,8 +131,9 @@ function frame(now){const dt=Math.min(.033,(now-last)/1000);last=now;pt+=dt;cons
    bar.slots.forEach(s=>{const m=(s.x0+s.x1)/2,cy=bar.y+bar.h/2,col=`rgba(29,25,18,${g})`;c.textBaseline='middle';
     if(s.t.i&&s.t.t){icon(s.t.i,s.x0+22,cy,col);c.font=`500 13px ${F}`;c.textAlign='left';c.fillStyle=col;c.fillText(s.t.t,s.x0+38,cy+.5)}
     else if(s.t.i)icon(s.t.i,m,cy,col);else{c.font=`500 13px ${F}`;c.textAlign='center';c.fillStyle=col;c.fillText(s.t.t,m,cy+.5)}})}
-  // the foam while it travels: loose small bubbles, bright where the light comes through them
-  if(g<1){B.forEach(b=>{if(b.r<.3)return;c.globalAlpha=(1-g);c.drawImage(SP,b.x-b.r,b.y-b.r,2*b.r,2*b.r);const lit=cl(1-Math.hypot(b.x-Lt.x,b.y-Lt.y)/(W*.4),0,1);if(lit>0){c.globalCompositeOperation='lighter';c.globalAlpha=(1-g)*lit*.18;const q=b.r*2.2;c.drawImage(GLOW,b.x-q,b.y-q,2*q,2*q);c.globalCompositeOperation='source-over'}});c.globalAlpha=1}}
+  if(oldBar&&oldMelt>0&&phase!=='rest'&&pt<.16){const k=oldMelt*(1-pt/.16);c.save();outline(oldBar);c.globalAlpha=k;const bg=c.createLinearGradient(0,oldBar.y,0,oldBar.y+oldBar.h);bg.addColorStop(0,'#f3ede4');bg.addColorStop(1,'#ddd3c5');c.fillStyle=bg;c.fill();c.restore();c.globalAlpha=1}
+ // the foam while it travels: loose small bubbles, bright where the light comes through them
+  if(g<1){B.forEach(b=>{const rr=b.r*(b.pm??1);if(rr<.3)return;c.globalAlpha=(1-g);c.drawImage(SP,b.x-rr,b.y-rr,2*rr,2*rr);const lit=cl(1-Math.hypot(b.x-Lt.x,b.y-Lt.y)/(W*.4),0,1);if(lit>0){c.globalCompositeOperation='lighter';c.globalAlpha=(1-g)*lit*.18;const q=b.r*2.2;c.drawImage(GLOW,b.x-q,b.y-q,2*q,2*q);c.globalCompositeOperation='source-over'}});c.globalAlpha=1}}
  requestAnimationFrame(frame)}
 addEventListener('resize',fit);fit();
 document.fonts.ready.then(()=>{fit();go('text')});requestAnimationFrame(frame);
