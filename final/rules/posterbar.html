@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Toolbar · posters that become tools</title>
+<style>
+@font-face{font-family:IT;font-weight:400;src:url(fonts/inter-tight-latin-400-normal.woff2)}
+@font-face{font-family:IT;font-weight:500;src:url(fonts/inter-tight-latin-500-normal.woff2)}
+*{box-sizing:border-box;margin:0}
+body{background:#0d0d0d;padding:64px 4vw}
+.g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:1400px;margin:0 auto}
+.t{position:relative;aspect-ratio:3/4;border-radius:6px;overflow:hidden;cursor:pointer;outline:1px solid rgba(255,255,255,.06)}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+@media(max-width:900px){.g{grid-template-columns:1fr}}
+</style></head><body>
+<div class="g" id="g"></div>
+<script src="foam.js"></script>
+<script>
+const F='IT,Helvetica,Arial,sans-serif',L=(a,b,t)=>a+(b-a)*t,cl=clamp;
+const IP={bold:'M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z',crop:'M7 3v14h14M3 7h14v14',filter:'M12 4a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM8 10a5 5 0 1 0 8 0',swap:'M5 9h13l-3-3M19 15H6l3 3',fill:'M12 4c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z',rotate:'M19 12a7 7 0 1 1-2.1-5M19 4v4h-4',flip:'M12 3v18M8 7l-4 10h4zM16 7l4 10h-4z',copy:'M8 8h11v11H8zM5 16V5h11'};
+
+/* three posters. each keeps its own layout at rest; tap it and the same bubbles rearrange into a working toolbar
+   1 chain → left-aligned, words only · 2 cluster → centred, icon + word · 3 scattered ring → right-aligned, icons only */
+const POSTERS=[
+ {bg:'#d9d9d9',ink:'#111111',txt:'#f2f2f2',acc:'#dce48c',align:'left',kind:'text',
+  tools:[{t:'Bold'},{t:'Italic'},{t:'Size'},{t:'Link'}],
+  // a chain of bubbles winding down the page, one letter each
+  poster(W,H){const s='FOAMKEEPSITSSHAPE',B=[];for(let i=0;i<s.length;i++){const u=i/(s.length-1),x=W*(.5+.32*Math.sin(u*Math.PI*2.4+.4)),y=H*(.14+.72*u);B.push({x,y,r:W*(.055+.012*Math.sin(i*1.7)),ch:s[i]})}return B},
+  meta:['2026.12.18','FOAM','TOOLBAR · 01']},
+ {bg:'#0e0e0e',ink:'#f4f4f4',txt:'#111111',acc:'#dce48c',align:'center',kind:'both',
+  tools:[{t:'Crop',i:'crop'},{t:'Filter',i:'filter'},{t:'Replace',i:'swap'}],
+  // one merged cluster holding a few lines of type
+  poster(W,H){const B=[],c=[[.42,.34,.2],[.62,.3,.15],[.5,.5,.19],[.36,.56,.14],[.66,.5,.13],[.55,.68,.15],[.42,.74,.1],[.7,.7,.09],[.28,.42,.09],[.74,.38,.08]];c.forEach(([x,y,r])=>B.push({x:W*x,y:H*y,r:W*r}));return B},
+  lines:['WELCOME','TO THE FOAM','TOOLBAR · 02','12.18 — 2026'],meta:['','','']},
+ {bg:'#e9e9e9',ink:'#2a1d16',txt:'#f2ebe2',acc:'#dce48c',align:'right',kind:'icon',
+  tools:[{i:'fill',n:'Fill'},{i:'rotate',n:'Rotate'},{i:'flip',n:'Flip'},{i:'copy',n:'Copy'}],
+  // small bubbles scattered loosely round a ring, each with a tiny label
+  poster(W,H){const B=[],n=22,lab=['fill','turn','flip','copy','','','air','','','','skin','','','film','','','','wall','','','',''];for(let i=0;i<n;i++){const a=i/n*TAU+rnd(-.08,.08),R=W*(.33+rnd(-.03,.03));B.push({x:W*.5+Math.cos(a)*R,y:H*.47+Math.sin(a)*R*1.05,r:W*(lab[i]?.035:rnd(.012,.022)),lab:lab[i]})}return B},
+  meta:['TOOLBAR · 03','','FOAM / 2026']}];
+
+function makeTile(P){const t=document.createElement('div');t.className='t';t.style.background=P.bg;t.innerHTML='<canvas></canvas>';document.getElementById('g').appendChild(t);
+ const cv=t.querySelector('canvas'),c=cv.getContext('2d'),M={x:-99,y:-99,in:0,down:0};let W,H,B=[],bar=null,open=0,mt={m:0},pressI=-1,sel=new Set();
+ function build(){const r=t.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);
+  const PB=P.poster(W,H);c.font=`500 13px ${F}`;
+  // the toolbar: each tool is a few joined bubbles wide enough for what it shows
+  const bh=44,pad=4,ws=P.tools.map(o=>P.kind==='icon'?bh:P.kind==='text'?c.measureText(o.t).width+34:c.measureText(o.t).width+56),tot=ws.reduce((a,v)=>a+v,0)+pad*2;
+  const x0=P.align==='left'?W*.08:P.align==='right'?W*.92-tot:(W-tot)/2,y=H*.5;let x=x0+pad;
+  const T=[];bar={slots:[],y,bh};P.tools.forEach((o,i)=>{const w=ws[i],n=Math.max(1,Math.round(w/(bh*.7))),sl={o,x0:x,x1:x+w,h:0,p:0,i};bar.slots.push(sl);
+   for(let k=0;k<n;k++)T.push({x:x+(n===1?w/2:bh/2+(w-bh)*k/(n-1)),y,r:bh/2,slot:i});x+=w});
+  // poster bubbles go to bar bubbles in reading order; spares become small bubbles that sink away
+  const order=[...PB.keys()].sort((a,b)=>P.align==='right'?PB[b].x-PB[a].x:PB[a].x-PB[b].x);const bo=[...T.keys()].sort((a,b)=>P.align==='right'?T[b].x-T[a].x:T[a].x-T[b].x);
+  B=PB.map((p,i)=>({...p,px:p.x,py:p.y,pr:p.r,tx:p.x,ty:p.y+H*.2,tr:0,slot:-1,d:0}));
+  bo.forEach((ti,k)=>{const b=k<order.length?B[order[k]]:null;if(b){Object.assign(b,{tx:T[ti].x,ty:T[ti].y,tr:T[ti].r,slot:T[ti].slot})}else B.push({x:T[ti].x,y:T[ti].y,px:W/2,py:H*.5,pr:0,r:0,tx:T[ti].x,ty:T[ti].y,tr:T[ti].r,slot:T[ti].slot})});
+  B.forEach(b=>{b.d=(P.align==='right'?(W-b.tx):b.tx)/W*.25+rnd(0,.06);b.k={x:0}});}
+ document.fonts.ready.then(build);build();addEventListener('resize',build);
+ const pos=e=>{const r=t.getBoundingClientRect();M.x=e.clientX-r.left;M.y=e.clientY-r.top};
+ const slotAt=()=>open&&mt.m>.95?bar.slots.findIndex(s=>M.x>=s.x0&&M.x<s.x1&&Math.abs(M.y-bar.y)<bar.bh/2+6):-1;
+ t.addEventListener('pointermove',e=>{pos(e);M.in=1});t.addEventListener('pointerleave',()=>{M.in=0;M.x=M.y=-99});
+ t.addEventListener('pointerdown',e=>{pos(e);M.down=1;pressI=slotAt()});
+ t.addEventListener('pointerup',()=>{M.down=0;const s=slotAt();if(pressI>=0&&s===pressI){const k=bar.slots[s].i;sel.has(k)?sel.delete(k):sel.add(k)}else if(pressI<0&&s<0){open=1-open;t0=0}pressI=-1});
+ let last=performance.now(),t0=0;
+ (function fr(now){const dt=Math.min(.033,(now-last)/1000);last=now;t0+=dt;
+  sp(mt,'m',open,.06,.7);const hs=slotAt();cv.style.cursor=hs>=0?'pointer':'';
+  bar.slots.forEach((s,i)=>{sp(s,'h',hs===i&&!(M.down&&pressI===i)?1:0,hs===i?.2:.09,.6);sp(s,'p',M.down&&pressI===i&&hs===i?1:0,.25,.6)});
+  // each bubble morphs on its own clock, so the poster unravels into the bar from one side
+  B.forEach(b=>{const tgt=open?cl((t0-b.d)/.55,0,1):1-cl((t0-(.31-b.d))/.55,0,1);sp(b.k,'x',tgt,.09,.62);const e=b.k.x;
+   let tr=b.tr;if(b.slot>=0){const s=bar.slots[b.slot];tr*=1+.18*s.h-.12*s.p;bar.slots.forEach((o,j)=>{if(j!==b.slot&&Math.abs(j-b.slot)===1)tr*=1-.05*o.h})}
+   b.x=L(b.px,b.tx,e);b.y=L(b.py,b.ty,e)-Math.sin(cl(e,0,1)*Math.PI)*24;b.r=Math.max(0,L(b.pr,tr,e))});
+  c.fillStyle=P.bg;c.fillRect(0,0,W,H);
+  // poster type, fading as it turns into a bar
+  const pa=1-cl(mt.m*1.6,0,1);c.globalAlpha=1;c.fillStyle=P.bg==='#0e0e0e'?'#f4f4f4':'#111';c.font=`500 10px ${F}`;c.textBaseline='top';c.textAlign='left';c.fillText(P.meta[0],W*.06,H*.04);c.textAlign='right';c.fillText(P.meta[2],W*.94,H*.04);c.globalAlpha=1;
+  // the bubbles: flat, merged where they touch, a soft lighter side so they have a little body (no rims, no gloss)
+  const live=B.filter(b=>b.r>.4),PC=cellsOf(live,0);
+  // fill by group (the whole poster, or one tool in the bar) so merged bubbles read as one body with no seams; a soft light from the top left gives it a little volume
+  const grp=b=>mt.m>.5&&b.slot>=0?b.slot:-1,G=new Map();live.forEach((b,i)=>{const k=grp(b);(G.get(k)||G.set(k,[]).get(k)).push(i)});
+  G.forEach((ids,k)=>{const on=k>=0&&sel.has(k),col=on?P.acc:P.ink;c.beginPath();ids.forEach(i=>{const p=PC[i];if(p.length<3)return;p.forEach(([x,y],j)=>j?c.lineTo(x,y):c.moveTo(x,y));c.closePath()});
+   c.fillStyle=col;c.fill();c.save();c.clip();let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;ids.forEach(i=>{const b=live[i];x0=Math.min(x0,b.x-b.r);y0=Math.min(y0,b.y-b.r);x1=Math.max(x1,b.x+b.r);y1=Math.max(y1,b.y+b.r)});
+   if(k>=0){const h=bar.slots[k].h;if(h>0){}}const lite=P.ink==='#f4f4f4';const g=c.createLinearGradient(x0,y0,x0+(x1-x0)*.4,y1);g.addColorStop(0,lite?'rgba(255,255,255,.6)':'rgba(255,255,255,.16)');g.addColorStop(1,lite?'rgba(0,0,0,.04)':'rgba(0,0,0,.12)');c.fillStyle=g;c.fillRect(x0,y0,x1-x0,y1-y0);c.restore()});
+  // letters ride on their bubbles in the poster
+  c.globalAlpha=pa;c.textAlign='center';c.textBaseline='middle';B.forEach(b=>{if(b.ch){c.font=`500 ${b.r*.95}px ${F}`;c.fillStyle=P.txt;c.fillText(b.ch,b.x,b.y+1)}if(b.lab){c.font=`500 ${Math.max(9,b.r*.55)}px ${F}`;c.fillStyle=P.txt;c.fillText(b.lab,b.x,b.y+.5)}});
+  if(P.lines){c.fillStyle=P.txt;c.font=`500 ${W*.045}px ${F}`;P.lines.forEach((s,i)=>c.fillText(s,W*.5,H*(.36+i*.09)))}
+  c.globalAlpha=1;
+  // the toolbar's words and icons
+  const ba=cl((mt.m-.75)/.25,0,1);if(ba>0)bar.slots.forEach(s=>{const m=(s.x0+s.x1)/2,on=sel.has(s.i),col=on?'#1d1912':P.txt;c.globalAlpha=ba;c.fillStyle=col;c.strokeStyle=col;c.font=`500 13px ${F}`;c.textBaseline='middle';
+   if(P.kind==='text'){c.textAlign='center';c.fillText(s.o.t,m,bar.y+.5)}else if(P.kind==='icon')ico(c,s.o.i,m,bar.y,col);else{ico(c,s.o.i,s.x0+24,bar.y,col);c.textAlign='left';c.fillText(s.o.t,s.x0+40,bar.y+.5)}c.globalAlpha=1});
+  requestAnimationFrame(fr)})(last)}
+function ico(c,k,x,y,col){c.save();c.translate(x-10,y-10);c.scale(20/24,20/24);c.strokeStyle=col;c.lineWidth=1.8;c.lineCap=c.lineJoin='round';c.stroke(new Path2D(IP[k]));c.restore()}
+function shade(hex,k){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const f=v=>Math.round(k>0?v+(255-v)*k:v*(1+k));return `rgb(${f(r)},${f(g)},${f(b)})`}
+POSTERS.forEach(makeTile);
+</script></body></html>
