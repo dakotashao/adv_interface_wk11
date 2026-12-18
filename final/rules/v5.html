@@ -745,19 +745,66 @@ function M(id,o){const sv=document.getElementById(id);if(!sv)return;const vb=sv.
 const pa=P=>P.length<3?"":"M"+P.map(q=>q[0].toFixed(1)+" "+q[1].toFixed(1)).join("L")+"Z";const drops=(D,x,y,r)=>{for(let k=0;k<7;k++){const a=k/7*6.28;D.push({x:x+Math.cos(a)*r*.8,y:y+Math.sin(a)*r*.8,vx:Math.cos(a)*90,vy:Math.sin(a)*90,t:0})}};
 const drawDrops=D=>D.map(d=>`<circle cx="${d.x}" cy="${d.y}" r="2" fill="${INK}" fill-opacity="${.7*(1-d.t/.3)}"/>`).join('');
 
-/* 1 · delete: the row pops in 120 ms, the rows below slide up, the membrane follows last */
-{const ALL=['Calendula','Aloe','Jojoba','Squalane','Green clay'];let R=ALL.slice(0,4).map(n=>({n,y:0,p:0,s:1}));const W=240,H=44,G=6,X=80;let bagH=0,D=[],bagS=1,bagPopped=false;
+/* 1 · delete: the row pops in 120 ms, the rows below slide up, the membrane follows last.
+   add: Gather — a spray of tiny bubbles bursts out of +, merges pair by pair (area kept) into one, rises into the slot and stretches into the row */
+{const NK=.12,ND=.64,sp2=(o,k,t,K=NK,D=ND)=>{const v=k+'_v';o[v]=((o[v]||0)+(t-o[k])*K)*D;o[k]+=o[v];return o[k]};
+ const relaxF=(B,o)=>{const n=B.length;
+  B.forEach(b=>{const g=o.grav;b.x+=((b.ax??o.cx)-b.x)*g;b.y+=((b.ay??o.cy)-b.y)*g});
+  for(let it=0;it<(o.it||2);it++){
+    for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const a=B[i],c=B[j];let dx=c.x-a.x,dy=c.y-a.y;const tg=(a.r+c.r)*(o.ov||.9);if(Math.abs(dx)>tg||Math.abs(dy)>tg)continue;let d=Math.hypot(dx,dy);if(d>=tg)continue;
+      if(d<.01){dx=(Math.random()-.5);dy=(Math.random()-.5);d=Math.hypot(dx,dy)}const m=(tg-d)/d*.5,wa=c.r*c.r/(a.r*a.r+c.r*c.r+.01)*2,wc=2-wa;a.x-=dx*m*wa;a.y-=dy*m*wa;c.x+=dx*m*wc;c.y+=dy*m*wc}
+    if(o.R!=null)B.forEach(b=>{const dx=b.x-o.cx,dy=b.y-o.cy,d=Math.hypot(dx,dy),lim=Math.max(0,o.R-b.r*(o.cin??.9));if(d>lim&&d>0){b.x=o.cx+dx/d*lim;b.y=o.cy+dy/d*lim}})}}
+ const ALL=['Calendula','Aloe','Jojoba','Squalane','Green clay'];let R=ALL.slice(0,4).map(n=>({n,y:0,p:0,s:1}));
+ const W=240,H=44,G=6,X=80;let bagH=0,bagV=0,D=[],bagS=1,bagPopped=false;
  const lay=()=>{let y=0;R.forEach(r=>{r.ty=y;if(!r.p)y+=H+G});return y-G};
- M('x1',{down(st){const top=170-bagH/2;R.forEach(r=>{const cy=top+r.y+H/2,cx=X+W-H/2;if(!r.p&&Math.hypot(st.mx-cx,st.my-cy)<16){r.p=.001;drops(D,cx,cy,14)}});
-   const live=R.filter(r=>!r.p);if(live.length<5&&Math.hypot(st.mx-200,st.my-(170+bagH/2+34))<20){const n=ALL.find(a=>!live.some(r=>r.n===a));if(n)R.push({n,y:lay()+H+G,p:0,s:0})}},
-  step(dt){R.forEach(r=>{if(r.p)r.p+=dt;r.s=r.p?Math.max(0,1-r.p/.12):Math.min(1,r.s+dt/.15)});R=R.filter(r=>!(r.p&&r.p>.12));const h=Math.max(0,lay());R.forEach(r=>{if(r.ty!=null)r.y+=(r.ty-r.y)*.28});bagH+=(h-bagH)*.1;const live=R.filter(r=>!r.p).length;
-   /* the last one gone: the empty membrane pops too */
-   if(!live&&!R.length&&!bagPopped&&bagH<40){bagPopped=true;drops(D,X+W/2,170,30)}if(live&&bagPopped)bagPopped=false;bagS=bagPopped?Math.max(0,bagS-dt/.12):Math.min(1,bagS+dt/.15);D.forEach(d=>{d.t+=dt;d.x+=d.vx*dt;d.y+=d.vy*dt});D=D.filter(d=>d.t<.3)},
-  draw(st){const top=170-bagH/2;let o=`<path d="${cap(X-8,top-8,W+16,bagH+16)}" fill="${BAG}"/>`.replace(/A(\d+(\.\d+)?) /g,(m,r)=>'A'+Math.min(+r,30)+' ');
-   o=bagS>.01?`<g transform="translate(${X+W/2} 170) scale(${bagS}) translate(${-(X+W/2)} -170)"><rect x="${X-8}" y="${top-8}" width="${W+16}" height="${Math.max(0,bagH+16)}" rx="${Math.min(30,(bagH+16)/2)}" fill="${BAG}"/></g>`:'';
-   R.forEach(r=>{const cy=top+r.y+H/2,s=r.s;if(s<=.01)return;o+=`<g transform="translate(${X+W/2} ${cy}) scale(${s}) translate(${-(X+W/2)} ${-cy})"><path d="${cap(X,cy-H/2,W,H)}" fill="${CELL}"/>${T(X+20,cy+5,r.n)}<circle cx="${X+W-H/2}" cy="${cy}" r="13" fill="${Math.hypot(st.mx-(X+W-H/2),st.my-cy)<16?HOV:'rgba(255,255,255,.08)'}"/>${T(X+W-H/2,cy+5,'×',{a:'middle',fs:15})}</g>`});
-   const live=R.filter(r=>!r.p).length;if(live<5)o+=`<circle cx="200" cy="${170+bagH/2+34}" r="17" fill="${CELL}"/>${T(200,170+bagH/2+40,'+',{a:'middle',fs:18})}`;
-   return o+drawDrops(D)},cur:st=>'pointer'});}
+ const plusY=()=>170+bagH/2+34;
+ /* Gather: a spray of tiny bubbles; touching ones merge (area kept) until one is left — sized so that one is the row's height */
+ function spray(r,x,y){const P=[];for(let i=0;i<9;i++){const a=Math.random()*6.28,d=Math.sqrt(Math.random())*(false?70:48);
+   P.push(false?{x:X-20+Math.random()*(W+40),y:y+(Math.random()-.5)*64,r:0,tr:7+Math.random()*7}:{x:x+Math.cos(a)*d,y:y+Math.sin(a)*d,r:0,tr:7+Math.random()*7})}
+  const A=P.reduce((s,p)=>s+p.tr*p.tr,0),k=Math.sqrt((H/2)*(H/2)/A);P.forEach(p=>p.tr*=k);r.age=0;r.P=P;r.tm=.07;r.k=0;r.ox=x;r.oy=y}
+ M('x1',{down(st){const top=170-bagH/2;R.forEach(r=>{const cy=top+r.y+H/2,cx=X+W-H/2;if(!r.p&&!r.P&&Math.hypot(st.mx-cx,st.my-cy)<16){r.p=.001;drops(D,cx,cy,14)}});
+   const live=R.filter(r=>!r.p);if(live.length<5&&!R.some(r=>r.P)&&Math.hypot(st.mx-200,st.my-plusY())<20){const n=ALL.find(a=>!live.some(r=>r.n===a));
+    if(n){const r={n,y:lay()+H+G,p:0,s:1,k:0};R.push(r);lay();r.y=r.ty;
+     const top=170-(Math.max(0,lay()))/2,cy=top+r.ty+H/2;spray(r,true?200:X+W/2,true?plusY():cy)}}},
+  step(dt){R.forEach(r=>{if(r.p)r.p+=dt;if(r.p)r.s=Math.max(0,1-r.p/.12)});R=R.filter(r=>!(r.p&&r.p>.12));const h=Math.max(0,lay());R.forEach(r=>{if(r.ty!=null)sp2(r,'y',r.ty)});const bo={h:bagH,h_v:bagV};sp2(bo,'h',h,NK*.7,ND);bagH=bo.h;bagV=bo.h_v;
+   const top=170-bagH/2;
+   R.forEach(r=>{if(!r.P)return;const P=r.P,tx=X+W/2,ty=top+r.y+H/2;
+    P.forEach(p=>sp2(p,'r',p.tr,NK,ND+.04));r.tm-=dt;r.age+=dt;
+    /* gather: the spray packs into one foam (walls shared) around its gather point — b: at +, where it came out */
+    const live=P.filter(p=>!p.into),one=live.length===1&&!P.some(p=>p.into);
+    const gx=true?r.ox:false?tx:tx,gy=true?r.oy:ty;
+    if(!one)relaxF(live,{grav:false?.05:.08,cx:gx,cy:gy,ov:.92,it:2});
+    if(false)live.forEach(p=>{p.y+=(ty-p.y)*.08});
+    /* merge, one pair at a time and clearly: a bubble flows into a touching neighbour, area kept */
+    if(live.length>1&&r.tm<0){let best=null;for(let i=0;i<live.length;i++)for(let j=i+1;j<live.length;j++){const a=live[i],b=live[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<(a.r+b.r)*1.02&&(!best||d<best.d))best={a,b,d}}
+     if(best){const [big,sm]=best.a.tr>=best.b.tr?[best.a,best.b]:[best.b,best.a];sm.into=big;sm.m=0;sm.a0=sm.tr*sm.tr;r.tm=.04}}
+    P.forEach(p=>{if(!p.into)return;p.m+=dt;const k=ez(p.m/.1),q=p.into,left=p.a0*(1-k);
+     q.tr=Math.sqrt((q.base??(q.base=q.tr*q.tr))+p.a0*k);p.tr=Math.sqrt(left);p.r=p.tr;p.x+=(q.x-p.x)*.18;p.y+=(q.y-p.y)*.18;
+     if(p.m>=.1){q.tr=Math.sqrt(q.base+p.a0);q.base=null;p.dead=1}});
+    for(let i=P.length-1;i>=0;i--)if(P[i].dead){P.forEach(o=>{if(o.into===P[i])o.into=P[i].into});P.splice(i,1)}
+    /* once it is one bubble: rise fast into the slot, then stretch into the row */
+    if(r.cw==null)r.cw=0;
+    if(one){const b=P[0];sp2(b,'x',tx,.3,.6);sp2(b,'y',ty,.3,.6);if(Math.hypot(b.x-tx,b.y-ty)<6)r.go=1}
+    if(r.go){sp2(r,'cw',1,.3,.6);r.k=r.cw}
+    if(r.go&&r.cw>.995&&Math.abs(r.cw_v)<.002){r.P=null}});
+   bagS=Math.min(1,bagS+dt/.15);const live=R.filter(r=>!r.p).length;
+   if(!live&&!R.length&&!bagPopped&&bagH<40){bagPopped=true;drops(D,X+W/2,170,30)}if(live&&bagPopped)bagPopped=false;bagS=bagPopped?Math.max(0,bagS-dt/.12):bagS;
+   D.forEach(d=>{d.t+=dt;d.x+=d.vx*dt;d.y+=d.vy*dt});D=D.filter(d=>d.t<.3)},
+  draw(st){const top=170-bagH/2;let o=bagS>.01?`<g transform="translate(${X+W/2} 170) scale(${bagS}) translate(${-(X+W/2)} -170)"><rect x="${X-8}" y="${top-8}" width="${W+16}" height="${Math.max(0,bagH+16)}" rx="${Math.min(30,(bagH+16)/2)}" fill="${BAG}"/></g>`:'';
+   R.forEach(r=>{const cy=top+r.y+H/2,s=r.s;if(s<=.01)return;
+    if(r.P){const k=cl(r.k,0,1);
+     /* the spray, walls shared */
+     const C=r.P.map(p=>({x:p.x,y:p.y,r:Math.max(.5,p.r)}));
+     if(r.go){const cw=L(H,W,k);o+=`<path d="${cap(X+W/2-cw/2,cy-H/2,cw,H)}" fill="${CELL}"/>`;
+      C.length=0}
+     C.forEach((c,i)=>{if(c.r>.5)o+=`<path d="${pa(cell2(C,i,2))}" fill="${CELL}"/>`});return}
+    const tk=r.k==null?1:1;
+    o+=`<g transform="translate(${X+W/2} ${cy}) scale(${s}) translate(${-(X+W/2)} ${-cy})"><path d="${cap(X,cy-H/2,W,H)}" fill="${CELL}"/>${T(X+20,cy+5,r.n,{op:r.fade??1})}<circle cx="${X+W-H/2}" cy="${cy}" r="13" fill="${Math.hypot(st.mx-(X+W-H/2),st.my-cy)<16?HOV:'rgba(255,255,255,.08)'}"/>${T(X+W-H/2,cy+5,'×',{a:'middle',fs:15,op:r.fade??1})}</g>`});
+   const live=R.filter(r=>!r.p).length;if(live<5)o+=`<circle cx="200" cy="${plusY()}" r="17" fill="${Math.hypot(st.mx-200,st.my-plusY())<20?HOV:CELL}"/>${T(200,plusY()+6,'+',{a:'middle',fs:18})}`;
+   return o+drawDrops(D)},cur:()=>'pointer'});
+ /* words arrive once the shape has formed */
+ setInterval(()=>R.forEach(r=>{if(r.P)r.fade=0;else if(r.fade!=null&&r.fade<.999)sp2(r,'fade',1)}),16);
+}
 
 /* 2 · wrong code: the digits pop one after another, last first, 60 ms apart; the empty bubbles come back */
 {const N=4,B=Array.from({length:N},()=>({d:'',s:1,p:0}));let D=[],err=0,msg=0;const cx=i=>200+(i-(N-1)/2)*58,cy=165;
