@@ -199,7 +199,7 @@ function bulge(P,sec){if(HVI!==7||BUL.sec!==sec||BUL.a.x<0.05)return P;const A=B
   return densify(P).map(([x,y])=>{const dy=y-cy,ad=Math.abs(dy),g=Math.exp(-((x-mx)*(x-mx))/(2*sg*sg));const f=ad<=r0?ad/r0:Math.exp(-(ad-r0)/34);return[x,y+Math.sign(dy)*A*g*f]})}
 const toPath=p=>p.length<3?'':'M'+p.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join('L')+'Z';
 
-const L=12,TOP=14,PAD=6,OVER=0.84,SX=5.6;
+const L=28,TOP=14,PAD=6,OVER=0.84,SX=5.6;
 let sbRight=300;
 function frame(now){
   step(eS,expanded?1:0,CALM?0.05:0.1,CALM?0.56:0.6);
