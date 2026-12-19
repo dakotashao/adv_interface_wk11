@@ -2842,8 +2842,8 @@ COMP.TxFire={w:500,h:600,POP:'burst',
   if(!window.NOMODE){if(Math.hypot(s.px-334,s.py-98)<15)return 'm0';if(Math.hypot(s.px-362,s.py-98)<15)return 'm1';}
   const R=s.R,px=250-R*.78,py=s.cy+R*.78;if(Math.hypot(s.px-px,s.py-py)<16)return 'plus';if(s.pl>.6){if(Math.hypot(s.px-(px-40),s.py-py)<15)return 'img';if(Math.hypot(s.px-px,s.py-(py+40))<15)return 'lnk'}
   if(Math.hypot(s.px-352,s.py-506)<32)return 'fire';if(Math.hypot(s.px-250,s.py-s.cy)<R)return 'bub';return ''},
- type(s,k){if(k==='del'){if(s.r){s.r=s.r.slice(0,-1);tick(420,.04)}}else if(k==='space'){s.r+=' ';tick(500,.04)}else if(k==='shift'){s.shift=!s.shift;tick(560,.035)}else if(k==='done'){this.close(s);return}else if(k==='123'){s.nudge123=s.t;tick(300,.02);return}
-  else{const ch=s.shift?k.toUpperCase():k;s.r+=ch;s.shift=0;tick(600+Math.random()*700,.04);s.pv={k,t:s.t}}if(s.K[k])s.K[k].inf=0;s.T.r.value=s.r;s.prev=s.r},
+ type(s,k){if(k==='del'){if(s.r){s.r=s.r.slice(0,-1);tick(500,.02)}}else if(k==='space'){s.r+=' ';tick(900,.02)}else if(k==='shift'){s.shift=!s.shift;tick(560,.035)}else if(k==='done'){this.close(s);return}else if(k==='123'){s.nudge123=s.t;tick(300,.02);return}
+  else{const ch=s.shift?k.toUpperCase():k;s.r+=ch;s.shift=0;tick(1500+Math.random()*400,.02);s.pv={k,t:s.t}}if(s.K[k])s.K[k].inf=0;s.T.r.value=s.r;s.prev=s.r},
  open(s){s.kb=1;s.plus=0;focus2(s,'r')},close(s){s.kb=0;if(s.T.r)s.T.r.blur()},
  tapFire(s){if(!s.r.trim()&&!s.att.length){s.nudge=s.t;tick(200,.03);return}s.press=Math.min(1.001,s.press+.11);s.kick=s.t;s.fk=1;tick(520+s.press*800,.04);if(s.press>=1)this.pop(s)},
  pop(s){const col=this.col(s),R=s.R*(1+.35),cy=s.cy,t=this.POP;s.stage='gone';s.gone=3;s.room++;s.fx={t:s.t,type:t,R};
@@ -2863,7 +2863,7 @@ COMP.TxFire={w:500,h:600,POP:'burst',
   s.pid='';if(s.kb)focus2(s,'r')},
  step(s,dt){
   // physical typing works too, and lights the matching foam key
-  if(s.r!==s.prev){if(s.r.length>s.prev.length){const c=s.r.slice(-1).toLowerCase();if(s.K[c]){s.K[c].inf=0;s.pv={k:c,t:s.t};tick(600+Math.random()*700,.04)}else if(c===' ')s.K.space.inf=0}else s.K.del.inf=0;s.prev=s.r}
+  if(s.r!==s.prev){if(s.r.length>s.prev.length){const c=s.r.slice(-1).toLowerCase();if(s.K[c]){s.K[c].inf=0;s.pv={k:c,t:s.t};tick(1500+Math.random()*400,.02)}else if(c===' ')s.K.space.inf=0}else s.K.del.inf=0;s.prev=s.r}
   Object.values(s.K).forEach(K=>K.inf=Math.min(1,K.inf+dt*1.6));sp(s,'kbo',s.kb?1:0,.09,.62);sp(s,'pl',s.plus?1:0,.07,.62);
   // pressure leaks away if you stop tapping
   if(s.t-s.kick>.4)s.press=Math.max(0,s.press-dt*.4);s.fk=Math.max(0,s.fk-dt*5);
@@ -3563,5 +3563,15 @@ Object.assign(SMASH,{"h1": "<rect x=\"2\" y=\"5.5\" width=\"14\" height=\"5\" rx
 // hold to talk (picked: glow behind, like the first "Hold to let go"): a soft lime glow spreads behind the bubble while you hold and talk
 COMP.TxNow2.body=function(s,sk,fill,x,y,R){const LIME=FT.acc,pre=s.holdOn&&s.down&&!s.rec&&s.stage==='rest'?clamp((s.t-s.holdT)/.32,0,1):0,tg=s.rec?.55+.45*s.amp:pre*.5;s.vh=(s.vh||0)+(tg-(s.vh||0))*.14;const a=s.vh,id=s.pre+'ht';
  let g='';if(a>.01)g+=`<radialGradient id="${id}"><stop offset=".5" stop-color="${LIME}" stop-opacity=".4"/><stop offset="1" stop-color="${LIME}" stop-opacity="0"/></radialGradient><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(R*(1.22+.1*a)).toFixed(1)}" fill="url(#${id})" opacity="${a.toFixed(2)}"/>`;return g+`<path d="${sk}" fill="${fill}"/>`};
+/* Let it go plays itself until you touch it: types a worry on the foam keys, taps let-go until it pops, then again */
+(function(){const C=COMP;const X=C&&C.TxNow2;if(!X)return;const I=X.init,D=X.down,S=X.step;
+ X.init=function(s){I.call(this,s);s.user=0;s.au={ph:0,t:0,i:0}};
+ X.down=function(s){s.user=1;s.touched=1;s.kb=s.kb;return D.call(this,s)};
+ X.step=function(s,dt){S.call(this,s,dt);if(!s.au&&!s.touched){s.au={ph:0,t:0,i:0};s.user=0}if(s.user||!s.au)return;const a=s.au,txt='my legs are sore from running';a.t+=dt;
+  if(a.ph===0){if(a.t>1.2){s.kb=1;a.ph=1;a.t=0;a.i=0}}
+  else if(a.ph===1){if(a.t>.16){a.t=0;const c=txt[a.i];this.type(s,c===' '?'space':c);a.i++;if(a.i>=txt.length){a.ph=2}}}
+  else if(a.ph===2){if(a.t>1.1){s.kb=0;a.ph=3;a.t=0}}
+  else if(a.ph===3){if(s.stage!=='rest'){a.ph=4;a.t=0}else if(a.t>.13){a.t=0;this.tapFire(s)}}
+  else if(a.ph===4){if(s.stage==='rest'&&a.t>.5){s.r='';if(s.T&&s.T.r)s.T.r.value='';s.prev='';a.ph=0;a.t=0}}}})();
 document.querySelectorAll('[data-c]').forEach(el=>{const M=COMP[el.dataset.c];if(M)mount(el,M)});requestAnimationFrame(loop);
 }</script></body></html>
