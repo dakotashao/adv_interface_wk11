@@ -8,7 +8,7 @@ const TAU=Math.PI*2,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,k)=>a+(b-a)*
 const W=a=>`rgba(255,255,255,${a})`,INK='#141413';
 const go=(o,k,t,a=.18)=>{o[k]=o[k]==null?t:lerp(o[k],t,a);return o[k]};
 const F0=[['Soapwort','herb',30],['Sea kelp','tide',25],['Kaolin','clay',20],['Rose','bloom',15],['Calendula','herb',10]];
-const CAP=40,FLO=5;
+const CAP=80,FLO=5;
 function setShare(P,i,v){v=cl(v,FLO,CAP);const others=P.reduce((a,p,j)=>j===i?a:a+p,0),rest=100-v;let out=P.map((p,j)=>j===i?v:p/others*rest);
  for(let it=0;it<6;it++){const lo=out.reduce((a,p,j)=>j!==i&&p<FLO?a+FLO-p:a,0);if(lo<1e-6)break;const ab=out.map((p,j)=>j!==i&&p>FLO?p-FLO:0),as=ab.reduce((a,b)=>a+b,0);out=out.map((p,j)=>j===i?p:p<FLO?FLO:p-lo*ab[j]/as)}return out}
 const fImg=(f,i)=>imgOf(f[1],i+2);
